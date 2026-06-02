@@ -3,10 +3,11 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Install pnpm via corepack and install dependencies
-COPY package.json .
-RUN corepack enable && pnpm install
+COPY package.json pnpm-workspace.yaml ./
+RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN pnpm install
 
-# Copy the source code and build the production bundle
+# Copy the remaining source code and build the production bundle
 COPY . .
 RUN pnpm build
 
