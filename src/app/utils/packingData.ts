@@ -1,0 +1,221 @@
+import { PackingItem } from '../App';
+
+export function getPackingItems(): PackingItem[] {
+  return [
+    // ===== ESSENTIALS =====
+
+    // Dokumente
+    { id: 'passport', name: 'Reisepass', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'drivers-license', name: 'Führerschein', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'tickets', name: 'Reisedokumente/Tickets', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'insurance', name: 'Versicherungskarte', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'vaccination', name: 'Impfausweis', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'wallet', name: 'Portemonnaie', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'credit-cards', name: 'Kreditkarten', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'emergency-contacts', name: 'Notfallkontakte', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'notebook', name: 'Notizbuch & Stifte', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'travel-guide', name: 'Reiseführer/Karten', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+
+    // Kleidung - Basis
+    { id: 'underwear', name: 'Unterwäsche', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'bras', name: 'BHs', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'socks', name: 'Socken', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'tshirts', name: 'T-Shirts', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'pants', name: 'Hosen', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'sweatshirt', name: 'Sweatshirt/Hoodie', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'light-jacket', name: 'Leichte Jacke', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'pullover', name: 'Pullover', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'dress-skirt', name: 'Rock/Kleid', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'belt', name: 'Gürtel', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'sleepwear', name: 'Schlafanzug', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'shoes', name: 'Schuhe', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'slippers', name: 'Hausschuhe', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'elegant-outfit', name: 'Elegante Kleidung', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'swimsuit', name: 'Badehose/Badeanzug', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'rain-jacket', name: 'Regenjacke', category: 'Kleidung', status: 'pending', activities: [], weather: 'rain' },
+
+    // Necessaire
+    { id: 'toothbrush', name: 'Zahnbürste', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'toothpaste', name: 'Zahnpasta & Mundspülung', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'hairbrush', name: 'Haarbürste', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'shampoo', name: 'Shampoo & Conditioner', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'soap', name: 'Duschgel', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'body-lotion', name: 'Body Lotion', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'deodorant', name: 'Deo', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'face-cleanser', name: 'Gesichtsreiniger', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'day-cream', name: 'Tagescreme', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'lip-balm', name: 'Lippenpflege', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'tampons', name: 'Tampons/Binden', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'tissues', name: 'Taschentücher', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'sunscreen', name: 'Sonnencreme & Aftersun', category: 'Necessaire', status: 'pending', activities: [], weather: 'warm' },
+    { id: 'perfume', name: 'Parfüm', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'cotton-swabs', name: 'Wattestäbchen', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'cotton-pads', name: 'Wattepads', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'tweezers', name: 'Pinzette', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'jewelry', name: 'Schmuck/Ohrringe', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'hand-cream', name: 'Handcreme', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'hair-ties', name: 'Haargummi & Klammern', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'razor', name: 'Rasierer', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'makeup', name: 'Make-up', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'nail-scissors', name: 'Nagelschere', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'nail-polish', name: 'Nagellack/-entferner', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'hairdryer', name: 'Föhn', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'glasses', name: 'Brille', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'contact-lenses', name: 'Kontaktlinsen & Pflegemittel', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'towel', name: 'Handtuch', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+
+    // Technik
+    { id: 'phone', name: 'Handy', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'phone-charger', name: 'Handy-Ladegerät', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'headphones', name: 'Kopfhörer', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'power-bank', name: 'Powerbank', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'adapter', name: 'Adapter Ausland', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'power-strip', name: 'Steckerleiste', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'batteries', name: 'Batterien', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'tablet', name: 'Tablet', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'camera', name: 'Kamera & Zubehör', category: 'Technik', status: 'pending', activities: ['city'], weather: 'all' },
+    { id: 'gopro', name: 'GoPro', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'usb-stick', name: 'USB-Stick', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'bluetooth-speaker', name: 'Bluetooth-Lautsprecher', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'smarttags', name: 'SmartTags', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'car-charger', name: 'Auto-Ladegerät', category: 'Technik', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+    { id: 'phone-holder', name: 'Handyhalterung Auto', category: 'Technik', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+
+    // Medikamente & Gesundheit
+    { id: 'med-bandaid', name: 'Pflaster', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-disinfectant', name: 'Desinfektionsmittel', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-painkillers', name: 'Schmerzmittel', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-diarrhea', name: 'Durchfallmittel', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-mosquito-gel', name: 'Mückenstich-Gel', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-blister-plaster', name: 'Blasenpflaster', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-personal', name: 'Persönliche Medikamente', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-mask', name: 'Masken', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+
+    // ===== WETTER =====
+
+    // Winter
+    { id: 'winter-jacket', name: 'Winterjacke', category: 'Winter', status: 'pending', activities: [], weather: 'cold' },
+    { id: 'sweater', name: 'Pullover', category: 'Winter', status: 'pending', activities: [], weather: 'cold' },
+    { id: 'scarf', name: 'Schal', category: 'Winter', status: 'pending', activities: [], weather: 'cold' },
+    { id: 'gloves', name: 'Handschuhe', category: 'Winter', status: 'pending', activities: [], weather: 'cold' },
+    { id: 'hat', name: 'Mütze', category: 'Winter', status: 'pending', activities: [], weather: 'cold' },
+
+    // Sommer
+    { id: 'shorts', name: 'Shorts', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
+    { id: 'sun-hat', name: 'Sonnenhut', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
+    { id: 'uv-shirt', name: 'UV-Shirt', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
+
+    // ===== AKTIVITÄTEN =====
+
+    // Business
+    { id: 'suit', name: 'Anzug', category: 'Business', status: 'pending', activities: ['business'], weather: 'all' },
+    { id: 'dress-shoes', name: 'Businessschuhe', category: 'Business', status: 'pending', activities: ['business'], weather: 'all' },
+    { id: 'laptop', name: 'Laptop', category: 'Business', status: 'pending', activities: ['business'], weather: 'all' },
+
+    // Ski
+    { id: 'ski-jacket', name: 'Skijacke', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
+    { id: 'ski-pants', name: 'Skihose', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
+    { id: 'goggles', name: 'Skibrille', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
+
+    // Strand
+    { id: 'beach-towel', name: 'Strandtuch/Badetuch', category: 'Strand', status: 'pending', activities: ['beach'], weather: 'warm' },
+    { id: 'beach-shoes', name: 'Strandschuhe', category: 'Strand', status: 'pending', activities: ['beach'], weather: 'warm' },
+    { id: 'flip-flops', name: 'Flip-Flops', category: 'Strand', status: 'pending', activities: ['beach'], weather: 'warm' },
+    { id: 'beach-bag', name: 'Strandtasche', category: 'Strand', status: 'pending', activities: ['beach'], weather: 'warm' },
+    { id: 'snorkel-set', name: 'Schnorchel & Taucherbrille', category: 'Strand', status: 'pending', activities: ['beach'], weather: 'warm' },
+    { id: 'beach-cover', name: 'Pareo/Strandüberwurf', category: 'Strand', status: 'pending', activities: ['beach'], weather: 'warm' },
+
+    // Outdoor
+    { id: 'outdoor-shoes', name: 'Outdoor-Schuhe', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
+    { id: 'outdoor-pants', name: 'Outdoor-Hose', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
+    { id: 'backpack', name: 'Rucksack', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
+    { id: 'water-bottle', name: 'Trinkflasche', category: 'Outdoor', status: 'pending', activities: ['outdoor', 'sports'], weather: 'all' },
+    { id: 'binoculars', name: 'Fernglas', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
+    { id: 'insect-repellent', name: 'Insektenschutz', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
+
+    // Sport
+    { id: 'sports-shoes', name: 'Sportschuhe', category: 'Sport', status: 'pending', activities: ['sports'], weather: 'all' },
+    { id: 'sports-clothes', name: 'Sportkleidung', category: 'Sport', status: 'pending', activities: ['sports'], weather: 'all' },
+
+    // Wellness
+    { id: 'wellness-bathrobe', name: 'Bademantel', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
+    { id: 'wellness-slippers', name: 'Badeschuhe/Schlappen', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
+    { id: 'wellness-towel', name: 'Saunatuch', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
+    { id: 'wellness-skincare', name: 'Gesichtsmaske/Pflege', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
+    { id: 'wellness-book', name: 'Buch/Magazin', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
+
+    // Romantik <3
+    { id: 'romance-massage-oil', name: 'Massageöl', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+    { id: 'romance-champagne', name: 'Sekt/Wein zum Anstossen', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+    { id: 'romance-candles', name: 'Kerzen', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+    { id: 'romance-lingerie', name: 'Schöne Unterwäsche', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+    { id: 'romance-contraception', name: 'Verhütung/Kondome', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+    { id: 'romance-music', name: 'Romantische Musik/Playlist', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+
+    // Musik / Saxophon
+    { id: 'saxophone', name: 'Saxophon', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'sheet-music', name: 'Noten', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'music-stand', name: 'Notenständer', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'reed', name: 'Blätter (Reeds)', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'mouthpiece', name: 'Mundstück', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'swab', name: 'Wischer', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'cork-grease', name: 'Korkfett', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'concert-clothes', name: 'Konzertkleidung', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+
+    // Motorrad
+    { id: 'motorcycle-jacket', name: 'Motorradjacke', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-pants', name: 'Motorradhose', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-gloves', name: 'Motorradhandschuhe', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-boots', name: 'Motorradstiefel', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-helmet', name: 'Helm', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-protectors', name: 'Protektoren', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-rain', name: 'Regenkombi', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-first-aid', name: 'Kleine Verbandsapotheke', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+
+    // Auto/Roadtrip
+    { id: 'roadtrip-snacks', name: 'Snacks/Proviant', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+    { id: 'roadtrip-cooler', name: 'Kühlbox', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+    { id: 'roadtrip-blanket', name: 'Decke', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+    { id: 'roadtrip-entertainment', name: 'Unterhaltung (Hörbücher, Musik)', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+
+    // ===== EXTRAS =====
+
+    // Sonstiges
+    { id: 'misc-umbrella', name: 'Regenschirm', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-sunglasses', name: 'Sonnenbrille', category: 'Sonstiges', status: 'pending', activities: [], weather: 'warm' },
+    { id: 'misc-bag', name: 'Tasche/Rucksack', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-detergent', name: 'Waschmittel', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-laundry-bag', name: 'Wäschesack', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-knife', name: 'Taschenmesser', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-flashlight', name: 'Taschenlampe', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-lock', name: 'Kofferschloss', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-scale', name: 'Kofferwaage', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-bags', name: 'Plastiksäcke', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-watch', name: 'Uhr', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-sewing-kit', name: 'Nähzeug', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-shopping-bag', name: 'Einkaufstasche (faltbar)', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-zip-bags', name: 'Zip-Beutel', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+
+    // Vorschläge - immer anzeigen als zusätzliche Optionen
+    { id: 'suggestion-book', name: 'Buch/E-Reader', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-snacks', name: 'Snacks', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-games', name: 'Spiele', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-pillow', name: 'Reisekissen', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-sleeping-bag', name: 'Schlafsack', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-mat', name: 'Isomatte', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+
+    // To Do's vor der Abreise
+    { id: 'todo-trash', name: 'Müll rausbringen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-plants', name: 'Pflanzen giessen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-lights', name: 'Lampen automatisieren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-cash', name: 'Bargeld holen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-windows', name: 'Fenster schliessen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-fridge', name: 'Kühlschrank aufräumen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-mail', name: 'Post umleiten', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-keys', name: 'Wohnungshüter organisieren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-heating', name: 'Heizung runterdrehen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-unplug', name: 'Strom ausstecken', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-coffee', name: 'Kaffeemaschine leeren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-balcony', name: 'Balkon sichern', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+  ];
+}

@@ -1,0 +1,140 @@
+import { ArrowLeft, Trash2, Calendar, MapPin } from 'lucide-react';
+import { SavedTrip } from '../App';
+
+interface TripHistoryProps {
+  trips: SavedTrip[];
+  onLoadTrip: (trip: SavedTrip) => void;
+  onDeleteTrip: (tripId: string) => void;
+  onBack: () => void;
+}
+
+export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHistoryProps) {
+  return (
+    <div className="min-h-screen">
+      <div className="sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10">
+        <div className="max-w-2xl mx-auto px-4 py-4">
+          <button
+            onClick={onBack}
+            className="flex items-center gap-2 text-white hover:text-cyan-100 mb-4"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm">Zurück</span>
+          </button>
+
+          <div className="mb-4">
+            <h1 className="text-2xl font-bold text-white">Bisherige Reisen</h1>
+            <p className="text-sm text-cyan-100">
+              {trips.length} {trips.length === 1 ? 'Reise' : 'Reisen'} gespeichert
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto px-4 py-6">
+        {trips.length === 0 ? (
+          <div className="bg-white rounded-xl shadow-md p-8 text-center">
+            <div className="text-7xl mb-4">🐼</div>
+            <h2 className="text-xl font-semibold text-gray-700 mb-2">
+              Pack-Panda wartet auf deine erste Reise
+            </h2>
+            <p className="text-gray-500">
+              Erstelle deine erste Packliste und sie erscheint hier
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {trips.map((trip) => {
+              const packedCount = trip.items.filter(i => i.status === 'packed').length;
+              const totalCount = trip.items.filter(i => i.status !== 'not-needed').length;
+
+              return (
+                <div
+                  key={trip.id}
+                  className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+                >
+                  <button
+                    onClick={() => onLoadTrip(trip)}
+                    className="w-full p-4 text-left hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-teal-800 mb-2">
+                          {trip.tripData.destination}
+                        </h3>
+
+                        <div className="space-y-1 text-sm text-gray-600">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-teal-500" />
+                            {trip.tripData.startDate && trip.tripData.endDate ? (
+                              <span>
+                                {new Date(trip.tripData.startDate).toLocaleDateString('de-DE', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                })} - {new Date(trip.tripData.endDate).toLocaleDateString('de-DE', {
+                                  day: '2-digit',
+                                  month: '2-digit',
+                                  year: 'numeric',
+                                })}
+                              </span>
+                            ) : (
+                              <span>{trip.tripData.duration} Tage</span>
+                            )}
+                          </div>
+
+                          {trip.tripData.activities.length > 0 && (
+                            <div className="flex items-center gap-2">
+                              <MapPin className="w-4 h-4 text-teal-500" />
+                              <span className="text-xs">
+                                {trip.tripData.activities.join(', ')}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="mt-3 flex items-center gap-3">
+                          <div className="flex-1 bg-gray-200 rounded-full h-2">
+                            <div
+                              className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all"
+                              style={{ width: `${(packedCount / totalCount) * 100}%` }}
+                            />
+                          </div>
+                          <span className="text-xs font-medium text-gray-600">
+                            {packedCount}/{totalCount}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm('Reise wirklich löschen?')) {
+                            onDeleteTrip(trip.id);
+                          }
+                        }}
+                        className="ml-4 p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        title="Löschen"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+
+                    <div className="mt-3 text-xs text-gray-400">
+                      Gespeichert: {new Date(trip.savedAt).toLocaleDateString('de-DE', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

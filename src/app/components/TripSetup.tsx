@@ -1,0 +1,238 @@
+import { useState } from 'react';
+import { Calendar, MapPin, X, History } from 'lucide-react';
+import { TripData } from '../App';
+
+interface TripSetupProps {
+  onComplete: (data: TripData) => void;
+  initialData?: TripData;
+  onCancel?: () => void;
+  onShowHistory?: () => void;
+}
+
+const ACTIVITIES = [
+  { id: 'beach', label: 'Strand', icon: '🏖️' },
+  { id: 'outdoor', label: 'Outdoor', icon: '🥾' },
+  { id: 'business', label: 'Business', icon: '💼' },
+  { id: 'sports', label: 'Sport', icon: '⚽' },
+  { id: 'winter', label: 'Wintersport', icon: '⛷️' },
+  { id: 'city', label: 'Städtetrip', icon: '🏛️' },
+  { id: 'music', label: 'Musik / Saxophon', icon: '🎷' },
+  { id: 'motorcycle', label: 'Motorrad', icon: '🏍️' },
+  { id: 'wellness', label: 'Wellness', icon: '🧘' },
+  { id: 'romance', label: 'Romantik <3', icon: '💑' },
+  { id: 'roadtrip', label: 'Roadtrip/Auto', icon: '🚗' },
+];
+
+export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: TripSetupProps) {
+  const [destination, setDestination] = useState(initialData?.destination || '');
+  const [useDate, setUseDate] = useState(!!initialData?.startDate);
+  const [duration, setDuration] = useState(initialData?.duration?.toString() || '');
+  const [startDate, setStartDate] = useState(initialData?.startDate || '');
+  const [endDate, setEndDate] = useState(initialData?.endDate || '');
+  const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
+
+  const toggleActivity = (activityId: string) => {
+    setSelectedActivities(prev =>
+      prev.includes(activityId)
+        ? prev.filter(id => id !== activityId)
+        : [...prev, activityId]
+    );
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (useDate) {
+      if (destination && startDate && endDate) {
+        const days = Math.ceil(
+          (new Date(endDate).getTime() - new Date(startDate).getTime()) / (1000 * 60 * 60 * 24)
+        ) + 1;
+        onComplete({
+          destination,
+          duration: days,
+          startDate,
+          endDate,
+          activities: selectedActivities,
+        });
+      }
+    } else {
+      const days = parseInt(duration);
+      if (destination && days > 0) {
+        onComplete({
+          destination,
+          duration: days,
+          activities: selectedActivities,
+        });
+      }
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto p-6">
+      {onCancel && (
+        <button
+          onClick={onCancel}
+          className="flex items-center gap-2 text-teal-600 hover:text-teal-800 mb-4"
+        >
+          <X className="w-5 h-5" />
+          <span className="text-sm">Abbrechen</span>
+        </button>
+      )}
+
+      <div className="text-center mb-8 pt-8">
+        <div className="inline-flex items-center justify-center w-20 h-20 mb-3">
+          <span className="text-6xl" role="img" aria-label="Pack-Panda">🐼</span>
+        </div>
+        <h1 className="text-3xl font-bold text-teal-800 mb-1">
+          Pack-Panda
+        </h1>
+        <p className="text-teal-600 text-sm">
+          {initialData ? 'Passe deine Reisedaten an' : 'Dein kuscheliger Reise-Begleiter'}
+        </p>
+
+        {onShowHistory && !initialData && (
+          <button
+            type="button"
+            onClick={onShowHistory}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-white border-2 border-cyan-300 text-teal-700 rounded-lg hover:bg-cyan-50 transition-colors"
+          >
+            <History className="w-4 h-4" />
+            <span className="text-sm font-medium">Bisherige Reisen</span>
+          </button>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label className="flex items-center gap-2 text-sm font-medium text-teal-700 mb-2">
+            <MapPin className="w-4 h-4" />
+            Reiseziel
+          </label>
+          <input
+            type="text"
+            value={destination}
+            onChange={(e) => setDestination(e.target.value)}
+            placeholder="z.B. Barcelona, Tokyo, ..."
+            className="w-full px-4 py-3 border-2 border-cyan-200 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white"
+            required
+          />
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <label className="text-sm font-medium text-teal-700">
+              Reisedauer
+            </label>
+            <div className="flex items-center gap-2 bg-white border-2 border-cyan-200 rounded-lg p-1">
+              <button
+                type="button"
+                onClick={() => setUseDate(false)}
+                className={`px-3 py-1 rounded text-xs font-medium transition-all ${
+                  !useDate
+                    ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white'
+                    : 'text-teal-600 hover:bg-cyan-50'
+                }`}
+              >
+                Tage
+              </button>
+              <button
+                type="button"
+                onClick={() => setUseDate(true)}
+                className={`px-3 py-1 rounded text-xs font-medium transition-all ${
+                  useDate
+                    ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white'
+                    : 'text-teal-600 hover:bg-cyan-50'
+                }`}
+              >
+                Datum
+              </button>
+            </div>
+          </div>
+
+          {useDate ? (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
+                  Von
+                </label>
+                <div className="relative">
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="w-full px-4 py-3 border-2 border-cyan-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 bg-white text-sm cursor-pointer hover:border-cyan-400 transition-colors"
+                    required
+                    style={{ colorScheme: 'light' }}
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
+                  Bis
+                </label>
+                <div className="relative">
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="w-full px-4 py-3 border-2 border-cyan-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 bg-white text-sm cursor-pointer hover:border-cyan-400 transition-colors"
+                    required
+                    style={{ colorScheme: 'light' }}
+                  />
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="relative">
+              <input
+                type="number"
+                min="1"
+                max="365"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="z.B. 7"
+                className="w-full px-4 py-3 pr-16 border-2 border-cyan-200 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white"
+                required={!useDate}
+              />
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-teal-600">
+                Tage
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-teal-700 mb-3 block">
+            Welche Aktivitäten planst du?
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            {ACTIVITIES.map(activity => (
+              <button
+                key={activity.id}
+                type="button"
+                onClick={() => toggleActivity(activity.id)}
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  selectedActivities.includes(activity.id)
+                    ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
+                    : 'border-cyan-200 bg-white'
+                }`}
+              >
+                <div className="text-2xl mb-1">{activity.icon}</div>
+                <div className="text-sm font-medium text-gray-900">
+                  {activity.label}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          className="w-full bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white font-medium py-4 rounded-lg transition-all shadow-lg hover:shadow-xl"
+        >
+          {initialData ? 'Änderungen speichern' : 'Packliste erstellen'}
+        </button>
+      </form>
+    </div>
+  );
+}

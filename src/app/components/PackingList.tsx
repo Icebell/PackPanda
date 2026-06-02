@@ -1,0 +1,423 @@
+import { useState, useEffect, useMemo } from 'react';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X } from 'lucide-react';
+import { TripData, PackingItem, ItemStatus } from '../App';
+import { CategorySection } from './CategorySection';
+import { WeatherForecast } from './WeatherForecast';
+import { getPackingItems } from '../utils/packingData';
+import { getWeatherMock } from '../utils/weatherMock';
+import { sortCategoriesByOrder, getCategoryGroup, CATEGORY_GROUPS } from '../types/categories';
+
+interface PackingListProps {
+  tripData: TripData;
+  initialItems?: PackingItem[];
+  onReset: () => void;
+  onEdit: () => void;
+  onSave: (items: PackingItem[]) => void;
+  onShowHistory: () => void;
+}
+
+export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSave, onShowHistory }: PackingListProps) {
+  const [items, setItems] = useState<PackingItem[]>(initialItems);
+  const [expandAll, setExpandAll] = useState(true);
+  const [expandTodos, setExpandTodos] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const weather = getWeatherMock(tripData.destination, tripData.startDate);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrollY = window.scrollY;
+
+          // Sehr große Hysterese für stabilen Wechsel
+          if (scrollY > 150 && !isScrolled) {
+            setIsScrolled(true);
+          } else if (scrollY < 30 && isScrolled) {
+            setIsScrolled(false);
+          }
+
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isScrolled]);
+
+  useEffect(() => {
+    // Nur initialisieren wenn keine initialItems vorhanden sind
+    if (initialItems.length === 0) {
+      const allItems = getPackingItems();
+      const filteredItems = allItems.map(item => {
+        const isActivityMatch = item.activities.length === 0 ||
+          item.activities.some(a => tripData.activities.includes(a));
+        const isWeatherMatch = !item.weather || item.weather === 'all' || item.weather === weather.condition;
+
+        return {
+          ...item,
+          status: (isActivityMatch && isWeatherMatch) ? 'pending' : 'not-needed' as ItemStatus,
+        };
+      });
+      setItems(filteredItems);
+    }
+  }, [tripData.activities, weather.condition, initialItems.length]);
+
+  const updateItemStatus = (itemId: string, status: ItemStatus) => {
+    setItems(prev =>
+      prev.map(item => (item.id === itemId ? { ...item, status } : item))
+    );
+  };
+
+  const addCustomItem = (category: string, itemName: string) => {
+    const newItem: PackingItem = {
+      id: `custom-${Date.now()}`,
+      name: itemName,
+      category,
+      status: 'pending',
+      activities: [],
+      weather: 'all',
+    };
+    setItems(prev => [...prev, newItem]);
+  };
+
+  const deleteItem = (itemId: string) => {
+    setItems(prev => prev.filter(item => item.id !== itemId));
+  };
+
+  const todoItems = useMemo(() => {
+    return items.filter(item => item.category === 'To Do\'s');
+  }, [items]);
+
+  const categories = useMemo(() => {
+    const grouped = items.reduce((acc, item) => {
+      if (!acc[item.category]) acc[item.category] = [];
+      acc[item.category].push(item);
+      return acc;
+    }, {} as Record<string, PackingItem[]>);
+    return grouped;
+  }, [items]);
+
+  const categoriesWithActive = useMemo(() => {
+    const result: { category: string; items: PackingItem[]; hasActive: boolean }[] = [];
+
+    Object.entries(categories).forEach(([category, categoryItems]) => {
+      // To Do's werden separat angezeigt
+      if (category === 'To Do\'s') return;
+
+      const hasActive = categoryItems.some(i => i.status !== 'not-needed');
+      result.push({ category, items: categoryItems, hasActive });
+    });
+
+    // Sortiere mit zentraler Sortierlogik
+    const categoryNames = result.map(r => r.category);
+    const sortedNames = sortCategoriesByOrder(categoryNames);
+
+    return sortedNames.map(name => result.find(r => r.category === name)!);
+  }, [categories]);
+
+  const stats = useMemo(() => {
+    const active = items.filter(i => i.status !== 'not-needed' && i.category !== 'To Do\'s');
+    return {
+      total: active.length,
+      packed: active.filter(i => i.status === 'packed').length,
+      later: active.filter(i => i.status === 'later').length,
+      pending: active.filter(i => i.status === 'pending').length,
+    };
+  }, [items]);
+
+  const todoStats = useMemo(() => {
+    const active = todoItems.filter(i => i.status !== 'not-needed');
+    return {
+      total: active.length,
+      done: active.filter(i => i.status === 'packed').length,
+      pending: active.filter(i => i.status === 'pending').length,
+    };
+  }, [todoItems]);
+
+
+  return (
+    <div className="min-h-screen">
+      <div className={`sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10 transition-all duration-200 ${
+        isScrolled ? 'shadow-xl' : ''
+      }`}>
+        <div className={`max-w-2xl mx-auto px-4 transition-all duration-200 ${
+          isScrolled ? 'py-1' : 'py-4'
+        }`}>
+          <div className={`flex items-center justify-between transition-all duration-200 ${
+            isScrolled ? 'mb-1' : 'mb-4'
+          }`}>
+            <button
+              onClick={onReset}
+              className="flex items-center gap-2 text-white hover:text-cyan-100 transition-opacity"
+            >
+              <ArrowLeft className={isScrolled ? "w-4 h-4" : "w-5 h-5"} />
+              {!isScrolled && <span className="text-sm">Neue Reise</span>}
+            </button>
+            <div className={`flex items-center transition-all duration-200 ${isScrolled ? 'gap-1' : 'gap-2'}`}>
+              <button
+                onClick={onShowHistory}
+                className={`flex items-center gap-1 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
+                  isScrolled ? 'px-1.5 py-1' : 'px-3 py-2'
+                }`}
+                title="Bisherige Reisen"
+              >
+                <History className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} />
+                {!isScrolled && <span className="text-sm">Historie</span>}
+              </button>
+              <button
+                onClick={() => onSave(items)}
+                className={`flex items-center gap-1 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
+                  isScrolled ? 'px-1.5 py-1' : 'px-3 py-2'
+                }`}
+                title="Speichern"
+              >
+                <Save className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} />
+                {!isScrolled && <span className="text-sm">Speichern</span>}
+              </button>
+              <button
+                onClick={onEdit}
+                className={`flex items-center gap-1 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
+                  isScrolled ? 'px-1.5 py-1' : 'px-3 py-2'
+                }`}
+              >
+                <Edit className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} />
+                {!isScrolled && <span className="text-sm">Bearbeiten</span>}
+              </button>
+            </div>
+          </div>
+
+          {!isScrolled ? (
+            <div className="mb-4">
+              <h1 className="text-2xl font-bold text-white">
+                {tripData.destination}
+              </h1>
+              <p className="text-sm text-cyan-100">
+                {tripData.startDate && tripData.endDate ? (
+                  <>
+                    {new Date(tripData.startDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} - {new Date(tripData.endDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })} ({tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'})
+                  </>
+                ) : (
+                  <>
+                    {tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'}
+                  </>
+                )}
+              </p>
+            </div>
+          ) : (
+            <div className="mb-1">
+              <h1 className="text-sm font-semibold text-white">
+                {tripData.destination}
+              </h1>
+            </div>
+          )}
+
+          {!isScrolled && (
+            <div className="mb-4">
+              <WeatherForecast
+                destination={tripData.destination}
+                startDate={tripData.startDate}
+                duration={tripData.duration}
+              />
+            </div>
+          )}
+
+          {!isScrolled ? (
+            <div className="grid grid-cols-4 gap-2 text-center mb-4">
+              <div className="bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg shadow-md p-3">
+                <div className="text-2xl font-bold text-white">{stats.packed}</div>
+                <div className="text-xs text-emerald-50 font-medium">Gepackt</div>
+              </div>
+              <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-lg shadow-md p-3">
+                <div className="text-2xl font-bold text-white">{stats.later}</div>
+                <div className="text-xs text-amber-50 font-medium">Später</div>
+              </div>
+              <div className="bg-white/30 backdrop-blur-sm rounded-lg p-3">
+                <div className="text-2xl font-bold text-white">{stats.pending}</div>
+                <div className="text-xs text-white font-medium">Offen</div>
+              </div>
+              <div className="bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg shadow-md p-3">
+                <div className="text-2xl font-bold text-white">{todoStats.pending}</div>
+                <div className="text-xs text-purple-50 font-medium">To Do's</div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1 text-xs text-white/90 mb-1">
+              <span className="font-medium">{stats.packed}</span>
+              <span className="text-white/60">/</span>
+              <span className="font-medium">{stats.later}</span>
+              <span className="text-white/60">/</span>
+              <span className="font-medium">{stats.pending}</span>
+              <span className="text-white/60 mx-1">•</span>
+              <span className="font-medium">{todoStats.pending}</span>
+            </div>
+          )}
+
+          {stats.packed === stats.total && stats.total > 0 && (
+            <div className="mb-4 bg-white/40 backdrop-blur-sm text-white px-4 py-3 rounded-lg text-center font-medium shadow-lg">
+              🐼 Pack-Panda ist stolz auf dich! Gute Reise! 🎒
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        {todoItems.length > 0 && (
+          <div className="bg-white rounded-xl shadow-md overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setExpandTodos(!expandTodos)}
+              className="w-full bg-gradient-to-r from-purple-50 to-pink-50 p-4"
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl">✓</span>
+                  <div className="text-left">
+                    <h3 className="font-semibold text-purple-800">To Do's vor der Abreise</h3>
+                    <p className="text-xs text-purple-600">
+                      {todoStats.pending} offen, {todoStats.done} erledigt
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-16 bg-purple-200 rounded-full h-2">
+                    <div
+                      className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all shadow-sm"
+                      style={{ width: `${todoStats.total > 0 ? (todoStats.done / todoStats.total) * 100 : 0}%` }}
+                    />
+                  </div>
+                  {expandTodos ? (
+                    <ChevronDown className="w-5 h-5 text-purple-400" />
+                  ) : (
+                    <ChevronRight className="w-5 h-5 text-purple-400" />
+                  )}
+                </div>
+              </div>
+            </button>
+            {expandTodos && (
+              <div className="border-t border-gray-100 p-4 grid grid-cols-1 gap-2">
+                {todoItems.map(todo => (
+                  <div
+                    key={todo.id}
+                    className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
+                      todo.status === 'packed'
+                        ? 'bg-gradient-to-r from-purple-50 to-pink-50'
+                        : todo.status === 'not-needed'
+                        ? 'bg-gray-100 opacity-50'
+                        : 'bg-gray-50'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => updateItemStatus(todo.id, todo.status === 'packed' ? 'pending' : 'packed')}
+                      className="flex items-center gap-3 flex-1 text-left"
+                    >
+                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                        todo.status === 'packed'
+                          ? 'bg-gradient-to-br from-purple-500 to-pink-500 border-purple-500'
+                          : 'border-gray-300 bg-white'
+                      }`}>
+                        {todo.status === 'packed' && <Check className="w-3.5 h-3.5 text-white" />}
+                      </div>
+                      <span className={`text-sm flex-1 ${
+                        todo.status === 'packed' ? 'line-through font-medium text-purple-800' : todo.status === 'not-needed' ? 'line-through text-gray-500' : 'text-gray-700'
+                      }`}>
+                        {todo.name}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateItemStatus(todo.id, todo.status === 'not-needed' ? 'pending' : 'not-needed')}
+                      className={`p-1 rounded hover:bg-gray-200 transition-colors ${
+                        todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500'
+                      }`}
+                      title={todo.status === 'not-needed' ? 'Wieder aktivieren' : 'Nicht relevant'}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <button
+          onClick={() => setExpandAll(!expandAll)}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-white/80 hover:bg-white rounded-lg transition-colors shadow-sm"
+        >
+          {expandAll ? (
+            <>
+              <ChevronsUp className="w-4 h-4" />
+              <span>Alle Kategorien einklappen</span>
+            </>
+          ) : (
+            <>
+              <ChevronsDown className="w-4 h-4" />
+              <span>Alle Kategorien ausklappen</span>
+            </>
+          )}
+        </button>
+
+        {categoriesWithActive.filter(c => c.hasActive).map(({ category, items: categoryItems }, index, array) => {
+          const prevCategory = index > 0 ? array[index - 1].category : null;
+          const currentGroup = getCategoryGroup(category);
+          const prevGroup = prevCategory ? getCategoryGroup(prevCategory) : null;
+
+          // Bestimme ob ein Trenner vor dieser Kategorie kommt
+          let showDivider = false;
+          let dividerText = '';
+
+          // Zeige Trenner wenn die Gruppe wechselt
+          if (currentGroup && currentGroup !== prevGroup) {
+            showDivider = true;
+            dividerText = CATEGORY_GROUPS[currentGroup];
+          }
+
+          return (
+            <div key={category}>
+              {showDivider && (
+                <div className="flex items-center gap-3 my-6">
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
+                  <span className="text-xs font-bold text-teal-600 tracking-wider px-2">
+                    {dividerText}
+                  </span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
+                </div>
+              )}
+              <CategorySection
+                category={category}
+                items={categoryItems}
+                onUpdateStatus={updateItemStatus}
+                onAddItem={addCustomItem}
+                onDeleteItem={deleteItem}
+                expandAll={expandAll}
+              />
+            </div>
+          );
+        })}
+
+        {categoriesWithActive.some(c => !c.hasActive) && (
+          <div className="pt-4 border-t-2 border-cyan-200 space-y-4">
+            <h2 className="text-sm font-medium text-teal-600 mb-3 px-4">Nicht benötigte Kategorien</h2>
+            {categoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
+              <CategorySection
+                key={category}
+                category={category}
+                items={categoryItems}
+                onUpdateStatus={updateItemStatus}
+                onAddItem={addCustomItem}
+                onDeleteItem={deleteItem}
+                isDisabled
+                expandAll={expandAll}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
