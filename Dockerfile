@@ -2,9 +2,9 @@
 FROM node:22.13-alpine AS builder
 WORKDIR /app
 
-# Install pnpm via corepack and install dependencies
+# Install pnpm and install dependencies
 COPY package.json pnpm-workspace.yaml ./
-RUN corepack enable && corepack prepare pnpm@latest --activate
+RUN npm install -g pnpm@latest
 RUN pnpm install
 
 # Copy the remaining source code and build the production bundle
