@@ -113,7 +113,8 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
     .map(id => items.find(i => i.id === id))
     .filter((i): i is PackingItem => !!i && i.status !== 'not-needed');
   const orderedActiveItems = [
-    ...baseOrderedItems.filter(i => i.status !== 'packed'),
+    ...baseOrderedItems.filter(i => i.status === 'pending'),
+    ...baseOrderedItems.filter(i => i.status === 'later'),
     ...baseOrderedItems.filter(i => i.status === 'packed'),
   ];
 

@@ -45,8 +45,10 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
         ) : (
           <div className="space-y-4">
             {trips.map((trip) => {
-              const packedCount = trip.items.filter(i => i.status === 'packed').length;
-              const totalCount = trip.items.filter(i => i.status !== 'not-needed').length;
+              const activeItems = trip.items.filter(i => i.status !== 'not-needed');
+              const totalCount = activeItems.length;
+              const packedCount = activeItems.filter(i => i.status === 'packed').length;
+              const laterCount = activeItems.filter(i => i.status === 'later').length;
 
               return (
                 <div
@@ -94,14 +96,20 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                         </div>
 
                         <div className="mt-3 flex items-center gap-3">
-                          <div className="flex-1 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
-                            <div
-                              className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all"
-                              style={{ width: `${(packedCount / totalCount) * 100}%` }}
-                            />
+                          <div className="flex-1 bg-gray-200 dark:bg-gray-600 rounded-full h-2 overflow-hidden">
+                            <div className="flex h-full">
+                              <div
+                                className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full transition-all"
+                                style={{ width: `${totalCount > 0 ? (packedCount / totalCount) * 100 : 0}%` }}
+                              />
+                              <div
+                                className="bg-gradient-to-r from-amber-400 to-orange-400 h-full transition-all"
+                                style={{ width: `${totalCount > 0 ? (laterCount / totalCount) * 100 : 0}%` }}
+                              />
+                            </div>
                           </div>
                           <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
-                            {packedCount}/{totalCount}
+                            {packedCount}{laterCount > 0 ? `+${laterCount}` : ''}/{totalCount}
                           </span>
                         </div>
                       </div>

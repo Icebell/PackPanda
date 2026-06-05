@@ -254,8 +254,8 @@ export function getPackingItems(): PackingItem[] {
 
 /** Items whose quantity scales with trip duration. factor × days, capped at max. */
 export const QUANTITY_BY_DURATION: Record<string, { factor: number; max: number; extra?: number }> = {
-  'socks':      { factor: 1,    max: 11, extra: 1 },
-  'underwear':  { factor: 1,    max: 11, extra: 1 },
+  'socks':      { factor: 1,    max: 13, extra: 2 },
+  'underwear':  { factor: 1,    max: 13, extra: 2 },
   'bras':       { factor: 0.5,  max: 7  },
   'tshirts':    { factor: 1,    max: 10 },
   'pants':      { factor: 0.34, max: 5  },

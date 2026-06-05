@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Calendar, MapPin, X, History } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { TripData } from '../App';
@@ -39,6 +39,8 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
   const [gender, setGender] = useState<'male' | 'female' | null>(initialData?.gender ?? null);
   const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | null>(initialData?.transport ?? null);
+  const [genderError, setGenderError] = useState(false);
+  const genderRef = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
   const dateColorScheme = resolvedTheme === 'dark' ? 'dark' : 'light';
 
@@ -52,7 +54,11 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!gender) return;
+    if (!gender) {
+      setGenderError(true);
+      genderRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
     if (useDate) {
       if (destination && startDate && endDate) {
@@ -122,14 +128,14 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
+        <div ref={genderRef}>
           <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
             Ich packe für...
           </label>
-          <div className="grid grid-cols-2 gap-4">
+          <div className={`grid grid-cols-2 gap-4 rounded-xl transition-all ${genderError && !gender ? 'ring-2 ring-rose-400 ring-offset-2' : ''}`}>
             <button
               type="button"
-              onClick={() => setGender('male')}
+              onClick={() => { setGender('male'); setGenderError(false); }}
               aria-pressed={gender === 'male'}
               className={`p-5 rounded-xl border-2 text-center transition-all ${
                 gender === 'male'
@@ -142,7 +148,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
             </button>
             <button
               type="button"
-              onClick={() => setGender('female')}
+              onClick={() => { setGender('female'); setGenderError(false); }}
               aria-pressed={gender === 'female'}
               className={`p-5 rounded-xl border-2 text-center transition-all ${
                 gender === 'female'
@@ -154,8 +160,8 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Frau</div>
             </button>
           </div>
-          {!gender && (
-            <p className="text-xs text-rose-500 mt-2">Bitte auswählen</p>
+          {genderError && !gender && (
+            <p className="text-xs text-rose-500 mt-2">Bitte auswählen um fortzufahren</p>
           )}
         </div>
 

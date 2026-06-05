@@ -50,6 +50,7 @@ export default function App() {
   const [currentWeatherSnapshot, setCurrentWeatherSnapshot] = useState<WeatherSnapshot | undefined>(undefined);
   const [viewMode, setViewMode] = useState<ViewMode>('setup');
   const [savedTrips, setSavedTrips] = useState<SavedTrip[]>([]);
+  const [currentTripId, setCurrentTripId] = useState<string | null>(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -70,8 +71,9 @@ export default function App() {
   const saveCurrentTrip = (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => {
     if (!tripData) return;
 
-    const newTrip: SavedTrip = {
-      id: Date.now().toString(),
+    const tripId = currentTripId ?? Date.now().toString();
+    const trip: SavedTrip = {
+      id: tripId,
       tripData,
       items,
       savedAt: new Date().toISOString(),
@@ -79,8 +81,12 @@ export default function App() {
       weatherSnapshot,
     };
 
-    const updatedTrips = [newTrip, ...savedTrips];
+    const updatedTrips = currentTripId
+      ? savedTrips.map(t => t.id === currentTripId ? trip : t)
+      : [trip, ...savedTrips];
+
     setSavedTrips(updatedTrips);
+    setCurrentTripId(tripId);
     localStorage.setItem('packingListTrips', JSON.stringify(updatedTrips));
   };
 
@@ -89,6 +95,7 @@ export default function App() {
     setCurrentItems(trip.items);
     setCurrentWeatherCondition(trip.weatherCondition);
     setCurrentWeatherSnapshot(trip.weatherSnapshot);
+    setCurrentTripId(trip.id);
     setViewMode('packing');
   };
 
@@ -106,6 +113,7 @@ export default function App() {
           onComplete={(data) => {
             setTripData(data);
             setCurrentItems([]);
+            setCurrentTripId(null);
             setViewMode('packing');
           }}
           onShowHistory={() => setViewMode('history')}
@@ -134,6 +142,7 @@ export default function App() {
             setCurrentItems([]);
             setCurrentWeatherCondition(undefined);
             setCurrentWeatherSnapshot(undefined);
+            setCurrentTripId(null);
             setViewMode('setup');
           }}
           onEdit={() => setViewMode('editing')}

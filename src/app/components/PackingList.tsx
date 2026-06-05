@@ -82,6 +82,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const shownMilestonesRef = useRef(new Set<string>());
   const wasCompleteRef = useRef(false);
   const [celebration, setCelebration] = useState<{ message: string; isCompletion: boolean } | null>(null);
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
 
   const showMotivationToast = (message: string) => {
     toast(message, { icon: '🐼' });
@@ -335,6 +337,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   }, [stats.packed, stats.total]);
 
   useEffect(() => {
+    if (!hasUserInteracted.current) return;
+    const timer = setTimeout(() => {
+      onSaveRef.current(items, weatherCondition, weatherSnapshot);
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [items, weatherCondition, weatherSnapshot]);
+
+  const expandAllMountedRef = useRef(false);
+  useEffect(() => {
+    if (!expandAllMountedRef.current) { expandAllMountedRef.current = true; return; }
     setExpandTodos(expandAll);
   }, [expandAll]);
 
@@ -427,10 +439,17 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               </p>
             </div>
           ) : (
-            <div className="mb-1" aria-hidden="true">
-              <p className="text-sm font-semibold text-white">
-                {tripData.destination || 'Meine Packliste'}
-              </p>
+            <div className="mb-1">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-white">
+                  {tripData.destination || 'Meine Packliste'}
+                </p>
+                {tripData.duration > 0 && (
+                  <span className="text-xs text-cyan-100">
+                    {tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'}
+                  </span>
+                )}
+              </div>
             </div>
           )}
 
@@ -469,34 +488,48 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               </div>
             </div>
           ) : (
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-2 text-xs">
-                <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
-                  <span className="font-bold text-emerald-300">{stats.packed}</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
-                  <span className="font-bold text-amber-300">{stats.later}</span>
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-cyan-300 inline-block" />
-                  <span className="font-bold text-cyan-200">{stats.pending}</span>
-                </span>
-                <span className="text-white/40">•</span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2 h-2 rounded-full bg-pink-400 inline-block" />
-                  <span className="font-bold text-pink-300">{todoStats.pending}</span>
-                </span>
+            <div className="space-y-1.5 mb-1">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
+                    <span className="font-bold text-emerald-300">{stats.packed}</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
+                    <span className="font-bold text-amber-300">{stats.later}</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-cyan-300 inline-block" />
+                    <span className="font-bold text-cyan-200">{stats.pending}</span>
+                  </span>
+                  <span className="text-white/40">•</span>
+                  <span className="flex items-center gap-1">
+                    <span className="w-2 h-2 rounded-full bg-pink-400 inline-block" />
+                    <span className="font-bold text-pink-300">{todoStats.pending}</span>
+                  </span>
+                </div>
+                <button
+                  onClick={() => setIsScrolled(false)}
+                  aria-label="Header ausklappen"
+                  className="flex items-center gap-1 text-white/80 hover:text-white bg-white/20 rounded px-2 py-0.5 text-xs transition-colors"
+                >
+                  <ChevronUp className="w-3 h-3" />
+                  <span>Aufklappen</span>
+                </button>
               </div>
-              <button
-                onClick={() => setIsScrolled(false)}
-                aria-label="Header ausklappen"
-                className="flex items-center gap-1 text-white/80 hover:text-white bg-white/20 rounded px-2 py-0.5 text-xs transition-colors"
-              >
-                <ChevronUp className="w-3 h-3" />
-                <span>Aufklappen</span>
-              </button>
+              <div className="w-full bg-white/20 rounded-full h-1.5 overflow-hidden">
+                <div className="flex h-full">
+                  <div
+                    className="bg-emerald-400 h-full transition-all"
+                    style={{ width: `${stats.total > 0 ? (stats.packed / stats.total) * 100 : 0}%` }}
+                  />
+                  <div
+                    className="bg-amber-400 h-full transition-all"
+                    style={{ width: `${stats.total > 0 ? (stats.later / stats.total) * 100 : 0}%` }}
+                  />
+                </div>
+              </div>
             </div>
           )}
 
@@ -509,6 +542,23 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        <button
+          onClick={() => setExpandAll(!expandAll)}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 dark:text-teal-300 bg-white/80 dark:bg-gray-800/80 hover:bg-white dark:hover:bg-gray-700 rounded-lg transition-colors shadow-sm"
+        >
+          {expandAll ? (
+            <>
+              <ChevronsUp className="w-4 h-4" />
+              <span>Alle Kategorien einklappen</span>
+            </>
+          ) : (
+            <>
+              <ChevronsDown className="w-4 h-4" />
+              <span>Alle Kategorien ausklappen</span>
+            </>
+          )}
+        </button>
+
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
           <input
@@ -622,23 +672,6 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             </div>
           </motion.div>
         )}
-
-        <button
-          onClick={() => setExpandAll(!expandAll)}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 dark:text-teal-300 bg-white/80 dark:bg-gray-800/80 hover:bg-white dark:hover:bg-gray-700 rounded-lg transition-colors shadow-sm"
-        >
-          {expandAll ? (
-            <>
-              <ChevronsUp className="w-4 h-4" />
-              <span>Alle Kategorien einklappen</span>
-            </>
-          ) : (
-            <>
-              <ChevronsDown className="w-4 h-4" />
-              <span>Alle Kategorien ausklappen</span>
-            </>
-          )}
-        </button>
 
         {filteredCategoriesWithActive.filter(c => c.hasActive && !c.isFullyPacked).map(({ category, items: categoryItems }, index, array) => {
           const prevCategory = index > 0 ? array[index - 1].category : null;
