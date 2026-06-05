@@ -60,9 +60,10 @@ interface CategorySectionProps {
   onDeleteItem: (itemId: string) => void;
   isDisabled?: boolean;
   expandAll?: boolean;
+  isSearchActive?: boolean;
 }
 
-export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true }: CategorySectionProps) {
+export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false }: CategorySectionProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const [isLocalExpanded, setIsLocalExpanded] = useState(true);
@@ -101,12 +102,12 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
   const packedCount = items.filter(i => i.status === 'packed').length;
   const isFullyPacked = activeItems.length > 0 && packedCount === activeItems.length;
 
-  // Auto-collapse when all active items are packed
+  // Auto-collapse when all active items are packed (not during search)
   useEffect(() => {
-    if (isFullyPacked) {
+    if (isFullyPacked && !isSearchActive) {
       setIsLocalExpanded(false);
     }
-  }, [isFullyPacked]);
+  }, [isFullyPacked, isSearchActive]);
 
   // Render active items: unpacked first (user order), packed at bottom
   const baseOrderedItems = orderedIds
