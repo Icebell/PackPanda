@@ -61,10 +61,12 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
         const isWeatherMatch = !item.weather || item.weather === 'all' || item.weather === weatherCondition;
         const isGenderMatch = !item.gender || item.gender === 'all' ||
           !tripData.gender || item.gender === tripData.gender;
+        const isTransportMatch = !item.transport ||
+          (!!tripData.transport && item.transport === tripData.transport);
 
         return {
           ...item,
-          status: (isActivityMatch && isWeatherMatch && isGenderMatch) ? 'pending' : 'not-needed' as ItemStatus,
+          status: (isActivityMatch && isWeatherMatch && isGenderMatch && isTransportMatch) ? 'pending' : 'not-needed' as ItemStatus,
         };
       });
       setItems(filteredItems);

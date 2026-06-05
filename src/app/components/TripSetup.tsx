@@ -17,11 +17,15 @@ const ACTIVITIES = [
   { id: 'winter', label: 'Wintersport', icon: '⛷️' },
   { id: 'city', label: 'Städtetrip', icon: '🏛️' },
   { id: 'music', label: 'Musik / Saxophon', icon: '🎷' },
-  { id: 'motorcycle', label: 'Motorrad', icon: '🏍️' },
   { id: 'wellness', label: 'Wellness', icon: '🧘' },
   { id: 'romance', label: 'Romantik <3', icon: '💑' },
-  { id: 'roadtrip', label: 'Roadtrip/Auto', icon: '🚗' },
 ];
+
+const TRANSPORT_MODES = [
+  { id: 'car', label: 'Auto/Roadtrip', icon: '🚗' },
+  { id: 'motorcycle', label: 'Motorrad', icon: '🏍️' },
+  { id: 'plane', label: 'Flugzeug', icon: '✈️' },
+] as const;
 
 export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: TripSetupProps) {
   const [destination, setDestination] = useState(initialData?.destination || '');
@@ -31,6 +35,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [endDate, setEndDate] = useState(initialData?.endDate || '');
   const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
   const [gender, setGender] = useState<'male' | 'female' | null>(initialData?.gender ?? null);
+  const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | null>(initialData?.transport ?? null);
 
   const toggleActivity = (activityId: string) => {
     setSelectedActivities(prev =>
@@ -56,6 +61,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           endDate,
           activities: selectedActivities,
           gender,
+          transport: transport ?? undefined,
         });
       }
     } else {
@@ -66,6 +72,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           duration: days,
           activities: selectedActivities,
           gender,
+          transport: transport ?? undefined,
         });
       }
     }
@@ -269,6 +276,30 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 <div className="text-sm font-medium text-gray-900">
                   {activity.label}
                 </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="text-sm font-medium text-teal-700 mb-3 block">
+            Transportmittel (optional)
+          </label>
+          <div className="grid grid-cols-3 gap-3">
+            {TRANSPORT_MODES.map(mode => (
+              <button
+                key={mode.id}
+                type="button"
+                onClick={() => setTransport(prev => prev === mode.id ? null : mode.id)}
+                aria-pressed={transport === mode.id}
+                className={`p-4 rounded-lg border-2 text-center transition-all ${
+                  transport === mode.id
+                    ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
+                    : 'border-cyan-200 bg-white hover:border-cyan-300'
+                }`}
+              >
+                <div className="text-2xl mb-1" aria-hidden="true">{mode.icon}</div>
+                <div className="text-xs font-medium text-gray-900">{mode.label}</div>
               </button>
             ))}
           </div>

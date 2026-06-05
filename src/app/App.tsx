@@ -13,6 +13,7 @@ export interface PackingItem {
   activities: string[];
   weather?: 'cold' | 'warm' | 'rain' | 'all';
   gender?: 'male' | 'female' | 'all';
+  transport?: 'car' | 'motorcycle' | 'plane' | 'all';
 }
 
 export interface TripData {
@@ -22,6 +23,7 @@ export interface TripData {
   endDate?: string;
   activities: string[];
   gender?: 'male' | 'female';
+  transport?: 'car' | 'motorcycle' | 'plane';
 }
 
 export interface SavedTrip {

@@ -2,7 +2,7 @@ export interface CategoryConfig {
   name: string;
   icon: string;
   order: number;
-  group: 'essentials' | 'wetter' | 'aktivitaeten' | 'extras';
+  group: 'essentials' | 'wetter' | 'aktivitaeten' | 'transport' | 'extras';
 }
 
 export const CATEGORIES: CategoryConfig[] = [
@@ -26,12 +26,13 @@ export const CATEGORIES: CategoryConfig[] = [
   { name: 'Wellness', icon: '🧘', order: 13, group: 'aktivitaeten' },
   { name: 'Romantik', icon: '💑', order: 14, group: 'aktivitaeten' },
   { name: 'Musik', icon: '🎷', order: 15, group: 'aktivitaeten' },
-  { name: 'Motorrad', icon: '🏍️', order: 16, group: 'aktivitaeten' },
-  { name: 'Auto/Roadtrip', icon: '🚗', order: 17, group: 'aktivitaeten' },
+  // TRANSPORT
+  { name: 'Motorrad', icon: '🏍️', order: 16, group: 'transport' },
+  { name: 'Auto/Roadtrip', icon: '🚗', order: 17, group: 'transport' },
+  { name: 'Flugzeug', icon: '✈️', order: 18, group: 'transport' },
 
   // EXTRAS
-  { name: 'Sonstiges', icon: '📦', order: 18, group: 'extras' },
-  { name: 'Vorschläge', icon: '💡', order: 19, group: 'extras' },
+  { name: 'Sonstiges', icon: '📦', order: 19, group: 'extras' },
 
   // SPECIAL (nicht in regulärer Liste)
   { name: 'To Do\'s', icon: '✓', order: 0, group: 'essentials' },
@@ -41,6 +42,7 @@ export const CATEGORY_GROUPS = {
   essentials: 'ESSENTIALS',
   wetter: 'WETTER',
   aktivitaeten: 'AKTIVITÄTEN',
+  transport: 'TRANSPORT',
   extras: 'EXTRAS',
 } as const;
 

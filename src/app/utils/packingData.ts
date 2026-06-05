@@ -84,8 +84,8 @@ export function getPackingItems(): PackingItem[] {
     { id: 'usb-stick', name: 'USB-Stick', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'bluetooth-speaker', name: 'Bluetooth-Lautsprecher', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'smarttags', name: 'SmartTags', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
-    { id: 'car-charger', name: 'Auto-Ladegerät', category: 'Technik', status: 'pending', activities: ['roadtrip'], weather: 'all' },
-    { id: 'phone-holder', name: 'Handyhalterung Auto', category: 'Technik', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+    { id: 'car-charger', name: 'Auto-Ladegerät', category: 'Technik', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'phone-holder', name: 'Handyhalterung Auto', category: 'Technik', status: 'pending', activities: [], weather: 'all', transport: 'car' },
 
     // Medikamente & Gesundheit
     { id: 'med-bandaid', name: 'Pflaster', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
@@ -175,20 +175,29 @@ export function getPackingItems(): PackingItem[] {
     { id: 'concert-clothes', name: 'Konzertkleidung', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
 
     // Motorrad
-    { id: 'motorcycle-jacket', name: 'Motorradjacke', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-pants', name: 'Motorradhose', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-gloves', name: 'Motorradhandschuhe', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-boots', name: 'Motorradstiefel', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-helmet', name: 'Helm', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-protectors', name: 'Protektoren', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-rain', name: 'Regenkombi', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
-    { id: 'motorcycle-first-aid', name: 'Kleine Verbandsapotheke', category: 'Motorrad', status: 'pending', activities: ['motorcycle'], weather: 'all' },
+    { id: 'motorcycle-jacket', name: 'Motorradjacke', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-pants', name: 'Motorradhose', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-gloves', name: 'Motorradhandschuhe', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-boots', name: 'Motorradstiefel', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-helmet', name: 'Helm', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-protectors', name: 'Protektoren', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-rain', name: 'Regenkombi', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-first-aid', name: 'Kleine Verbandsapotheke', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
 
     // Auto/Roadtrip
-    { id: 'roadtrip-snacks', name: 'Snacks/Proviant', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
-    { id: 'roadtrip-cooler', name: 'Kühlbox', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
-    { id: 'roadtrip-blanket', name: 'Decke', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
-    { id: 'roadtrip-entertainment', name: 'Unterhaltung (Hörbücher, Musik)', category: 'Auto/Roadtrip', status: 'pending', activities: ['roadtrip'], weather: 'all' },
+    { id: 'roadtrip-snacks', name: 'Snacks/Proviant', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'roadtrip-cooler', name: 'Kühlbox', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'roadtrip-blanket', name: 'Decke', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'roadtrip-entertainment', name: 'Unterhaltung (Hörbücher, Musik)', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+
+    // Flugzeug
+    { id: 'plane-luggage-tags', name: 'Luggage-Tags/Kofferanhänger', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-carry-on', name: 'Handgepäck-Tasche', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-liquids-bag', name: 'Flüssigkeiten-Beutel (100 ml)', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-neck-pillow', name: 'Nackenkissen', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-ear-plugs', name: 'Ohrstöpsel/Noise-Cancelling', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-eye-mask', name: 'Schlafmaske', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-snacks', name: 'Snacks für den Flug', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
 
     // ===== EXTRAS =====
 
@@ -202,20 +211,19 @@ export function getPackingItems(): PackingItem[] {
     { id: 'misc-knife', name: 'Taschenmesser', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-flashlight', name: 'Taschenlampe', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-lock', name: 'Kofferschloss', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
-    { id: 'misc-scale', name: 'Kofferwaage', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-scale', name: 'Kofferwaage', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
     { id: 'misc-bags', name: 'Plastiksäcke', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-watch', name: 'Uhr', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-sewing-kit', name: 'Nähzeug', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-shopping-bag', name: 'Einkaufstasche (faltbar)', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-zip-bags', name: 'Zip-Beutel', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
 
-    // Vorschläge - immer anzeigen als zusätzliche Optionen
-    { id: 'suggestion-book', name: 'Buch/E-Reader', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-snacks', name: 'Snacks', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-games', name: 'Spiele', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-pillow', name: 'Reisekissen', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-sleeping-bag', name: 'Schlafsack', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-mat', name: 'Isomatte', category: 'Vorschläge', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-book', name: 'Buch/E-Reader', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-snacks', name: 'Snacks', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-games', name: 'Spiele', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-pillow', name: 'Reisekissen', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-sleeping-bag', name: 'Schlafsack', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
+    { id: 'suggestion-mat', name: 'Isomatte', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
 
     // To Do's vor der Abreise
     { id: 'todo-trash', name: 'Müll rausbringen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
