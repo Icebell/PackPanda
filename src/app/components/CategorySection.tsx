@@ -129,7 +129,8 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
   };
 
   return (
-    <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden ${isDisabled ? 'opacity-60' : ''}`}>
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+      <div className={isDisabled ? 'opacity-60' : ''}>
       <button
         type="button"
         onClick={() => setIsLocalExpanded(!isLocalExpanded)}
@@ -272,6 +273,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

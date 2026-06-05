@@ -106,7 +106,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-blue-50 to-teal-50 dark:from-gray-950 dark:via-cyan-950 dark:to-teal-950 palm-bg">
+    <div className="min-h-screen palm-bg">
       <main>
       {viewMode === 'setup' && (
         <TripSetup

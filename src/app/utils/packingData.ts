@@ -204,6 +204,12 @@ export function getPackingItems(): PackingItem[] {
     { id: 'motorcycle-protectors', name: 'Protektoren', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-rain', name: 'Regenkombi', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-first-aid', name: 'Kleine Verbandsapotheke', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-microfiber', name: 'Mikrofasertuch', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-tire-gauge', name: 'Reifendruckmesser', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-sunglasses', name: 'Sonnenbrille', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-visor-spray', name: 'Anti-Beschlag-Spray (Visier)', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-helmet-cleaner', name: 'Helm-Reiniger', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-buff', name: 'Buff / Multifunktionstuch', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
 
     // Auto/Roadtrip
     { id: 'roadtrip-snacks', name: 'Snacks/Proviant', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
