@@ -6,15 +6,15 @@ import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 const PANDA_MESSAGES = [
   // Schweizerdeutsch
   'Du schaffsch daas! 💪🐼',
-  'Jetzt ned aufgäh! De Koffer wartet! 🧳',
-  'Geil gmacht! Weiter so! ✨',
+  'Jetzt nöd ufgäh! E cooli Reis wartet! 🧳',
+  'Super gmacht! Witer so! 🤩',
   'Eifach mal packä – du chasch das! 🐼',
-  'Wäg! Einä pachts! 🎍',
+  'Und zäck! Witer öppis drin. 💪',
 
   // Ironisch
   'Statistisch gesehen packen 84% aller Menschen erst 2h vor Abflug. Du bist nicht sie. 👑',
   "Der Koffer packt sich leider nicht von selbst... ich hab's versucht. 🐼",
-  'Du könntest alles dort kaufen. Aber hier bist du. Respekt. 🛍️😅',
+  'Du könntest alles dort kaufen. Aber du nimmst es mit. Respekt. 🛍️😅',
   'Fun fact: Nichts vergessen geht auch – wenn alles eingepackt ist. 🧳',
   'Die Alternative wäre gar nicht verreisen... also weiter! 😅',
 
@@ -23,7 +23,7 @@ const PANDA_MESSAGES = [
   'Panda-Fakt: Ein Panda frisst ~12kg Bambus pro Tag. Dein Koffer wiegt hoffentlich weniger. 🎍',
   'Panda-Fakt: Babypandas wiegen 100g bei Geburt – so viel wie ein T-Shirt. Koinzidenz? 🐼👕',
   'Panda-Fakt: Pandas sind farbenblind für Rot. Aber dein Fortschritt sieht trotzdem grün aus! 🐼',
-  'Panda-Fakt: Pandas können nicht rückwärtslaufen. Du aber schon – du gehst nur vorwärts! 🐼🚀',
+  'Panda-Fakt: Pandas können nicht rückwärtslaufen. Du aber schon – und machst trotzdem vorwärts! 🐼🚀',
 
   // Urlaubs-Träume
   'Irgendwo wartet gerade ein Sonnenuntergang auf dich. 🌅',
@@ -37,18 +37,19 @@ const PANDA_MESSAGES = [
   'Ja! So geht das! 🙌',
   'Pack-Panda ist beeindruckt. Das passiert selten. 🐼👀',
   'Jedes Item ein kleiner Sieg! 🏆',
-  'Du bist offiziell besser als gestern-du! ✨',
+  'Du bist offiziell besser als das Gestern-du! ✨',
 ];
 
 const MILESTONE_MESSAGES: Record<string, string> = {
-  first: "S'erschte Sache isch immer s'Schwerste – und du hast's! 🐼🎉",
-  '25': 'Viertelzyt! Pack-Panda dreht e Ehreründeli für dich! 🐼💫',
+  first: "S'Erschte isch immer s'Schwärschte – und du häschs druf! 🐼🎉",
+  '25': 'En Viertel gschafft! Pack-Panda dreiht es Ehreründeli für dich! 🐼💫',
   '50': 'Halbzyt! Panda-Fakt: Du bisch genau halb so fertig wie... fertig! 🐼🏆',
-  '75': 'De Panda isch am griene vor Stolt. 75%! Fast gschafft! 🐼😭❤️',
+  '75': 'De Panda quietscht vor Stolz. 75%! Fasch gschafft! 🐼😭❤️',
 };
 import { CategorySection } from './CategorySection';
 import { WeatherForecast } from './WeatherForecast';
 import { ThemeToggle } from './ThemeToggle';
+import { PandaCelebration } from './PandaCelebration';
 import { getPackingItems } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
 import { sortCategoriesByOrder, getCategoryGroup, CATEGORY_GROUPS } from '../types/categories';
@@ -78,6 +79,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const hasUserInteracted = useRef(false);
   const lastMessageTimeRef = useRef(0);
   const shownMilestonesRef = useRef(new Set<string>());
+  const wasCompleteRef = useRef(false);
+  const [celebration, setCelebration] = useState<{ message: string; isCompletion: boolean } | null>(null);
 
   const showMotivationToast = (message: string) => {
     toast(message, { icon: '🐼' });
@@ -91,14 +94,14 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     if (newPackedCount === 1 && !shownMilestonesRef.current.has('first')) {
       shownMilestonesRef.current.add('first');
       lastMessageTimeRef.current = now;
-      showMotivationToast(MILESTONE_MESSAGES['first']);
+      setCelebration({ message: MILESTONE_MESSAGES['first'], isCompletion: false });
       return;
     }
     const hitPct = ([75, 50, 25] as const).find(p => pct >= p && !shownMilestonesRef.current.has(String(p)));
     if (hitPct !== undefined) {
       shownMilestonesRef.current.add(String(hitPct));
       lastMessageTimeRef.current = now;
-      showMotivationToast(MILESTONE_MESSAGES[String(hitPct)]);
+      setCelebration({ message: MILESTONE_MESSAGES[String(hitPct)], isCompletion: false });
       return;
     }
     if (Math.random() < 0.35) {
@@ -296,6 +299,15 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       pending: active.filter(i => i.status === 'pending').length,
     };
   }, [todoItems]);
+
+  // Detect when all items are packed for the first time → big panda celebration
+  useEffect(() => {
+    const isNowComplete = stats.packed === stats.total && stats.total > 0;
+    if (isNowComplete && !wasCompleteRef.current && hasUserInteracted.current) {
+      setCelebration({ message: 'Alles ipackt! De Pack-Panda tanzt vor Freud! 🐼🎉', isCompletion: true });
+    }
+    wasCompleteRef.current = isNowComplete;
+  }, [stats.packed, stats.total]);
 
 
   return (
@@ -650,6 +662,11 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         )}
       </div>
 
+      <PandaCelebration
+        message={celebration?.message ?? null}
+        isCompletion={celebration?.isCompletion ?? false}
+        onDone={() => setCelebration(null)}
+      />
     </div>
   );
 }
