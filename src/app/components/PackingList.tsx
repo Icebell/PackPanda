@@ -203,29 +203,29 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
           {!isScrolled ? (
             <div className="mb-4">
               <h1 className="text-2xl font-bold text-white">
-                {tripData.destination}
+                {tripData.destination || 'Meine Packliste'}
               </h1>
               <p className="text-sm text-cyan-100">
                 {tripData.startDate && tripData.endDate ? (
                   <>
                     {new Date(tripData.startDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} - {new Date(tripData.endDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })} ({tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'})
                   </>
-                ) : (
+                ) : tripData.duration > 0 ? (
                   <>
                     {tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'}
                   </>
-                )}
+                ) : null}
               </p>
             </div>
           ) : (
             <div className="mb-1" aria-hidden="true">
               <p className="text-sm font-semibold text-white">
-                {tripData.destination}
+                {tripData.destination || 'Meine Packliste'}
               </p>
             </div>
           )}
 
-          {!isScrolled && (
+          {!isScrolled && !!tripData.destination && (
             <div className="mb-4">
               <WeatherForecast
                 destination={tripData.destination}

@@ -84,8 +84,8 @@ export function getPackingItems(): PackingItem[] {
     { id: 'usb-stick', name: 'USB-Stick', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'bluetooth-speaker', name: 'Bluetooth-Lautsprecher', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'smarttags', name: 'SmartTags', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
-    { id: 'car-charger', name: 'Auto-Ladegerät', category: 'Technik', status: 'pending', activities: [], weather: 'all', transport: 'car' },
-    { id: 'phone-holder', name: 'Handyhalterung Auto', category: 'Technik', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'car-charger', name: 'Auto-Ladegerät', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'phone-holder', name: 'Handyhalterung Auto', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
 
     // Medikamente & Gesundheit
     { id: 'med-bandaid', name: 'Pflaster', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },

@@ -311,6 +311,16 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         >
           {initialData ? 'Änderungen speichern' : 'Packliste erstellen'}
         </button>
+
+        {!initialData && (
+          <button
+            type="button"
+            onClick={() => onComplete({ destination: '', duration: 7, activities: [] })}
+            className="w-full text-sm text-teal-600 hover:text-teal-800 py-2 transition-colors"
+          >
+            Ohne Angaben fortfahren →
+          </button>
+        )}
       </form>
     </div>
   );
