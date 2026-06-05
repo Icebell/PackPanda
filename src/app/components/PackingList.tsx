@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search } from 'lucide-react';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 
 const PANDA_MESSAGES = [
@@ -73,6 +73,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const [isScrolled, setIsScrolled] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showLaterOnly, setShowLaterOnly] = useState(false);
   const [weatherSnapshot, setWeatherSnapshot] = useState<WeatherSnapshot | undefined>(initialWeatherSnapshot);
   const [weatherCondition, setWeatherCondition] = useState<'cold' | 'warm' | 'rain'>(
     () => initialWeatherCondition ?? getWeatherMock(tripData.destination, tripData.startDate).condition,
@@ -291,6 +292,17 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   }, [categories]);
 
   const filteredCategoriesWithActive = useMemo(() => {
+    if (showLaterOnly) {
+      return categoriesWithActive
+        .map(c => ({
+          ...c,
+          items: c.items.filter(i => i.status === 'later'),
+          hasActive: true,
+          isFullyPacked: false,
+        }))
+        .filter(c => c.items.length > 0);
+    }
+
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
       return categoriesWithActive
@@ -308,9 +320,10 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     const fullyPacked = categoriesWithActive.filter(c => c.hasActive && c.isFullyPacked);
     const notActive = categoriesWithActive.filter(c => !c.hasActive);
     return [...inProgress, ...fullyPacked, ...notActive];
-  }, [categoriesWithActive, searchQuery]);
+  }, [categoriesWithActive, searchQuery, showLaterOnly]);
 
   const filteredTodoItems = useMemo(() => {
+    if (showLaterOnly) return [];
     const base = searchQuery.trim()
       ? todoItems.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
       : todoItems;
@@ -602,13 +615,31 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             </button>
           )}
         </div>
-        {searchQuery.trim() && (
-          <p className="text-xs text-teal-600 dark:text-teal-400 -mt-2 px-1">
-            {searchMatchCount === 0
-              ? 'Keine Ergebnisse'
-              : `${searchMatchCount} ${searchMatchCount === 1 ? 'Treffer' : 'Treffer'}`}
-          </p>
-        )}
+        <div className="flex items-center gap-2 -mt-2">
+          {stats.later > 0 && (
+            <button
+              onClick={() => { setShowLaterOnly(v => !v); setSearchQuery(''); }}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                showLaterOnly
+                  ? 'bg-amber-400 text-white shadow-sm'
+                  : 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span>Später ({stats.later})</span>
+            </button>
+          )}
+          {searchQuery.trim() && (
+            <p className="text-xs text-teal-600 dark:text-teal-400 px-1">
+              {searchMatchCount === 0 ? 'Keine Ergebnisse' : `${searchMatchCount} Treffer`}
+            </p>
+          )}
+          {showLaterOnly && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 px-1">
+              {filteredCategoriesWithActive.reduce((n, c) => n + c.items.length, 0)} Items auf später
+            </p>
+          )}
+        </div>
 
         {filteredTodoItems.length > 0 && (!todosAllDone || !!searchQuery.trim()) && (
           <motion.div layoutId="todos-section" layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
@@ -721,8 +752,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
-                expandAll={searchQuery.trim() ? true : expandAll}
-                isSearchActive={!!searchQuery.trim()}
+                expandAll={searchQuery.trim() || showLaterOnly ? true : expandAll}
+                isSearchActive={!!searchQuery.trim() || showLaterOnly}
               />
             </motion.div>
           );

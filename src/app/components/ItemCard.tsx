@@ -110,7 +110,9 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             )}
           </motion.div>
           <span className={`text-sm font-medium ${
-            item.status === 'packed' ? 'line-through text-teal-700 dark:text-teal-400' : 'text-gray-800 dark:text-gray-100'
+            item.status === 'packed' ? 'line-through text-teal-700 dark:text-teal-400' :
+            item.status === 'not-needed' ? 'text-gray-400 dark:text-gray-300' :
+            'text-gray-800 dark:text-gray-100'
           }`}>
             {item.name}
           </span>

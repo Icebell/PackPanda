@@ -148,11 +148,17 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
         </div>
         <div className="flex items-center gap-2">
           {!isDisabled && activeItems.length > 0 && (
-            <div className="w-16 bg-teal-200 dark:bg-teal-900 rounded-full h-2">
-              <div
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all shadow-sm"
-                style={{ width: `${(packedCount / activeItems.length) * 100}%` }}
-              />
+            <div className="w-16 bg-teal-200 dark:bg-teal-900 rounded-full h-2 overflow-hidden">
+              <div className="flex h-full">
+                <div
+                  className="bg-gradient-to-r from-emerald-500 to-teal-500 h-full transition-all shadow-sm"
+                  style={{ width: `${(packedCount / activeItems.length) * 100}%` }}
+                />
+                <div
+                  className="bg-gradient-to-r from-amber-400 to-orange-400 h-full transition-all"
+                  style={{ width: `${(activeItems.filter(i => i.status === 'later').length / activeItems.length) * 100}%` }}
+                />
+              </div>
             </div>
           )}
           <button
