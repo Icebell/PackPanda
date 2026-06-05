@@ -12,6 +12,7 @@ export interface PackingItem {
   status: ItemStatus;
   activities: string[];
   weather?: 'cold' | 'warm' | 'rain' | 'all';
+  gender?: 'male' | 'female' | 'all';
 }
 
 export interface TripData {
@@ -20,6 +21,7 @@ export interface TripData {
   startDate?: string;
   endDate?: string;
   activities: string[];
+  gender?: 'male' | 'female';
 }
 
 export interface SavedTrip {

@@ -30,6 +30,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [startDate, setStartDate] = useState(initialData?.startDate || '');
   const [endDate, setEndDate] = useState(initialData?.endDate || '');
   const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
+  const [gender, setGender] = useState<'male' | 'female' | null>(initialData?.gender ?? null);
 
   const toggleActivity = (activityId: string) => {
     setSelectedActivities(prev =>
@@ -41,6 +42,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!gender) return;
 
     if (useDate) {
       if (destination && startDate && endDate) {
@@ -53,6 +55,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           startDate,
           endDate,
           activities: selectedActivities,
+          gender,
         });
       }
     } else {
@@ -62,6 +65,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           destination,
           duration: days,
           activities: selectedActivities,
+          gender,
         });
       }
     }
@@ -103,6 +107,43 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
+        <div>
+          <label className="text-sm font-medium text-teal-700 mb-3 block">
+            Ich packe für...
+          </label>
+          <div className="grid grid-cols-2 gap-4">
+            <button
+              type="button"
+              onClick={() => setGender('male')}
+              aria-pressed={gender === 'male'}
+              className={`p-5 rounded-xl border-2 text-center transition-all ${
+                gender === 'male'
+                  ? 'border-cyan-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
+                  : 'border-cyan-200 bg-white hover:border-cyan-300'
+              }`}
+            >
+              <div className="text-4xl mb-1" aria-hidden="true">👨</div>
+              <div className="text-sm font-semibold text-gray-900">Mann</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => setGender('female')}
+              aria-pressed={gender === 'female'}
+              className={`p-5 rounded-xl border-2 text-center transition-all ${
+                gender === 'female'
+                  ? 'border-pink-400 bg-gradient-to-br from-pink-50 to-rose-50 shadow-md'
+                  : 'border-cyan-200 bg-white hover:border-cyan-300'
+              }`}
+            >
+              <div className="text-4xl mb-1" aria-hidden="true">👩</div>
+              <div className="text-sm font-semibold text-gray-900">Frau</div>
+            </button>
+          </div>
+          {!gender && (
+            <p className="text-xs text-rose-500 mt-2">Bitte auswählen</p>
+          )}
+        </div>
+
         <div>
           <label htmlFor="destination" className="flex items-center gap-2 text-sm font-medium text-teal-700 mb-2">
             <MapPin className="w-4 h-4" aria-hidden="true" />
