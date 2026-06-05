@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
@@ -245,14 +246,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   }, [items]);
 
   const categoriesWithActive = useMemo(() => {
-    const result: { category: string; items: PackingItem[]; hasActive: boolean }[] = [];
+    const result: { category: string; items: PackingItem[]; hasActive: boolean; isFullyPacked: boolean }[] = [];
 
     Object.entries(categories).forEach(([category, categoryItems]) => {
       // To Do's werden separat angezeigt
       if (category === 'To Do\'s') return;
 
-      const hasActive = categoryItems.some(i => i.status !== 'not-needed');
-      result.push({ category, items: categoryItems, hasActive });
+      const activeItems = categoryItems.filter(i => i.status !== 'not-needed');
+      const hasActive = activeItems.length > 0;
+      const isFullyPacked = hasActive && activeItems.every(i => i.status === 'packed');
+      result.push({ category, items: categoryItems, hasActive, isFullyPacked });
     });
 
     // Sortiere mit zentraler Sortierlogik
@@ -263,21 +266,33 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   }, [categories]);
 
   const filteredCategoriesWithActive = useMemo(() => {
-    if (!searchQuery.trim()) return categoriesWithActive;
-    const q = searchQuery.toLowerCase().trim();
-    return categoriesWithActive
-      .map(c => ({
-        ...c,
-        items: c.items.filter(i => i.name.toLowerCase().includes(q)),
-        hasActive: true,
-      }))
-      .filter(c => c.items.length > 0);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      return categoriesWithActive
+        .map(c => ({
+          ...c,
+          items: c.items.filter(i => i.name.toLowerCase().includes(q)),
+          hasActive: true,
+          isFullyPacked: false,
+        }))
+        .filter(c => c.items.length > 0);
+    }
+
+    // Sortierung: aktive in-progress → fertig gepackt → nicht benötigt
+    const inProgress = categoriesWithActive.filter(c => c.hasActive && !c.isFullyPacked);
+    const fullyPacked = categoriesWithActive.filter(c => c.hasActive && c.isFullyPacked);
+    const notActive = categoriesWithActive.filter(c => !c.hasActive);
+    return [...inProgress, ...fullyPacked, ...notActive];
   }, [categoriesWithActive, searchQuery]);
 
   const filteredTodoItems = useMemo(() => {
-    if (!searchQuery.trim()) return todoItems;
-    const q = searchQuery.toLowerCase().trim();
-    return todoItems.filter(i => i.name.toLowerCase().includes(q));
+    const base = searchQuery.trim()
+      ? todoItems.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
+      : todoItems;
+    return [
+      ...base.filter(i => i.status !== 'packed'),
+      ...base.filter(i => i.status === 'packed'),
+    ];
   }, [todoItems, searchQuery]);
 
   const searchMatchCount = useMemo(() => {
@@ -305,6 +320,11 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     };
   }, [todoItems]);
 
+  const todosAllDone = useMemo(() => {
+    const active = todoItems.filter(i => i.status !== 'not-needed');
+    return active.length > 0 && active.every(i => i.status === 'packed');
+  }, [todoItems]);
+
   // Detect when all items are packed for the first time → big panda celebration
   useEffect(() => {
     const isNowComplete = stats.packed === stats.total && stats.total > 0;
@@ -314,6 +334,13 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     wasCompleteRef.current = isNowComplete;
   }, [stats.packed, stats.total]);
 
+  useEffect(() => {
+    setExpandTodos(expandAll);
+  }, [expandAll]);
+
+  useEffect(() => {
+    if (todosAllDone) setExpandTodos(false);
+  }, [todosAllDone]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -510,86 +537,90 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           </p>
         )}
 
-        {filteredTodoItems.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
-            <button
-              type="button"
-              onClick={() => setExpandTodos(!expandTodos)}
-              aria-expanded={expandTodos}
-              aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
-              className="w-full bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 p-4"
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl" aria-hidden="true">✓</span>
-                  <div className="text-left">
-                    <h2 className="font-semibold text-purple-800 dark:text-purple-300">To Do's vor der Abreise</h2>
-                    <p className="text-xs text-purple-600 dark:text-purple-400">
-                      {todoStats.pending} offen, {todoStats.done} erledigt
-                    </p>
+        {filteredTodoItems.length > 0 && (!todosAllDone || !!searchQuery.trim()) && (
+          <motion.div layoutId="todos-section" layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setExpandTodos(!expandTodos)}
+                aria-expanded={expandTodos}
+                aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
+                className="w-full bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl" aria-hidden="true">✓</span>
+                    <div className="text-left">
+                      <h2 className="font-semibold text-purple-800 dark:text-purple-300">To Do's vor der Abreise</h2>
+                      <p className="text-xs text-purple-600 dark:text-purple-400">
+                        {todoStats.pending} offen, {todoStats.done} erledigt
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-16 bg-purple-200 dark:bg-purple-900 rounded-full h-2">
+                      <div
+                        className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all shadow-sm"
+                        style={{ width: `${todoStats.total > 0 ? (todoStats.done / todoStats.total) * 100 : 0}%` }}
+                      />
+                    </div>
+                    {expandTodos ? (
+                      <ChevronDown className="w-5 h-5 text-purple-400" />
+                    ) : (
+                      <ChevronRight className="w-5 h-5 text-purple-400" />
+                    )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-16 bg-purple-200 dark:bg-purple-900 rounded-full h-2">
-                    <div
-                      className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all shadow-sm"
-                      style={{ width: `${todoStats.total > 0 ? (todoStats.done / todoStats.total) * 100 : 0}%` }}
-                    />
-                  </div>
-                  {expandTodos ? (
-                    <ChevronDown className="w-5 h-5 text-purple-400" />
-                  ) : (
-                    <ChevronRight className="w-5 h-5 text-purple-400" />
-                  )}
-                </div>
-              </div>
-            </button>
-            {expandTodos && (
-              <div className="border-t border-gray-100 dark:border-gray-700 p-4 grid grid-cols-1 gap-2">
-                {filteredTodoItems.map(todo => (
-                  <div
-                    key={todo.id}
-                    className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
-                      todo.status === 'packed'
-                        ? 'bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-pink-950/40'
-                        : todo.status === 'not-needed'
-                        ? 'bg-gray-100 dark:bg-gray-700/50 opacity-50'
-                        : 'bg-gray-50 dark:bg-gray-700/30'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => updateItemStatus(todo.id, todo.status === 'packed' ? 'pending' : 'packed')}
-                      className="flex items-center gap-3 flex-1 text-left"
-                    >
-                      <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+              </button>
+              {expandTodos && (
+                <div className="border-t border-gray-100 dark:border-gray-700 p-4 grid grid-cols-1 gap-2">
+                  {filteredTodoItems.map(todo => (
+                    <motion.div
+                      key={todo.id}
+                      layout
+                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                      className={`flex items-center gap-3 p-3 rounded-lg ${
                         todo.status === 'packed'
-                          ? 'bg-gradient-to-br from-purple-500 to-pink-500 border-purple-500'
-                          : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700'
-                      }`}>
-                        {todo.status === 'packed' && <Check className="w-3.5 h-3.5 text-white" />}
-                      </div>
-                      <span className={`text-sm flex-1 ${
-                        todo.status === 'packed' ? 'line-through font-medium text-purple-800 dark:text-purple-300' : todo.status === 'not-needed' ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'
-                      }`}>
-                        {todo.name}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => updateItemStatus(todo.id, todo.status === 'not-needed' ? 'pending' : 'not-needed')}
-                      className={`p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors ${
-                        todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'
+                          ? 'bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-pink-950/40'
+                          : todo.status === 'not-needed'
+                          ? 'bg-gray-100 dark:bg-gray-700/50 opacity-50'
+                          : 'bg-gray-50 dark:bg-gray-700/30'
                       }`}
-                      aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
                     >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+                      <button
+                        type="button"
+                        onClick={() => updateItemStatus(todo.id, todo.status === 'packed' ? 'pending' : 'packed')}
+                        className="flex items-center gap-3 flex-1 text-left"
+                      >
+                        <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                          todo.status === 'packed'
+                            ? 'bg-gradient-to-br from-purple-500 to-pink-500 border-purple-500'
+                            : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700'
+                        }`}>
+                          {todo.status === 'packed' && <Check className="w-3.5 h-3.5 text-white" />}
+                        </div>
+                        <span className={`text-sm flex-1 ${
+                          todo.status === 'packed' ? 'line-through font-medium text-purple-800 dark:text-purple-300' : todo.status === 'not-needed' ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'
+                        }`}>
+                          {todo.name}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateItemStatus(todo.id, todo.status === 'not-needed' ? 'pending' : 'not-needed')}
+                        className={`p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors ${
+                          todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'
+                        }`}
+                        aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
         )}
 
         <button
@@ -609,25 +640,19 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           )}
         </button>
 
-        {filteredCategoriesWithActive.filter(c => c.hasActive).map(({ category, items: categoryItems }, index, array) => {
+        {filteredCategoriesWithActive.filter(c => c.hasActive && !c.isFullyPacked).map(({ category, items: categoryItems }, index, array) => {
           const prevCategory = index > 0 ? array[index - 1].category : null;
           const currentGroup = getCategoryGroup(category);
           const prevGroup = prevCategory ? getCategoryGroup(prevCategory) : null;
-
-          let showDivider = false;
-          let dividerText = '';
-          if (!searchQuery.trim() && currentGroup && currentGroup !== prevGroup) {
-            showDivider = true;
-            dividerText = CATEGORY_GROUPS[currentGroup];
-          }
+          const showDivider = !searchQuery.trim() && !!currentGroup && currentGroup !== prevGroup;
 
           return (
-            <div key={category}>
+            <motion.div key={category} layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
               {showDivider && (
                 <div className="flex items-center gap-3 my-6">
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
                   <span className="text-xs font-bold text-teal-600 tracking-wider px-2">
-                    {dividerText}
+                    {CATEGORY_GROUPS[currentGroup!]}
                   </span>
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
                 </div>
@@ -642,9 +667,118 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onDeleteItem={deleteItem}
                 expandAll={searchQuery.trim() ? true : expandAll}
               />
-            </div>
+            </motion.div>
           );
         })}
+
+        {filteredTodoItems.length > 0 && todosAllDone && !searchQuery.trim() && (
+          <motion.div layoutId="todos-section" layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
+            <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setExpandTodos(!expandTodos)}
+                aria-expanded={expandTodos}
+                aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
+                className="w-full bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 p-4"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl" aria-hidden="true">✓</span>
+                    <div className="text-left">
+                      <h2 className="font-semibold text-purple-800 dark:text-purple-300">To Do's vor der Abreise</h2>
+                      <p className="text-xs text-purple-600 dark:text-purple-400">
+                        {todoStats.pending} offen, {todoStats.done} erledigt
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-16 bg-purple-200 dark:bg-purple-900 rounded-full h-2">
+                      <div
+                        className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all shadow-sm"
+                        style={{ width: `${todoStats.total > 0 ? (todoStats.done / todoStats.total) * 100 : 0}%` }}
+                      />
+                    </div>
+                    {expandTodos ? (
+                      <ChevronDown className="w-5 h-5 text-purple-400" />
+                    ) : (
+                      <ChevronRight className="w-5 h-5 text-purple-400" />
+                    )}
+                  </div>
+                </div>
+              </button>
+              {expandTodos && (
+                <div className="border-t border-gray-100 dark:border-gray-700 p-4 grid grid-cols-1 gap-2">
+                  {filteredTodoItems.map(todo => (
+                    <motion.div
+                      key={todo.id}
+                      layout
+                      transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                      className={`flex items-center gap-3 p-3 rounded-lg ${
+                        todo.status === 'packed'
+                          ? 'bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-pink-950/40'
+                          : todo.status === 'not-needed'
+                          ? 'bg-gray-100 dark:bg-gray-700/50 opacity-50'
+                          : 'bg-gray-50 dark:bg-gray-700/30'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => updateItemStatus(todo.id, todo.status === 'packed' ? 'pending' : 'packed')}
+                        className="flex items-center gap-3 flex-1 text-left"
+                      >
+                        <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
+                          todo.status === 'packed'
+                            ? 'bg-gradient-to-br from-purple-500 to-pink-500 border-purple-500'
+                            : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700'
+                        }`}>
+                          {todo.status === 'packed' && <Check className="w-3.5 h-3.5 text-white" />}
+                        </div>
+                        <span className={`text-sm flex-1 ${
+                          todo.status === 'packed' ? 'line-through font-medium text-purple-800 dark:text-purple-300' : todo.status === 'not-needed' ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'
+                        }`}>
+                          {todo.name}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateItemStatus(todo.id, todo.status === 'not-needed' ? 'pending' : 'not-needed')}
+                        className={`p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors ${
+                          todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'
+                        }`}
+                        aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </motion.div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </motion.div>
+        )}
+
+        {!searchQuery.trim() && filteredCategoriesWithActive.some(c => c.hasActive && c.isFullyPacked) && (
+          <div className="flex items-center gap-3 my-6">
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
+            <span className="text-xs font-bold text-teal-600 tracking-wider px-2">Fertig gepackt</span>
+            <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
+          </div>
+        )}
+
+        {filteredCategoriesWithActive.filter(c => c.hasActive && c.isFullyPacked).map(({ category, items: categoryItems }) => (
+          <motion.div key={category} layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
+            <CategorySection
+              category={category}
+              items={categoryItems}
+              onUpdateStatus={updateItemStatus}
+              onUpdateQuantity={updateItemQuantity}
+              onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
+              onAddItem={addCustomItem}
+              onDeleteItem={deleteItem}
+              expandAll={searchQuery.trim() ? true : expandAll}
+            />
+          </motion.div>
+        ))}
 
         {!searchQuery.trim() && filteredCategoriesWithActive.some(c => !c.hasActive) && (
           <div className="pt-4 border-t-2 border-cyan-200 space-y-4">

@@ -99,11 +99,23 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
 
   const activeItems = items.filter(i => i.status !== 'not-needed');
   const packedCount = items.filter(i => i.status === 'packed').length;
+  const isFullyPacked = activeItems.length > 0 && packedCount === activeItems.length;
 
-  // Render active items in user-defined order
-  const orderedActiveItems = orderedIds
+  // Auto-collapse when all active items are packed
+  useEffect(() => {
+    if (isFullyPacked) {
+      setIsLocalExpanded(false);
+    }
+  }, [isFullyPacked]);
+
+  // Render active items: unpacked first (user order), packed at bottom
+  const baseOrderedItems = orderedIds
     .map(id => items.find(i => i.id === id))
     .filter((i): i is PackingItem => !!i && i.status !== 'not-needed');
+  const orderedActiveItems = [
+    ...baseOrderedItems.filter(i => i.status !== 'packed'),
+    ...baseOrderedItems.filter(i => i.status === 'packed'),
+  ];
 
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();

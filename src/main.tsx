@@ -14,7 +14,7 @@ createRoot(document.getElementById("root")!).render(
         position="bottom-center"
         toastOptions={{
           style: { borderRadius: '16px', fontWeight: 500 },
-          duration: 3200,
+          duration: 5500,
         }}
       />
     </DndProvider>

@@ -124,6 +124,7 @@ export function getPackingItems(): PackingItem[] {
     // Ski
     { id: 'ski-jacket', name: 'Skijacke', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
     { id: 'ski-pants', name: 'Skihose', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
+    { id: 'ski-functional-underwear', name: 'Funktionsunterwäsche', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
     { id: 'goggles', name: 'Skibrille', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
 
     // Strand
@@ -176,6 +177,7 @@ export function getPackingItems(): PackingItem[] {
 
     // Motorrad
     { id: 'motorcycle-jacket', name: 'Motorradjacke', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-functional-underwear', name: 'Funktionsunterwäsche', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-pants', name: 'Motorradhose', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-gloves', name: 'Motorradhandschuhe', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-boots', name: 'Motorradstiefel', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
