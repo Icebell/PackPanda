@@ -1,6 +1,50 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
+
+const PANDA_MESSAGES = [
+  // Schweizerdeutsch
+  'Du schaffsch daas! 💪🐼',
+  'Jetzt ned aufgäh! De Koffer wartet! 🧳',
+  'Geil gmacht! Weiter so! ✨',
+  'Eifach mal packä – du chasch das! 🐼',
+  'Wäg! Einä pachts! 🎍',
+
+  // Ironisch
+  'Statistisch gesehen packen 84% aller Menschen erst 2h vor Abflug. Du bist nicht sie. 👑',
+  "Der Koffer packt sich leider nicht von selbst... ich hab's versucht. 🐼",
+  'Du könntest alles dort kaufen. Aber hier bist du. Respekt. 🛍️😅',
+  'Fun fact: Nichts vergessen geht auch – wenn alles eingepackt ist. 🧳',
+  'Die Alternative wäre gar nicht verreisen... also weiter! 😅',
+
+  // Panda-Facts
+  'Panda-Fakt: Pandas schlafen 14h täglich. Du packst stattdessen. Held! 🐼💤',
+  'Panda-Fakt: Ein Panda frisst ~12kg Bambus pro Tag. Dein Koffer wiegt hoffentlich weniger. 🎍',
+  'Panda-Fakt: Babypandas wiegen 100g bei Geburt – so viel wie ein T-Shirt. Koinzidenz? 🐼👕',
+  'Panda-Fakt: Pandas sind farbenblind für Rot. Aber dein Fortschritt sieht trotzdem grün aus! 🐼',
+  'Panda-Fakt: Pandas können nicht rückwärtslaufen. Du aber schon – du gehst nur vorwärts! 🐼🚀',
+
+  // Urlaubs-Träume
+  'Irgendwo wartet gerade ein Sonnenuntergang auf dich. 🌅',
+  'Vorstellung: Sonnencreme auftragen statt Koffer packen... bald! ☀️',
+  'Der Strand weiss noch nicht, dass du kommst. Überraschung! 🏖️',
+  'Bald Aperol am Meer statt App am Bildschirm 🍊🌊',
+  'In ein paar Tagen lachst du entspannt über diesen Moment. 🌴😄',
+
+  // Kurz & knackig
+  'Gut gmacht! 🐼',
+  'Ja! So geht das! 🙌',
+  'Pack-Panda ist beeindruckt. Das passiert selten. 🐼👀',
+  'Jedes Item ein kleiner Sieg! 🏆',
+  'Du bist offiziell besser als gestern-du! ✨',
+];
+
+const MILESTONE_MESSAGES: Record<string, string> = {
+  first: "S'erschte Sache isch immer s'Schwerste – und du hast's! 🐼🎉",
+  '25': 'Viertelzyt! Pack-Panda dreht e Ehreründeli für dich! 🐼💫',
+  '50': 'Halbzyt! Panda-Fakt: Du bisch genau halb so fertig wie... fertig! 🐼🏆',
+  '75': 'De Panda isch am griene vor Stolt. 75%! Fast gschafft! 🐼😭❤️',
+};
 import { CategorySection } from './CategorySection';
 import { WeatherForecast } from './WeatherForecast';
 import { getPackingItems } from '../utils/packingData';
@@ -29,6 +73,44 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     () => initialWeatherCondition ?? getWeatherMock(tripData.destination, tripData.startDate).condition,
   );
   const hasUserInteracted = useRef(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const [toastVisible, setToastVisible] = useState(false);
+  const lastMessageTimeRef = useRef(0);
+  const shownMilestonesRef = useRef(new Set<string>());
+  const toastTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const showMotivationToast = (message: string) => {
+    toastTimersRef.current.forEach(clearTimeout);
+    toastTimersRef.current = [];
+    setToast(message);
+    setToastVisible(true);
+    toastTimersRef.current.push(setTimeout(() => setToastVisible(false), 2800));
+    toastTimersRef.current.push(setTimeout(() => setToast(null), 3400));
+  };
+
+  const tryShowMotivation = (newPackedCount: number, total: number) => {
+    const now = Date.now();
+    if (now - lastMessageTimeRef.current < 3000) return;
+    const pct = total > 0 ? Math.round((newPackedCount / total) * 100) : 0;
+
+    if (newPackedCount === 1 && !shownMilestonesRef.current.has('first')) {
+      shownMilestonesRef.current.add('first');
+      lastMessageTimeRef.current = now;
+      showMotivationToast(MILESTONE_MESSAGES['first']);
+      return;
+    }
+    const hitPct = ([75, 50, 25] as const).find(p => pct >= p && !shownMilestonesRef.current.has(String(p)));
+    if (hitPct !== undefined) {
+      shownMilestonesRef.current.add(String(hitPct));
+      lastMessageTimeRef.current = now;
+      showMotivationToast(MILESTONE_MESSAGES[String(hitPct)]);
+      return;
+    }
+    if (Math.random() < 0.35) {
+      lastMessageTimeRef.current = now;
+      showMotivationToast(PANDA_MESSAGES[Math.floor(Math.random() * PANDA_MESSAGES.length)]);
+    }
+  };
 
   useEffect(() => {
     let ticking = false;
@@ -73,6 +155,14 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
   const updateItemStatus = (itemId: string, status: ItemStatus) => {
     hasUserInteracted.current = true;
+    if (status === 'packed') {
+      const currentItem = items.find(i => i.id === itemId);
+      if (currentItem && currentItem.status !== 'packed') {
+        const active = items.filter(i => i.status !== 'not-needed' && i.category !== "To Do's");
+        const newPackedCount = active.filter(i => i.status === 'packed').length + 1;
+        tryShowMotivation(newPackedCount, active.length);
+      }
+    }
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, status } : item));
   };
 
@@ -272,14 +362,24 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             </div>
           ) : (
             <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-1 text-xs text-white/90">
-                <span className="font-medium">{stats.packed}</span>
-                <span className="text-white/60">/</span>
-                <span className="font-medium">{stats.later}</span>
-                <span className="text-white/60">/</span>
-                <span className="font-medium">{stats.pending}</span>
-                <span className="text-white/60 mx-1">•</span>
-                <span className="font-medium">{todoStats.pending}</span>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" />
+                  <span className="font-bold text-emerald-300">{stats.packed}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
+                  <span className="font-bold text-amber-300">{stats.later}</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-cyan-300 inline-block" />
+                  <span className="font-bold text-cyan-200">{stats.pending}</span>
+                </span>
+                <span className="text-white/40">•</span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-pink-400 inline-block" />
+                  <span className="font-bold text-pink-300">{todoStats.pending}</span>
+                </span>
               </div>
               <button
                 onClick={() => setIsScrolled(false)}
@@ -456,6 +556,17 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           </div>
         )}
       </div>
+
+      {toast && (
+        <div className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-500 ${
+          toastVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
+        }`}>
+          <div className="bg-white rounded-2xl shadow-2xl px-5 py-3.5 flex items-center gap-3 border border-teal-100 max-w-xs">
+            <span className="text-2xl shrink-0">🐼</span>
+            <span className="text-sm font-medium text-gray-700 leading-snug">{toast}</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

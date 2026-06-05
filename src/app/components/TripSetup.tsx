@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Calendar, MapPin, X, History } from 'lucide-react';
 import { TripData } from '../App';
+import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
 
 interface TripSetupProps {
   onComplete: (data: TripData) => void;
@@ -91,14 +92,14 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
       )}
 
       <div className="text-center mb-8 pt-8">
-        <div className="inline-flex items-center justify-center w-20 h-20 mb-3">
-          <span className="text-6xl" role="img" aria-label="Pack-Panda">🐼</span>
+        <div className="inline-flex items-center justify-center mb-3">
+          <MainPandaLogo size={88} />
         </div>
         <h1 className="text-3xl font-bold text-teal-800 mb-1">
           Pack-Panda
         </h1>
         <p className="text-teal-600 text-sm">
-          {initialData ? 'Passe deine Reisedaten an' : 'Dein kuscheliger Reise-Begleiter'}
+          {initialData ? 'Passe deine Reisedaten an' : 'Dein flauschiger Pack-Motivator'}
         </p>
 
         {onShowHistory && !initialData && (
@@ -129,7 +130,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                   : 'border-cyan-200 bg-white hover:border-cyan-300'
               }`}
             >
-              <div className="text-4xl mb-1" aria-hidden="true">👨</div>
+              <div className="mb-1 flex justify-center" aria-hidden="true"><MalePanda size={64} /></div>
               <div className="text-sm font-semibold text-gray-900">Mann</div>
             </button>
             <button
@@ -142,7 +143,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                   : 'border-cyan-200 bg-white hover:border-cyan-300'
               }`}
             >
-              <div className="text-4xl mb-1" aria-hidden="true">👩</div>
+              <div className="mb-1 flex justify-center" aria-hidden="true"><FemalePanda size={64} /></div>
               <div className="text-sm font-semibold text-gray-900">Frau</div>
             </button>
           </div>

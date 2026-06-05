@@ -1,5 +1,6 @@
 import { ArrowLeft, Trash2, Calendar, MapPin } from 'lucide-react';
 import { SavedTrip } from '../App';
+import { MainPandaLogo } from './PandaIcons';
 
 interface TripHistoryProps {
   trips: SavedTrip[];
@@ -33,7 +34,7 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
       <div className="max-w-2xl mx-auto px-4 py-6">
         {trips.length === 0 ? (
           <div className="bg-white rounded-xl shadow-md p-8 text-center">
-            <div className="text-7xl mb-4" aria-hidden="true">🐼</div>
+            <div className="flex justify-center mb-4" aria-hidden="true"><MainPandaLogo size={90} /></div>
             <h2 className="text-xl font-semibold text-gray-700 mb-2">
               Pack-Panda wartet auf deine erste Reise
             </h2>
