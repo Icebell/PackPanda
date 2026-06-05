@@ -2,18 +2,21 @@ import { createRoot } from "react-dom/client";
 import { Toaster } from "sonner";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
+import { ThemeProvider } from "next-themes";
 import App from "./app/App.tsx";
 import "./styles/index.css";
 
 createRoot(document.getElementById("root")!).render(
-  <DndProvider backend={HTML5Backend}>
-    <App />
-    <Toaster
-      position="bottom-center"
-      toastOptions={{
-        style: { borderRadius: '16px', fontWeight: 500 },
-        duration: 3200,
-      }}
-    />
-  </DndProvider>
+  <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+    <DndProvider backend={HTML5Backend}>
+      <App />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          style: { borderRadius: '16px', fontWeight: 500 },
+          duration: 3200,
+        }}
+      />
+    </DndProvider>
+  </ThemeProvider>
 );

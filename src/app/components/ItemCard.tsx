@@ -50,11 +50,11 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
   };
 
   const getBackgroundColor = () => {
-    if (isDisabled) return 'bg-gray-100';
-    if (item.status === 'packed') return 'bg-gradient-to-r from-emerald-100 to-teal-100';
-    if (item.status === 'later') return 'bg-gradient-to-r from-amber-50 to-orange-50';
-    if (item.status === 'not-needed') return 'bg-gray-100';
-    return 'bg-white';
+    if (isDisabled) return 'bg-gray-100 dark:bg-gray-700/50';
+    if (item.status === 'packed') return 'bg-gradient-to-r from-emerald-100 to-teal-100 dark:from-emerald-950/50 dark:to-teal-950/50';
+    if (item.status === 'later') return 'bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/50 dark:to-orange-950/50';
+    if (item.status === 'not-needed') return 'bg-gray-100 dark:bg-gray-700/50';
+    return 'bg-white dark:bg-gray-800';
   };
 
   return (
@@ -68,13 +68,13 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
         opacity: { duration: 0.2 },
       }}
       style={{ opacity: isDragging ? 0.35 : 1 }}
-      className={`border-b border-gray-100 last:border-b-0 transition-colors ${getBackgroundColor()}`}
+      className={`border-b border-gray-100 dark:border-gray-700 last:border-b-0 transition-colors ${getBackgroundColor()}`}
     >
       <div className="px-4 py-3 flex items-center justify-between gap-1">
         {dragHandleRef && (
           <div
             ref={dragHandleRef}
-            className="shrink-0 cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-400 touch-none -ml-1 mr-1"
+            className="shrink-0 cursor-grab active:cursor-grabbing text-gray-300 dark:text-gray-600 hover:text-gray-400 dark:hover:text-gray-400 touch-none -ml-1 mr-1"
             onClick={e => e.stopPropagation()}
           >
             <GripVertical className="w-4 h-4" />
@@ -96,7 +96,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
               item.status === 'packed'
                 ? 'border-emerald-500 bg-gradient-to-br from-emerald-500 to-teal-500'
-                : 'border-cyan-400 bg-white'
+                : 'border-cyan-400 bg-white dark:bg-gray-700'
             }`}
           >
             {item.status === 'packed' && (
@@ -110,12 +110,12 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             )}
           </motion.div>
           <span className={`text-sm font-medium ${
-            item.status === 'packed' ? 'line-through text-teal-700' : 'text-gray-800'
+            item.status === 'packed' ? 'line-through text-teal-700 dark:text-teal-400' : 'text-gray-800 dark:text-gray-100'
           }`}>
             {item.name}
           </span>
           {qty > 1 && (
-            <span className="text-xs font-bold text-teal-600 bg-teal-50 border border-teal-200 rounded-full px-1.5 py-0.5 ml-1">
+            <span className="text-xs font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/40 border border-teal-200 dark:border-teal-700 rounded-full px-1.5 py-0.5 ml-1">
               ×{qty}
             </span>
           )}
@@ -127,14 +127,14 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
               {qty > 1 && (
                 <button
                   onClick={handleDecrement}
-                  className="w-5 h-5 rounded flex items-center justify-center text-teal-500 hover:bg-teal-50 transition-colors"
+                  className="w-5 h-5 rounded flex items-center justify-center text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/30 transition-colors"
                   aria-label={`${item.name}: Anzahl verringern`}
                 >
                   <Minus className="w-3 h-3" />
                 </button>
               )}
               {qty > 1 && (
-                <span className="text-xs font-bold text-teal-700 min-w-[14px] text-center">
+                <span className="text-xs font-bold text-teal-700 dark:text-teal-300 min-w-[14px] text-center">
                   {qty}
                 </span>
               )}
@@ -150,7 +150,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
           {isCustomItem && (
             <button
               onClick={handleDelete}
-              className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50"
+              className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
               aria-label={`${item.name} löschen`}
             >
               <Trash2 className="w-4 h-4" />
@@ -162,7 +162,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             className={`p-2 rounded-lg transition-colors disabled:cursor-not-allowed ${
               item.status === 'later'
                 ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm'
-                : 'text-teal-600 hover:bg-amber-50'
+                : 'text-teal-600 dark:text-teal-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
             }`}
             aria-label={item.status === 'later' ? `${item.name}: nicht mehr später einpacken` : `${item.name} später einpacken`}
             aria-pressed={item.status === 'later'}
@@ -174,8 +174,8 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             disabled={isDisabled && item.status === 'not-needed'}
             className={`p-2 rounded-lg transition-colors disabled:cursor-not-allowed ${
               item.status === 'not-needed'
-                ? 'bg-gray-400 text-white shadow-sm'
-                : 'text-teal-600 hover:bg-gray-100'
+                ? 'bg-gray-400 dark:bg-gray-600 text-white shadow-sm'
+                : 'text-teal-600 dark:text-teal-400 hover:bg-gray-100 dark:hover:bg-gray-600'
             }`}
             aria-label={item.status === 'not-needed' ? `${item.name} wieder aktivieren` : `${item.name} nicht benötigt`}
             aria-pressed={item.status === 'not-needed'}

@@ -11,7 +11,7 @@ interface TripHistoryProps {
 
 export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHistoryProps) {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className="sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <button
@@ -33,12 +33,12 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
 
       <div className="max-w-2xl mx-auto px-4 py-6">
         {trips.length === 0 ? (
-          <div className="bg-white rounded-xl shadow-md p-8 text-center">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 text-center">
             <div className="flex justify-center mb-4" aria-hidden="true"><MainPandaLogo size={90} /></div>
-            <h2 className="text-xl font-semibold text-gray-700 mb-2">
+            <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-2">
               Pack-Panda wartet auf deine erste Reise
             </h2>
-            <p className="text-gray-500">
+            <p className="text-gray-500 dark:text-gray-400">
               Erstelle deine erste Packliste und sie erscheint hier
             </p>
           </div>
@@ -51,19 +51,19 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
               return (
                 <div
                   key={trip.id}
-                  className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+                  className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow"
                 >
                   <button
                     onClick={() => onLoadTrip(trip)}
-                    className="w-full p-4 text-left hover:bg-gray-50 transition-colors"
+                    className="w-full p-4 text-left hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <h3 className="text-lg font-semibold text-teal-800 mb-2">
+                        <h3 className="text-lg font-semibold text-teal-800 dark:text-teal-200 mb-2">
                           {trip.tripData.destination}
                         </h3>
 
-                        <div className="space-y-1 text-sm text-gray-600">
+                        <div className="space-y-1 text-sm text-gray-600 dark:text-gray-300">
                           <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4 text-teal-500" />
                             {trip.tripData.startDate && trip.tripData.endDate ? (
@@ -94,13 +94,13 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                         </div>
 
                         <div className="mt-3 flex items-center gap-3">
-                          <div className="flex-1 bg-gray-200 rounded-full h-2">
+                          <div className="flex-1 bg-gray-200 dark:bg-gray-600 rounded-full h-2">
                             <div
                               className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all"
                               style={{ width: `${(packedCount / totalCount) * 100}%` }}
                             />
                           </div>
-                          <span className="text-xs font-medium text-gray-600">
+                          <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
                             {packedCount}/{totalCount}
                           </span>
                         </div>
@@ -113,14 +113,14 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                             onDeleteTrip(trip.id);
                           }
                         }}
-                        className="ml-4 p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        className="ml-4 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
                         aria-label={`${trip.tripData.destination} löschen`}
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
 
-                    <div className="mt-3 text-xs text-gray-400">
+                    <div className="mt-3 text-xs text-gray-400 dark:text-gray-500">
                       Gespeichert: {new Date(trip.savedAt).toLocaleDateString('de-DE', {
                         day: '2-digit',
                         month: '2-digit',

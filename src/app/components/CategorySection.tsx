@@ -115,26 +115,26 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
   };
 
   return (
-    <div className={`bg-white rounded-xl shadow-md overflow-hidden ${isDisabled ? 'opacity-60' : ''}`}>
+    <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden ${isDisabled ? 'opacity-60' : ''}`}>
       <button
         type="button"
         onClick={() => setIsLocalExpanded(!isLocalExpanded)}
         aria-expanded={isLocalExpanded}
         aria-label={`${category} ${isLocalExpanded ? 'einklappen' : 'ausklappen'}`}
-        className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-cyan-50 to-teal-50 hover:from-cyan-100 hover:to-teal-100 transition-colors text-left"
+        className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-cyan-50 to-teal-50 hover:from-cyan-100 hover:to-teal-100 dark:from-gray-700 dark:to-gray-700 dark:hover:from-gray-600 dark:hover:to-gray-600 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
           <span className="text-2xl" aria-hidden="true">{getCategoryIcon(category)}</span>
           <div className="text-left">
-            <h3 className="font-semibold text-teal-800">{category}</h3>
-            <p className="text-xs text-teal-600">
+            <h3 className="font-semibold text-teal-800 dark:text-teal-200">{category}</h3>
+            <p className="text-xs text-teal-600 dark:text-teal-400">
               {packedCount} von {activeItems.length} gepackt
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           {!isDisabled && activeItems.length > 0 && (
-            <div className="w-16 bg-teal-200 rounded-full h-2">
+            <div className="w-16 bg-teal-200 dark:bg-teal-900 rounded-full h-2">
               <div
                 className="bg-gradient-to-r from-emerald-500 to-teal-500 h-2 rounded-full transition-all shadow-sm"
                 style={{ width: `${(packedCount / activeItems.length) * 100}%` }}
@@ -149,7 +149,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
             className={`p-1.5 rounded-lg transition-colors ${
               allNotNeeded
                 ? 'bg-gray-400 text-white'
-                : 'text-teal-400 hover:bg-gray-100 hover:text-gray-500'
+                : 'text-teal-400 hover:bg-gray-100 dark:hover:bg-gray-600 hover:text-gray-500'
             }`}
           >
             {allNotNeeded ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -163,7 +163,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
       </button>
 
       {isLocalExpanded && (
-        <div className="border-t border-gray-100">
+        <div className="border-t border-gray-100 dark:border-gray-700">
           <AnimatePresence mode="popLayout">
             {isDisabled
               ? orderedActiveItems.map(item => (
@@ -192,8 +192,8 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
           {notNeededItems.length > 0 && (
             <>
               {activeItems.length > 0 && (
-                <div className="px-4 py-2 bg-gray-50">
-                  <p className="text-xs text-gray-500 font-medium">Nicht benötigt</p>
+                <div className="px-4 py-2 bg-gray-50 dark:bg-gray-700/50">
+                  <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Nicht benötigt</p>
                 </div>
               )}
               <AnimatePresence mode="popLayout">
@@ -212,7 +212,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
           )}
 
           {!isDisabled && (
-            <div className="border-t border-gray-100">
+            <div className="border-t border-gray-100 dark:border-gray-700">
               {isAdding ? (
                 <form onSubmit={handleAddItem} className="p-3">
                   <div className="flex gap-2">
@@ -221,7 +221,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                       value={newItemName}
                       onChange={(e) => setNewItemName(e.target.value)}
                       placeholder="Item-Name..."
-                      className="flex-1 px-3 py-2 border-2 border-cyan-200 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent text-sm"
+                      className="flex-1 px-3 py-2 border-2 border-cyan-200 dark:border-cyan-700 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       autoFocus
                     />
                     <button
@@ -233,7 +233,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                     <button
                       type="button"
                       onClick={() => { setIsAdding(false); setNewItemName(''); }}
-                      className="px-4 py-2 bg-cyan-100 text-teal-700 rounded-lg hover:bg-cyan-200 text-sm font-medium"
+                      className="px-4 py-2 bg-cyan-100 dark:bg-cyan-900/40 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-200 dark:hover:bg-cyan-900/60 text-sm font-medium"
                     >
                       Abbrechen
                     </button>
@@ -242,7 +242,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
               ) : (
                 <button
                   onClick={() => setIsAdding(true)}
-                  className="w-full px-4 py-3 flex items-center gap-2 text-teal-600 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 transition-colors"
+                  className="w-full px-4 py-3 flex items-center gap-2 text-teal-600 dark:text-teal-400 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 dark:hover:from-gray-700 dark:hover:to-gray-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   <span className="text-sm font-medium">Item hinzufügen</span>

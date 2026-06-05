@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Calendar, MapPin, X, History } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { TripData } from '../App';
 import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
+import { ThemeToggle } from './ThemeToggle';
 
 interface TripSetupProps {
   onComplete: (data: TripData) => void;
@@ -37,6 +39,8 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
   const [gender, setGender] = useState<'male' | 'female' | null>(initialData?.gender ?? null);
   const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | null>(initialData?.transport ?? null);
+  const { resolvedTheme } = useTheme();
+  const dateColorScheme = resolvedTheme === 'dark' ? 'dark' : 'light';
 
   const toggleActivity = (activityId: string) => {
     setSelectedActivities(prev =>
@@ -81,10 +85,13 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
   return (
     <div className="max-w-md mx-auto p-6">
+      <div className="flex justify-end mb-2">
+        <ThemeToggle className="p-2 text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-gray-700 rounded-lg transition-colors" />
+      </div>
       {onCancel && (
         <button
           onClick={onCancel}
-          className="flex items-center gap-2 text-teal-600 hover:text-teal-800 mb-4"
+          className="flex items-center gap-2 text-teal-600 dark:text-teal-400 hover:text-teal-800 mb-4"
         >
           <X className="w-5 h-5" />
           <span className="text-sm">Abbrechen</span>
@@ -95,10 +102,10 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         <div className="inline-flex items-center justify-center mb-3">
           <MainPandaLogo size={88} />
         </div>
-        <h1 className="text-3xl font-bold text-teal-800 mb-1">
+        <h1 className="text-3xl font-bold text-teal-800 dark:text-teal-200 mb-1">
           Pack-Panda
         </h1>
-        <p className="text-teal-600 text-sm">
+        <p className="text-teal-600 dark:text-teal-400 text-sm">
           {initialData ? 'Passe deine Reisedaten an' : 'Dein flauschiger Pack-Motivator'}
         </p>
 
@@ -106,7 +113,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           <button
             type="button"
             onClick={onShowHistory}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-white border-2 border-cyan-300 text-teal-700 rounded-lg hover:bg-cyan-50 transition-colors"
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
           >
             <History className="w-4 h-4" />
             <span className="text-sm font-medium">Bisherige Reisen</span>
@@ -116,7 +123,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="text-sm font-medium text-teal-700 mb-3 block">
+          <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
             Ich packe für...
           </label>
           <div className="grid grid-cols-2 gap-4">
@@ -126,12 +133,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               aria-pressed={gender === 'male'}
               className={`p-5 rounded-xl border-2 text-center transition-all ${
                 gender === 'male'
-                  ? 'border-cyan-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
-                  : 'border-cyan-200 bg-white hover:border-cyan-300'
+                  ? 'border-cyan-400 bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-teal-900 dark:to-cyan-900 shadow-md'
+                  : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
               }`}
             >
               <div className="mb-1 flex justify-center" aria-hidden="true"><MalePanda size={64} /></div>
-              <div className="text-sm font-semibold text-gray-900">Mann</div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Mann</div>
             </button>
             <button
               type="button"
@@ -139,12 +146,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               aria-pressed={gender === 'female'}
               className={`p-5 rounded-xl border-2 text-center transition-all ${
                 gender === 'female'
-                  ? 'border-pink-400 bg-gradient-to-br from-pink-50 to-rose-50 shadow-md'
-                  : 'border-cyan-200 bg-white hover:border-cyan-300'
+                  ? 'border-pink-400 bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-900 dark:to-rose-900 shadow-md'
+                  : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
               }`}
             >
               <div className="mb-1 flex justify-center" aria-hidden="true"><FemalePanda size={64} /></div>
-              <div className="text-sm font-semibold text-gray-900">Frau</div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Frau</div>
             </button>
           </div>
           {!gender && (
@@ -153,7 +160,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         </div>
 
         <div>
-          <label htmlFor="destination" className="flex items-center gap-2 text-sm font-medium text-teal-700 mb-2">
+          <label htmlFor="destination" className="flex items-center gap-2 text-sm font-medium text-teal-700 dark:text-teal-300 mb-2">
             <MapPin className="w-4 h-4" aria-hidden="true" />
             Reiseziel
           </label>
@@ -163,17 +170,17 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
             placeholder="z.B. Barcelona, Tokyo, ..."
-            className="w-full px-4 py-3 border-2 border-cyan-200 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white"
+            className="w-full px-4 py-3 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
             required
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-3">
-            <label htmlFor="duration" className="text-sm font-medium text-teal-700">
+            <label htmlFor="duration" className="text-sm font-medium text-teal-700 dark:text-teal-300">
               Reisedauer
             </label>
-            <div role="group" aria-label="Eingabemodus für Reisedauer" className="flex items-center gap-2 bg-white border-2 border-cyan-200 rounded-lg p-1">
+            <div role="group" aria-label="Eingabemodus für Reisedauer" className="flex items-center gap-2 bg-white dark:bg-gray-800 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-1">
               <button
                 type="button"
                 onClick={() => setUseDate(false)}
@@ -181,7 +188,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                   !useDate
                     ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white'
-                    : 'text-teal-600 hover:bg-cyan-50'
+                    : 'text-teal-600 dark:text-teal-400 hover:bg-cyan-50 dark:hover:bg-gray-700'
                 }`}
               >
                 Tage
@@ -193,7 +200,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                   useDate
                     ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white'
-                    : 'text-teal-600 hover:bg-cyan-50'
+                    : 'text-teal-600 dark:text-teal-400 hover:bg-cyan-50 dark:hover:bg-gray-700'
                 }`}
               >
                 Datum
@@ -213,9 +220,9 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-cyan-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 bg-white text-sm cursor-pointer hover:border-cyan-400 transition-colors"
+                    className="w-full px-4 py-3 border-2 border-cyan-300 dark:border-cyan-800 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm cursor-pointer hover:border-cyan-400 transition-colors"
                     required
-                    style={{ colorScheme: 'light' }}
+                    style={{ colorScheme: dateColorScheme }}
                   />
                 </div>
               </div>
@@ -229,9 +236,9 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-cyan-300 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 bg-white text-sm cursor-pointer hover:border-cyan-400 transition-colors"
+                    className="w-full px-4 py-3 border-2 border-cyan-300 dark:border-cyan-800 rounded-lg focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-sm cursor-pointer hover:border-cyan-400 transition-colors"
                     required
-                    style={{ colorScheme: 'light' }}
+                    style={{ colorScheme: dateColorScheme }}
                   />
                 </div>
               </div>
@@ -246,10 +253,10 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
                 placeholder="z.B. 7"
-                className="w-full px-4 py-3 pr-16 border-2 border-cyan-200 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white"
+                className="w-full px-4 py-3 pr-16 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100"
                 required={!useDate}
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-teal-600">
+              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-teal-600 dark:text-teal-400">
                 Tage
               </span>
             </div>
@@ -257,7 +264,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         </div>
 
         <div>
-          <label className="text-sm font-medium text-teal-700 mb-3 block">
+          <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
             Welche Aktivitäten planst du?
           </label>
           <div className="grid grid-cols-2 gap-3">
@@ -269,12 +276,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 aria-pressed={selectedActivities.includes(activity.id)}
                 className={`p-4 rounded-lg border-2 transition-all ${
                   selectedActivities.includes(activity.id)
-                    ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
-                    : 'border-cyan-200 bg-white'
+                    ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-teal-900 dark:to-cyan-900 shadow-md'
+                    : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800'
                 }`}
               >
                 <div className="text-2xl mb-1" aria-hidden="true">{activity.icon}</div>
-                <div className="text-sm font-medium text-gray-900">
+                <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
                   {activity.label}
                 </div>
               </button>
@@ -283,7 +290,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         </div>
 
         <div>
-          <label className="text-sm font-medium text-teal-700 mb-3 block">
+          <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
             Transportmittel (optional)
           </label>
           <div className="grid grid-cols-3 gap-3">
@@ -295,12 +302,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 aria-pressed={transport === mode.id}
                 className={`p-4 rounded-lg border-2 text-center transition-all ${
                   transport === mode.id
-                    ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
-                    : 'border-cyan-200 bg-white hover:border-cyan-300'
+                    ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-teal-900 dark:to-cyan-900 shadow-md'
+                    : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
                 }`}
               >
                 <div className="text-2xl mb-1" aria-hidden="true">{mode.icon}</div>
-                <div className="text-xs font-medium text-gray-900">{mode.label}</div>
+                <div className="text-xs font-medium text-gray-900 dark:text-gray-100">{mode.label}</div>
               </button>
             ))}
           </div>

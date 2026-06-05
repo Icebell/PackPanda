@@ -48,6 +48,7 @@ const MILESTONE_MESSAGES: Record<string, string> = {
 };
 import { CategorySection } from './CategorySection';
 import { WeatherForecast } from './WeatherForecast';
+import { ThemeToggle } from './ThemeToggle';
 import { getPackingItems } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
 import { sortCategoriesByOrder, getCategoryGroup, CATEGORY_GROUPS } from '../types/categories';
@@ -298,7 +299,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
       <div className={`sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10 transition-all duration-200 ${
         isScrolled ? 'shadow-xl' : ''
       }`}>
@@ -360,6 +361,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 <Edit className="w-4 h-4" aria-hidden="true" />
                 {!isScrolled && <span className="text-sm" aria-hidden="true">Bearbeiten</span>}
               </button>
+              <ThemeToggle className="p-2.5 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-colors" />
             </div>
           </div>
 
@@ -471,7 +473,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             onChange={e => setSearchQuery(e.target.value)}
             placeholder="Items suchen..."
             aria-label="Items suchen"
-            className="w-full pl-9 pr-9 py-2.5 bg-white border border-gray-200 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent placeholder:text-gray-400"
+            className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent placeholder:text-gray-400 dark:placeholder:text-gray-500 text-gray-800 dark:text-gray-100"
           />
           {searchQuery && (
             <button
@@ -484,7 +486,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           )}
         </div>
         {searchQuery.trim() && (
-          <p className="text-xs text-teal-600 -mt-2 px-1">
+          <p className="text-xs text-teal-600 dark:text-teal-400 -mt-2 px-1">
             {searchMatchCount === 0
               ? 'Keine Ergebnisse'
               : `${searchMatchCount} ${searchMatchCount === 1 ? 'Treffer' : 'Treffer'}`}
@@ -492,26 +494,26 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         )}
 
         {filteredTodoItems.length > 0 && (
-          <div className="bg-white rounded-xl shadow-md overflow-hidden">
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
             <button
               type="button"
               onClick={() => setExpandTodos(!expandTodos)}
               aria-expanded={expandTodos}
               aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
-              className="w-full bg-gradient-to-r from-purple-50 to-pink-50 p-4"
+              className="w-full bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 p-4"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="text-2xl" aria-hidden="true">✓</span>
                   <div className="text-left">
-                    <h2 className="font-semibold text-purple-800">To Do's vor der Abreise</h2>
-                    <p className="text-xs text-purple-600">
+                    <h2 className="font-semibold text-purple-800 dark:text-purple-300">To Do's vor der Abreise</h2>
+                    <p className="text-xs text-purple-600 dark:text-purple-400">
                       {todoStats.pending} offen, {todoStats.done} erledigt
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-16 bg-purple-200 rounded-full h-2">
+                  <div className="w-16 bg-purple-200 dark:bg-purple-900 rounded-full h-2">
                     <div
                       className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full transition-all shadow-sm"
                       style={{ width: `${todoStats.total > 0 ? (todoStats.done / todoStats.total) * 100 : 0}%` }}
@@ -526,16 +528,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               </div>
             </button>
             {expandTodos && (
-              <div className="border-t border-gray-100 p-4 grid grid-cols-1 gap-2">
+              <div className="border-t border-gray-100 dark:border-gray-700 p-4 grid grid-cols-1 gap-2">
                 {filteredTodoItems.map(todo => (
                   <div
                     key={todo.id}
                     className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
                       todo.status === 'packed'
-                        ? 'bg-gradient-to-r from-purple-50 to-pink-50'
+                        ? 'bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/40 dark:to-pink-950/40'
                         : todo.status === 'not-needed'
-                        ? 'bg-gray-100 opacity-50'
-                        : 'bg-gray-50'
+                        ? 'bg-gray-100 dark:bg-gray-700/50 opacity-50'
+                        : 'bg-gray-50 dark:bg-gray-700/30'
                     }`}
                   >
                     <button
@@ -546,12 +548,12 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                       <div className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-colors ${
                         todo.status === 'packed'
                           ? 'bg-gradient-to-br from-purple-500 to-pink-500 border-purple-500'
-                          : 'border-gray-300 bg-white'
+                          : 'border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-700'
                       }`}>
                         {todo.status === 'packed' && <Check className="w-3.5 h-3.5 text-white" />}
                       </div>
                       <span className={`text-sm flex-1 ${
-                        todo.status === 'packed' ? 'line-through font-medium text-purple-800' : todo.status === 'not-needed' ? 'line-through text-gray-500' : 'text-gray-700'
+                        todo.status === 'packed' ? 'line-through font-medium text-purple-800 dark:text-purple-300' : todo.status === 'not-needed' ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'
                       }`}>
                         {todo.name}
                       </span>
@@ -559,8 +561,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                     <button
                       type="button"
                       onClick={() => updateItemStatus(todo.id, todo.status === 'not-needed' ? 'pending' : 'not-needed')}
-                      className={`p-1 rounded hover:bg-gray-200 transition-colors ${
-                        todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500'
+                      className={`p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors ${
+                        todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'
                       }`}
                       aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
                     >
@@ -575,7 +577,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
         <button
           onClick={() => setExpandAll(!expandAll)}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 bg-white/80 hover:bg-white rounded-lg transition-colors shadow-sm"
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-teal-700 dark:text-teal-300 bg-white/80 dark:bg-gray-800/80 hover:bg-white dark:hover:bg-gray-700 rounded-lg transition-colors shadow-sm"
         >
           {expandAll ? (
             <>
@@ -629,7 +631,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
         {!searchQuery.trim() && filteredCategoriesWithActive.some(c => !c.hasActive) && (
           <div className="pt-4 border-t-2 border-cyan-200 space-y-4">
-            <h2 className="text-sm font-medium text-teal-600 mb-3 px-4">Nicht benötigte Kategorien</h2>
+            <h2 className="text-sm font-medium text-teal-600 dark:text-teal-400 mb-3 px-4">Nicht benötigte Kategorien</h2>
             {filteredCategoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
               <CategorySection
                 key={category}
