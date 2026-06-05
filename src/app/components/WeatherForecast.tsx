@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Cloud, CloudRain, Sun, Snowflake, ChevronDown, ChevronUp } from 'lucide-react';
+import { Cloud, CloudRain, Sun, Snowflake, ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
 import { getWeatherMock } from '../utils/weatherMock';
 
 interface WeatherForecastProps {
