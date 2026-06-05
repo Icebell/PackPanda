@@ -51,6 +51,10 @@ export default function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('setup');
   const [savedTrips, setSavedTrips] = useState<SavedTrip[]>([]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [viewMode]);
+
   // Lade gespeicherte Trips beim Start
   useEffect(() => {
     const stored = localStorage.getItem('packingListTrips');
