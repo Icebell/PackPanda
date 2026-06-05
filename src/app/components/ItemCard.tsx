@@ -1,4 +1,4 @@
-import { Check, Clock, X, Trash2, Minus, Plus } from 'lucide-react';
+import { Check, Clock, X, Trash2, Minus, Plus, GripVertical } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PackingItem, ItemStatus } from '../App';
 
@@ -8,9 +8,11 @@ interface ItemCardProps {
   onUpdateQuantity: (itemId: string, quantity: number) => void;
   onDeleteItem: (itemId: string) => void;
   isDisabled?: boolean;
+  dragHandleRef?: React.RefObject<HTMLDivElement>;
+  isDragging?: boolean;
 }
 
-export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem, isDisabled = false }: ItemCardProps) {
+export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem, isDisabled = false, dragHandleRef, isDragging = false }: ItemCardProps) {
   const isCustomItem = item.id.startsWith('custom-');
   const qty = item.quantity ?? 1;
   const showQty = !isDisabled && item.status !== 'not-needed';
@@ -65,9 +67,19 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
         layout: { type: "spring", stiffness: 300, damping: 30 },
         opacity: { duration: 0.2 },
       }}
+      style={{ opacity: isDragging ? 0.35 : 1 }}
       className={`border-b border-gray-100 last:border-b-0 transition-colors ${getBackgroundColor()}`}
     >
-      <div className="px-4 py-3 flex items-center justify-between">
+      <div className="px-4 py-3 flex items-center justify-between gap-1">
+        {dragHandleRef && (
+          <div
+            ref={dragHandleRef}
+            className="shrink-0 cursor-grab active:cursor-grabbing text-gray-300 hover:text-gray-400 touch-none -ml-1 mr-1"
+            onClick={e => e.stopPropagation()}
+          >
+            <GripVertical className="w-4 h-4" />
+          </div>
+        )}
         <button
           onClick={togglePacked}
           disabled={isDisabled && item.status === 'not-needed'}

@@ -1,9 +1,54 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight, Plus, EyeOff, Eye } from 'lucide-react';
+import { useDrag, useDrop } from 'react-dnd';
 import { AnimatePresence } from 'motion/react';
 import { PackingItem, ItemStatus } from '../App';
 import { ItemCard } from './ItemCard';
 import { getCategoryIcon } from '../types/categories';
+
+const DND_TYPE = 'PACKING_ITEM';
+
+interface DraggableItemProps {
+  item: PackingItem;
+  onMove: (dragId: string, hoverId: string) => void;
+  onUpdateStatus: (itemId: string, status: ItemStatus) => void;
+  onUpdateQuantity: (itemId: string, quantity: number) => void;
+  onDeleteItem: (itemId: string) => void;
+}
+
+function DraggableItem({ item, onMove, onUpdateStatus, onUpdateQuantity, onDeleteItem }: DraggableItemProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<HTMLDivElement>(null);
+
+  const [{ isDragging }, drag, preview] = useDrag({
+    type: DND_TYPE,
+    item: { id: item.id },
+    collect: m => ({ isDragging: m.isDragging() }),
+  });
+
+  const [, drop] = useDrop<{ id: string }>({
+    accept: DND_TYPE,
+    hover({ id: dragId }) {
+      if (dragId !== item.id) onMove(dragId, item.id);
+    },
+  });
+
+  preview(drop(containerRef));
+  drag(handleRef);
+
+  return (
+    <div ref={containerRef}>
+      <ItemCard
+        item={item}
+        onUpdateStatus={onUpdateStatus}
+        onUpdateQuantity={onUpdateQuantity}
+        onDeleteItem={onDeleteItem}
+        dragHandleRef={handleRef}
+        isDragging={isDragging}
+      />
+    </div>
+  );
+}
 
 interface CategorySectionProps {
   category: string;
@@ -21,28 +66,44 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
   const [isAdding, setIsAdding] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const [isLocalExpanded, setIsLocalExpanded] = useState(true);
+  const [orderedIds, setOrderedIds] = useState<string[]>(() => items.map(i => i.id));
 
-  // Sync with expandAll prop
   useEffect(() => {
     setIsLocalExpanded(expandAll);
   }, [expandAll]);
 
-  const isExpanded = isLocalExpanded;
+  // Sync orderedIds when items are added or removed externally
+  useEffect(() => {
+    setOrderedIds(prev => {
+      const validIds = new Set(items.map(i => i.id));
+      const valid = prev.filter(id => validIds.has(id));
+      const newIds = items.map(i => i.id).filter(id => !valid.includes(id));
+      return [...valid, ...newIds];
+    });
+  }, [items]);
 
-  const pendingItems = items.filter(i => i.status === 'pending');
-  const packedItems = items.filter(i => i.status === 'packed');
-  const laterItems = items.filter(i => i.status === 'later');
+  const moveItem = (dragId: string, hoverId: string) => {
+    setOrderedIds(prev => {
+      const from = prev.indexOf(dragId);
+      const to = prev.indexOf(hoverId);
+      if (from === -1 || to === -1 || from === to) return prev;
+      const next = [...prev];
+      next.splice(from, 1);
+      next.splice(to, 0, dragId);
+      return next;
+    });
+  };
+
   const notNeededItems = items.filter(i => i.status === 'not-needed');
   const allNotNeeded = items.length > 0 && items.every(i => i.status === 'not-needed');
 
-  const activeItems = [...pendingItems, ...packedItems, ...laterItems];
-  const packedCount = packedItems.length;
+  const activeItems = items.filter(i => i.status !== 'not-needed');
+  const packedCount = items.filter(i => i.status === 'packed').length;
 
-  const sortedActiveItems = [
-    ...pendingItems,
-    ...laterItems,
-    ...packedItems,
-  ];
+  // Render active items in user-defined order
+  const orderedActiveItems = orderedIds
+    .map(id => items.find(i => i.id === id))
+    .filter((i): i is PackingItem => !!i && i.status !== 'not-needed');
 
   const handleAddItem = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,8 +119,8 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
       <button
         type="button"
         onClick={() => setIsLocalExpanded(!isLocalExpanded)}
-        aria-expanded={isExpanded}
-        aria-label={`${category} ${isExpanded ? 'einklappen' : 'ausklappen'}`}
+        aria-expanded={isLocalExpanded}
+        aria-label={`${category} ${isLocalExpanded ? 'einklappen' : 'ausklappen'}`}
         className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-cyan-50 to-teal-50 hover:from-cyan-100 hover:to-teal-100 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
@@ -93,7 +154,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
           >
             {allNotNeeded ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
           </button>
-          {isExpanded ? (
+          {isLocalExpanded ? (
             <ChevronDown className="w-5 h-5 text-teal-400" />
           ) : (
             <ChevronRight className="w-5 h-5 text-teal-400" />
@@ -101,19 +162,31 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
         </div>
       </button>
 
-      {isExpanded && (
+      {isLocalExpanded && (
         <div className="border-t border-gray-100">
           <AnimatePresence mode="popLayout">
-            {sortedActiveItems.map(item => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                onUpdateStatus={onUpdateStatus}
-                onUpdateQuantity={onUpdateQuantity}
-                onDeleteItem={onDeleteItem}
-                isDisabled={isDisabled}
-              />
-            ))}
+            {isDisabled
+              ? orderedActiveItems.map(item => (
+                  <ItemCard
+                    key={item.id}
+                    item={item}
+                    onUpdateStatus={onUpdateStatus}
+                    onUpdateQuantity={onUpdateQuantity}
+                    onDeleteItem={onDeleteItem}
+                    isDisabled
+                  />
+                ))
+              : orderedActiveItems.map(item => (
+                  <DraggableItem
+                    key={item.id}
+                    item={item}
+                    onMove={moveItem}
+                    onUpdateStatus={onUpdateStatus}
+                    onUpdateQuantity={onUpdateQuantity}
+                    onDeleteItem={onDeleteItem}
+                  />
+                ))
+            }
           </AnimatePresence>
 
           {notNeededItems.length > 0 && (
@@ -129,6 +202,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                     key={item.id}
                     item={item}
                     onUpdateStatus={onUpdateStatus}
+                    onUpdateQuantity={onUpdateQuantity}
                     onDeleteItem={onDeleteItem}
                     isDisabled={false}
                   />
@@ -158,10 +232,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setIsAdding(false);
-                        setNewItemName('');
-                      }}
+                      onClick={() => { setIsAdding(false); setNewItemName(''); }}
                       className="px-4 py-2 bg-cyan-100 text-teal-700 rounded-lg hover:bg-cyan-200 text-sm font-medium"
                     >
                       Abbrechen
