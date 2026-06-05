@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ChevronDown, ChevronRight, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, Plus, EyeOff, Eye } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import { PackingItem, ItemStatus } from '../App';
 import { ItemCard } from './ItemCard';
@@ -9,13 +9,15 @@ interface CategorySectionProps {
   category: string;
   items: PackingItem[];
   onUpdateStatus: (itemId: string, status: ItemStatus) => void;
+  onUpdateQuantity: (itemId: string, quantity: number) => void;
+  onToggleCategoryNotNeeded: (category: string) => void;
   onAddItem: (category: string, itemName: string) => void;
   onDeleteItem: (itemId: string) => void;
   isDisabled?: boolean;
   expandAll?: boolean;
 }
 
-export function CategorySection({ category, items, onUpdateStatus, onAddItem, onDeleteItem, isDisabled = false, expandAll = true }: CategorySectionProps) {
+export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true }: CategorySectionProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const [isLocalExpanded, setIsLocalExpanded] = useState(true);
@@ -31,6 +33,7 @@ export function CategorySection({ category, items, onUpdateStatus, onAddItem, on
   const packedItems = items.filter(i => i.status === 'packed');
   const laterItems = items.filter(i => i.status === 'later');
   const notNeededItems = items.filter(i => i.status === 'not-needed');
+  const allNotNeeded = items.length > 0 && items.every(i => i.status === 'not-needed');
 
   const activeItems = [...pendingItems, ...packedItems, ...laterItems];
   const packedCount = packedItems.length;
@@ -77,6 +80,19 @@ export function CategorySection({ category, items, onUpdateStatus, onAddItem, on
               />
             </div>
           )}
+          <button
+            type="button"
+            onClick={(e) => { e.stopPropagation(); onToggleCategoryNotNeeded(category); }}
+            aria-label={allNotNeeded ? `${category} wieder aktivieren` : `${category} nicht benötigt`}
+            aria-pressed={allNotNeeded}
+            className={`p-1.5 rounded-lg transition-colors ${
+              allNotNeeded
+                ? 'bg-gray-400 text-white'
+                : 'text-teal-400 hover:bg-gray-100 hover:text-gray-500'
+            }`}
+          >
+            {allNotNeeded ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+          </button>
           {isExpanded ? (
             <ChevronDown className="w-5 h-5 text-teal-400" />
           ) : (
@@ -93,6 +109,7 @@ export function CategorySection({ category, items, onUpdateStatus, onAddItem, on
                 key={item.id}
                 item={item}
                 onUpdateStatus={onUpdateStatus}
+                onUpdateQuantity={onUpdateQuantity}
                 onDeleteItem={onDeleteItem}
                 isDisabled={isDisabled}
               />

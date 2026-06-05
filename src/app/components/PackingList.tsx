@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { toast } from 'sonner';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 
@@ -73,19 +74,11 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     () => initialWeatherCondition ?? getWeatherMock(tripData.destination, tripData.startDate).condition,
   );
   const hasUserInteracted = useRef(false);
-  const [toast, setToast] = useState<string | null>(null);
-  const [toastVisible, setToastVisible] = useState(false);
   const lastMessageTimeRef = useRef(0);
   const shownMilestonesRef = useRef(new Set<string>());
-  const toastTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const showMotivationToast = (message: string) => {
-    toastTimersRef.current.forEach(clearTimeout);
-    toastTimersRef.current = [];
-    setToast(message);
-    setToastVisible(true);
-    toastTimersRef.current.push(setTimeout(() => setToastVisible(false), 2800));
-    toastTimersRef.current.push(setTimeout(() => setToast(null), 3400));
+    toast(message, { icon: '🐼' });
   };
 
   const tryShowMotivation = (newPackedCount: number, total: number) => {
@@ -182,6 +175,24 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const deleteItem = (itemId: string) => {
     hasUserInteracted.current = true;
     setItems(prev => prev.filter(item => item.id !== itemId));
+  };
+
+  const updateItemQuantity = (itemId: string, quantity: number) => {
+    hasUserInteracted.current = true;
+    setItems(prev => prev.map(item => item.id === itemId ? { ...item, quantity } : item));
+  };
+
+  const toggleCategoryNotNeeded = (category: string) => {
+    hasUserInteracted.current = true;
+    setItems(prev => {
+      const categoryItems = prev.filter(i => i.category === category);
+      const allNotNeeded = categoryItems.every(i => i.status === 'not-needed');
+      return prev.map(item =>
+        item.category === category
+          ? { ...item, status: allNotNeeded ? 'pending' : 'not-needed' }
+          : item
+      );
+    });
   };
 
   const todoItems = useMemo(() => {
@@ -530,6 +541,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 category={category}
                 items={categoryItems}
                 onUpdateStatus={updateItemStatus}
+                onUpdateQuantity={updateItemQuantity}
+                onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
                 expandAll={expandAll}
@@ -547,6 +560,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 category={category}
                 items={categoryItems}
                 onUpdateStatus={updateItemStatus}
+                onUpdateQuantity={updateItemQuantity}
+                onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
                 isDisabled
@@ -557,16 +572,6 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         )}
       </div>
 
-      {toast && (
-        <div className={`fixed bottom-8 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-500 ${
-          toastVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'
-        }`}>
-          <div className="bg-white rounded-2xl shadow-2xl px-5 py-3.5 flex items-center gap-3 border border-teal-100 max-w-xs">
-            <span className="text-2xl shrink-0">🐼</span>
-            <span className="text-sm font-medium text-gray-700 leading-snug">{toast}</span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

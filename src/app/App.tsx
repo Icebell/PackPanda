@@ -14,6 +14,7 @@ export interface PackingItem {
   weather?: 'cold' | 'warm' | 'rain' | 'all';
   gender?: 'male' | 'female' | 'all';
   transport?: 'car' | 'motorcycle' | 'plane' | 'all';
+  quantity?: number;
 }
 
 export interface TripData {

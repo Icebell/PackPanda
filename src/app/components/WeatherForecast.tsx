@@ -27,6 +27,10 @@ interface WeatherState {
   location?: GeoLocation;
 }
 
+function isRainCode(code: number): boolean {
+  return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code === 95 || code === 96 || code === 99;
+}
+
 // Open-Meteo WMO codes: 0-3, 45, 48, 51-57, 61-67, 71-77, 80-82, 85-86, 95, 96, 99
 function wmoToIcon(code: number, tempMax: number): LucideIcon {
   if (code === 95 || code === 96 || code === 99) return CloudLightning;
@@ -191,6 +195,7 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
 
   const first = forecasts[0];
   const FirstIcon = wmoToIcon(first.weatherCode, first.tempMax);
+  const rainDays = forecasts.filter(f => isRainCode(f.weatherCode)).length;
 
   return (
     <div className="bg-white/20 backdrop-blur-sm rounded-lg overflow-hidden">
@@ -206,6 +211,11 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
           {location && <span className="text-xs text-cyan-100">{location.name}</span>}
           {isExpanded && (
             <span className="text-xs text-cyan-100">{forecasts.length}-Tage Vorhersage</span>
+          )}
+          {rainDays >= 2 && (
+            <span className="text-xs bg-blue-500/40 text-white rounded-full px-2 py-0.5 flex items-center gap-1">
+              🌧️ {rainDays}× Regen
+            </span>
           )}
         </div>
         {isExpanded

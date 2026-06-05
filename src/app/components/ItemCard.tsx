@@ -1,16 +1,29 @@
-import { Check, Clock, X, Trash2 } from 'lucide-react';
+import { Check, Clock, X, Trash2, Minus, Plus } from 'lucide-react';
 import { motion } from 'motion/react';
 import { PackingItem, ItemStatus } from '../App';
 
 interface ItemCardProps {
   item: PackingItem;
   onUpdateStatus: (itemId: string, status: ItemStatus) => void;
+  onUpdateQuantity: (itemId: string, quantity: number) => void;
   onDeleteItem: (itemId: string) => void;
   isDisabled?: boolean;
 }
 
-export function ItemCard({ item, onUpdateStatus, onDeleteItem, isDisabled = false }: ItemCardProps) {
+export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem, isDisabled = false }: ItemCardProps) {
   const isCustomItem = item.id.startsWith('custom-');
+  const qty = item.quantity ?? 1;
+  const showQty = !isDisabled && item.status !== 'not-needed';
+
+  const handleIncrement = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onUpdateQuantity(item.id, qty + 1);
+  };
+
+  const handleDecrement = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (qty > 1) onUpdateQuantity(item.id, qty - 1);
+  };
 
   const togglePacked = () => {
     if (isDisabled) return;
@@ -89,9 +102,39 @@ export function ItemCard({ item, onUpdateStatus, onDeleteItem, isDisabled = fals
           }`}>
             {item.name}
           </span>
+          {qty > 1 && (
+            <span className="text-xs font-bold text-teal-600 bg-teal-50 border border-teal-200 rounded-full px-1.5 py-0.5 ml-1">
+              ×{qty}
+            </span>
+          )}
         </button>
 
         <div className="flex items-center gap-2">
+          {showQty && (
+            <div className="flex items-center gap-0.5">
+              {qty > 1 && (
+                <button
+                  onClick={handleDecrement}
+                  className="w-5 h-5 rounded flex items-center justify-center text-teal-500 hover:bg-teal-50 transition-colors"
+                  aria-label={`${item.name}: Anzahl verringern`}
+                >
+                  <Minus className="w-3 h-3" />
+                </button>
+              )}
+              {qty > 1 && (
+                <span className="text-xs font-bold text-teal-700 min-w-[14px] text-center">
+                  {qty}
+                </span>
+              )}
+              <button
+                onClick={handleIncrement}
+                className="w-5 h-5 rounded flex items-center justify-center text-teal-500 hover:bg-teal-50 transition-colors"
+                aria-label={`${item.name}: Anzahl erhöhen`}
+              >
+                <Plus className="w-3 h-3" />
+              </button>
+            </div>
+          )}
           {isCustomItem && (
             <button
               onClick={handleDelete}
