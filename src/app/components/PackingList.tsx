@@ -148,14 +148,26 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
   const updateItemStatus = (itemId: string, status: ItemStatus) => {
     hasUserInteracted.current = true;
-    if (status === 'packed') {
-      const currentItem = items.find(i => i.id === itemId);
-      if (currentItem && currentItem.status !== 'packed') {
-        const active = items.filter(i => i.status !== 'not-needed' && i.category !== "To Do's");
-        const newPackedCount = active.filter(i => i.status === 'packed').length + 1;
-        tryShowMotivation(newPackedCount, active.length);
-      }
+    const currentItem = items.find(i => i.id === itemId);
+
+    if (status === 'packed' && currentItem && currentItem.status !== 'packed') {
+      const active = items.filter(i => i.status !== 'not-needed' && i.category !== "To Do's");
+      const newPackedCount = active.filter(i => i.status === 'packed').length + 1;
+      tryShowMotivation(newPackedCount, active.length);
     }
+
+    if (status === 'not-needed' && currentItem && currentItem.status !== 'not-needed') {
+      const prevStatus = currentItem.status;
+      setItems(prev => prev.map(item => item.id === itemId ? { ...item, status } : item));
+      toast(`"${currentItem.name}" deaktiviert`, {
+        duration: 5000,
+        action: { label: 'Rückgängig', onClick: () => {
+          setItems(prev => prev.map(item => item.id === itemId ? { ...item, status: prevStatus } : item));
+        }},
+      });
+      return;
+    }
+
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, status } : item));
   };
 
@@ -184,15 +196,29 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
   const toggleCategoryNotNeeded = (category: string) => {
     hasUserInteracted.current = true;
-    setItems(prev => {
-      const categoryItems = prev.filter(i => i.category === category);
-      const allNotNeeded = categoryItems.every(i => i.status === 'not-needed');
-      return prev.map(item =>
-        item.category === category
-          ? { ...item, status: allNotNeeded ? 'pending' : 'not-needed' }
-          : item
-      );
-    });
+    const categoryItems = items.filter(i => i.category === category);
+    const allNotNeeded = categoryItems.every(i => i.status === 'not-needed');
+
+    if (!allNotNeeded) {
+      const prevStatuses = Object.fromEntries(categoryItems.map(i => [i.id, i.status])) as Record<string, ItemStatus>;
+      setItems(prev => prev.map(item =>
+        item.category === category ? { ...item, status: 'not-needed' } : item
+      ));
+      toast(`Kategorie "${category}" deaktiviert`, {
+        duration: 5000,
+        action: { label: 'Rückgängig', onClick: () => {
+          setItems(prev => prev.map(item =>
+            item.category === category && prevStatuses[item.id]
+              ? { ...item, status: prevStatuses[item.id] }
+              : item
+          ));
+        }},
+      });
+    } else {
+      setItems(prev => prev.map(item =>
+        item.category === category ? { ...item, status: 'pending' } : item
+      ));
+    }
   };
 
   const todoItems = useMemo(() => {
