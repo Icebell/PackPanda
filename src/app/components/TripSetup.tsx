@@ -104,11 +104,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="flex items-center gap-2 text-sm font-medium text-teal-700 mb-2">
-            <MapPin className="w-4 h-4" />
+          <label htmlFor="destination" className="flex items-center gap-2 text-sm font-medium text-teal-700 mb-2">
+            <MapPin className="w-4 h-4" aria-hidden="true" />
             Reiseziel
           </label>
           <input
+            id="destination"
             type="text"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
@@ -120,13 +121,14 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
         <div>
           <div className="flex items-center justify-between mb-3">
-            <label className="text-sm font-medium text-teal-700">
+            <label htmlFor="duration" className="text-sm font-medium text-teal-700">
               Reisedauer
             </label>
-            <div className="flex items-center gap-2 bg-white border-2 border-cyan-200 rounded-lg p-1">
+            <div role="group" aria-label="Eingabemodus für Reisedauer" className="flex items-center gap-2 bg-white border-2 border-cyan-200 rounded-lg p-1">
               <button
                 type="button"
                 onClick={() => setUseDate(false)}
+                aria-pressed={!useDate}
                 className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                   !useDate
                     ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white'
@@ -138,6 +140,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               <button
                 type="button"
                 onClick={() => setUseDate(true)}
+                aria-pressed={useDate}
                 className={`px-3 py-1 rounded text-xs font-medium transition-all ${
                   useDate
                     ? 'bg-gradient-to-r from-cyan-500 to-teal-500 text-white'
@@ -152,11 +155,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           {useDate ? (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
+                <label htmlFor="start-date" className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
                   Von
                 </label>
                 <div className="relative">
                   <input
+                    id="start-date"
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
@@ -167,11 +171,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 </div>
               </div>
               <div>
-                <label className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
+                <label htmlFor="end-date" className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
                   Bis
                 </label>
                 <div className="relative">
                   <input
+                    id="end-date"
                     type="date"
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
@@ -185,6 +190,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           ) : (
             <div className="relative">
               <input
+                id="duration"
                 type="number"
                 min="1"
                 max="365"
@@ -211,13 +217,14 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 key={activity.id}
                 type="button"
                 onClick={() => toggleActivity(activity.id)}
+                aria-pressed={selectedActivities.includes(activity.id)}
                 className={`p-4 rounded-lg border-2 transition-all ${
                   selectedActivities.includes(activity.id)
                     ? 'border-teal-400 bg-gradient-to-br from-cyan-50 to-teal-50 shadow-md'
                     : 'border-cyan-200 bg-white'
                 }`}
               >
-                <div className="text-2xl mb-1">{activity.icon}</div>
+                <div className="text-2xl mb-1" aria-hidden="true">{activity.icon}</div>
                 <div className="text-sm font-medium text-gray-900">
                   {activity.label}
                 </div>

@@ -45,6 +45,8 @@ export function WeatherForecast({ destination, startDate, duration }: WeatherFor
     <div className="bg-white/20 backdrop-blur-sm rounded-lg overflow-hidden">
       <button
         onClick={() => setIsExpanded(!isExpanded)}
+        aria-expanded={isExpanded}
+        aria-label={isExpanded ? 'Wettervorhersage einklappen' : 'Wettervorhersage ausklappen'}
         className="w-full px-4 py-2 flex items-center justify-between hover:bg-white/10 transition-colors"
       >
         <div className="flex items-center gap-2">

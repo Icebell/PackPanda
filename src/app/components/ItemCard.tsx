@@ -58,6 +58,8 @@ export function ItemCard({ item, onUpdateStatus, onDeleteItem, isDisabled = fals
         <button
           onClick={togglePacked}
           disabled={isDisabled && item.status === 'not-needed'}
+          aria-pressed={item.status === 'packed'}
+          aria-label={`${item.name} ${item.status === 'packed' ? 'auspacken' : 'einpacken'}`}
           className="flex items-center gap-3 flex-1 hover:opacity-80 transition-opacity disabled:cursor-not-allowed"
         >
           <motion.div
@@ -94,7 +96,7 @@ export function ItemCard({ item, onUpdateStatus, onDeleteItem, isDisabled = fals
             <button
               onClick={handleDelete}
               className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50"
-              title="Löschen"
+              aria-label={`${item.name} löschen`}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -107,7 +109,8 @@ export function ItemCard({ item, onUpdateStatus, onDeleteItem, isDisabled = fals
                 ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm'
                 : 'text-teal-600 hover:bg-amber-50'
             }`}
-            title="Später einpacken"
+            aria-label={item.status === 'later' ? `${item.name}: nicht mehr später einpacken` : `${item.name} später einpacken`}
+            aria-pressed={item.status === 'later'}
           >
             <Clock className="w-4 h-4" />
           </button>
@@ -119,7 +122,8 @@ export function ItemCard({ item, onUpdateStatus, onDeleteItem, isDisabled = fals
                 ? 'bg-gray-400 text-white shadow-sm'
                 : 'text-teal-600 hover:bg-gray-100'
             }`}
-            title="Nicht benötigt"
+            aria-label={item.status === 'not-needed' ? `${item.name} wieder aktivieren` : `${item.name} nicht benötigt`}
+            aria-pressed={item.status === 'not-needed'}
           >
             <X className="w-4 h-4" />
           </button>

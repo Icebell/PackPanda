@@ -152,40 +152,42 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
           }`}>
             <button
               onClick={onReset}
+              aria-label="Neue Reise"
               className="flex items-center gap-2 text-white hover:text-cyan-100 transition-opacity"
             >
-              <ArrowLeft className={isScrolled ? "w-4 h-4" : "w-5 h-5"} />
-              {!isScrolled && <span className="text-sm">Neue Reise</span>}
+              <ArrowLeft className={isScrolled ? "w-4 h-4" : "w-5 h-5"} aria-hidden="true" />
+              {!isScrolled && <span className="text-sm" aria-hidden="true">Neue Reise</span>}
             </button>
             <div className={`flex items-center transition-all duration-200 ${isScrolled ? 'gap-1' : 'gap-2'}`}>
               <button
                 onClick={onShowHistory}
+                aria-label="Bisherige Reisen"
                 className={`flex items-center gap-1 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
                   isScrolled ? 'px-1.5 py-1' : 'px-3 py-2'
                 }`}
-                title="Bisherige Reisen"
               >
-                <History className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} />
-                {!isScrolled && <span className="text-sm">Historie</span>}
+                <History className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} aria-hidden="true" />
+                {!isScrolled && <span className="text-sm" aria-hidden="true">Historie</span>}
               </button>
               <button
                 onClick={() => onSave(items)}
+                aria-label="Speichern"
                 className={`flex items-center gap-1 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
                   isScrolled ? 'px-1.5 py-1' : 'px-3 py-2'
                 }`}
-                title="Speichern"
               >
-                <Save className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} />
-                {!isScrolled && <span className="text-sm">Speichern</span>}
+                <Save className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} aria-hidden="true" />
+                {!isScrolled && <span className="text-sm" aria-hidden="true">Speichern</span>}
               </button>
               <button
                 onClick={onEdit}
+                aria-label="Reise bearbeiten"
                 className={`flex items-center gap-1 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
                   isScrolled ? 'px-1.5 py-1' : 'px-3 py-2'
                 }`}
               >
-                <Edit className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} />
-                {!isScrolled && <span className="text-sm">Bearbeiten</span>}
+                <Edit className={isScrolled ? "w-3.5 h-3.5" : "w-4 h-4"} aria-hidden="true" />
+                {!isScrolled && <span className="text-sm" aria-hidden="true">Bearbeiten</span>}
               </button>
             </div>
           </div>
@@ -208,10 +210,10 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
               </p>
             </div>
           ) : (
-            <div className="mb-1">
-              <h1 className="text-sm font-semibold text-white">
+            <div className="mb-1" aria-hidden="true">
+              <p className="text-sm font-semibold text-white">
                 {tripData.destination}
-              </h1>
+              </p>
             </div>
           )}
 
@@ -235,9 +237,9 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
                 <div className="text-2xl font-bold text-white">{stats.later}</div>
                 <div className="text-xs text-amber-50 font-medium">Später</div>
               </div>
-              <div className="bg-white/30 backdrop-blur-sm rounded-lg p-3">
+              <div className="bg-cyan-800/60 backdrop-blur-sm rounded-lg shadow-md p-3">
                 <div className="text-2xl font-bold text-white">{stats.pending}</div>
-                <div className="text-xs text-white font-medium">Offen</div>
+                <div className="text-xs text-cyan-100 font-medium">Offen</div>
               </div>
               <div className="bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg shadow-md p-3">
                 <div className="text-2xl font-bold text-white">{todoStats.pending}</div>
@@ -258,7 +260,7 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
 
           {stats.packed === stats.total && stats.total > 0 && (
             <div className="mb-4 bg-white/40 backdrop-blur-sm text-white px-4 py-3 rounded-lg text-center font-medium shadow-lg">
-              🐼 Pack-Panda ist stolz auf dich! Gute Reise! 🎒
+              <span aria-hidden="true">🐼</span> Pack-Panda ist stolz auf dich! Gute Reise! <span aria-hidden="true">🎒</span>
             </div>
           )}
         </div>
@@ -270,13 +272,15 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
             <button
               type="button"
               onClick={() => setExpandTodos(!expandTodos)}
+              aria-expanded={expandTodos}
+              aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
               className="w-full bg-gradient-to-r from-purple-50 to-pink-50 p-4"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl">✓</span>
+                  <span className="text-2xl" aria-hidden="true">✓</span>
                   <div className="text-left">
-                    <h3 className="font-semibold text-purple-800">To Do's vor der Abreise</h3>
+                    <h2 className="font-semibold text-purple-800">To Do's vor der Abreise</h2>
                     <p className="text-xs text-purple-600">
                       {todoStats.pending} offen, {todoStats.done} erledigt
                     </p>
@@ -334,7 +338,7 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
                       className={`p-1 rounded hover:bg-gray-200 transition-colors ${
                         todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500'
                       }`}
-                      title={todo.status === 'not-needed' ? 'Wieder aktivieren' : 'Nicht relevant'}
+                      aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
                     >
                       <X className="w-4 h-4" />
                     </button>

@@ -33,7 +33,7 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
       <div className="max-w-2xl mx-auto px-4 py-6">
         {trips.length === 0 ? (
           <div className="bg-white rounded-xl shadow-md p-8 text-center">
-            <div className="text-7xl mb-4">🐼</div>
+            <div className="text-7xl mb-4" aria-hidden="true">🐼</div>
             <h2 className="text-xl font-semibold text-gray-700 mb-2">
               Pack-Panda wartet auf deine erste Reise
             </h2>
@@ -113,7 +113,7 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                           }
                         }}
                         className="ml-4 p-2 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                        title="Löschen"
+                        aria-label={`${trip.tripData.destination} löschen`}
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>

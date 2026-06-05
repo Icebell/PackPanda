@@ -78,6 +78,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-cyan-50 via-blue-50 to-teal-50">
+      <main>
       {viewMode === 'setup' && (
         <TripSetup
           onComplete={(data) => {
@@ -123,6 +124,7 @@ export default function App() {
           onBack={() => setViewMode(tripData ? 'packing' : 'setup')}
         />
       )}
+      </main>
     </div>
   );
 }

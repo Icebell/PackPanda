@@ -55,10 +55,12 @@ export function CategorySection({ category, items, onUpdateStatus, onAddItem, on
       <button
         type="button"
         onClick={() => setIsLocalExpanded(!isLocalExpanded)}
+        aria-expanded={isExpanded}
+        aria-label={`${category} ${isExpanded ? 'einklappen' : 'ausklappen'}`}
         className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-cyan-50 to-teal-50 hover:from-cyan-100 hover:to-teal-100 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
-          <span className="text-2xl">{getCategoryIcon(category)}</span>
+          <span className="text-2xl" aria-hidden="true">{getCategoryIcon(category)}</span>
           <div className="text-left">
             <h3 className="font-semibold text-teal-800">{category}</h3>
             <p className="text-xs text-teal-600">
