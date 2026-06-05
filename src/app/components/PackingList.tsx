@@ -113,15 +113,38 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     }
   };
 
+  const manualExpandRef = useRef(false);
+  const manualExpandTimeRef = useRef(0);
+  const lastScrollYRef = useRef(0);
+
   useEffect(() => {
     let ticking = false;
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          if (window.scrollY > 150 && !isScrolled) {
-            setIsScrolled(true);
+          const currentY = window.scrollY;
+
+          // Grace period after manual expand: ignore layout-shift scroll events
+          if (Date.now() - manualExpandTimeRef.current < 400) {
+            lastScrollYRef.current = currentY;
+            ticking = false;
+            return;
           }
+
+          if (currentY > 150) {
+            if (manualExpandRef.current) {
+              // After manual expand: only collapse when scrolling DOWN
+              if (currentY > lastScrollYRef.current) {
+                manualExpandRef.current = false;
+                setIsScrolled(true);
+              }
+            } else {
+              setIsScrolled(true);
+            }
+          }
+
+          lastScrollYRef.current = currentY;
           ticking = false;
         });
         ticking = true;
@@ -130,7 +153,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [isScrolled]);
+  }, []);
 
   useEffect(() => {
     // Nur initialisieren wenn keine initialItems vorhanden sind
@@ -510,7 +533,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                   </span>
                 </div>
                 <button
-                  onClick={() => setIsScrolled(false)}
+                  onClick={() => { manualExpandRef.current = true; manualExpandTimeRef.current = Date.now(); setIsScrolled(false); }}
                   aria-label="Header ausklappen"
                   className="flex items-center gap-1 text-white/80 hover:text-white bg-white/20 rounded px-2 py-0.5 text-xs transition-colors"
                 >
@@ -699,6 +722,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
                 expandAll={searchQuery.trim() ? true : expandAll}
+                isSearchActive={!!searchQuery.trim()}
               />
             </motion.div>
           );

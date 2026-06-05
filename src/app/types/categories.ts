@@ -26,13 +26,17 @@ export const CATEGORIES: CategoryConfig[] = [
   { name: 'Wellness', icon: '🧘', order: 13, group: 'aktivitaeten' },
   { name: 'Romantik', icon: '💑', order: 14, group: 'aktivitaeten' },
   { name: 'Musik', icon: '🎷', order: 15, group: 'aktivitaeten' },
+  { name: 'Feier', icon: '🥂', order: 16, group: 'aktivitaeten' },
   // TRANSPORT
-  { name: 'Motorrad', icon: '🏍️', order: 16, group: 'transport' },
-  { name: 'Auto/Roadtrip', icon: '🚗', order: 17, group: 'transport' },
-  { name: 'Flugzeug', icon: '✈️', order: 18, group: 'transport' },
+  { name: 'Motorrad', icon: '🏍️', order: 17, group: 'transport' },
+  { name: 'Auto/Roadtrip', icon: '🚗', order: 18, group: 'transport' },
+  { name: 'Flugzeug', icon: '✈️', order: 19, group: 'transport' },
 
   // EXTRAS
-  { name: 'Sonstiges', icon: '📦', order: 19, group: 'extras' },
+  { name: 'Unterhaltung', icon: '🎮', order: 20, group: 'extras' },
+  { name: 'Lebensmittel', icon: '🍎', order: 21, group: 'extras' },
+  { name: 'Schreibwaren', icon: '✏️', order: 22, group: 'extras' },
+  { name: 'Sonstiges', icon: '📦', order: 23, group: 'extras' },
 
   // SPECIAL (nicht in regulärer Liste)
   { name: 'To Do\'s', icon: '✓', order: 0, group: 'essentials' },

@@ -22,6 +22,7 @@ const ACTIVITIES = [
   { id: 'music', label: 'Musik / Saxophon', icon: '🎷' },
   { id: 'wellness', label: 'Wellness', icon: '🧘' },
   { id: 'romance', label: 'Romantik <3', icon: '💑' },
+  { id: 'celebration', label: 'Hochzeit / Feier', icon: '🥂' },
 ];
 
 const TRANSPORT_MODES = [

@@ -11,11 +11,12 @@ export function getPackingItems(): PackingItem[] {
     { id: 'insurance', name: 'Versicherungskarte', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
     { id: 'vaccination', name: 'Impfausweis', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
     { id: 'wallet', name: 'Portemonnaie', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'house-key', name: 'Hausschlüssel', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
     { id: 'credit-cards', name: 'Kreditkarten', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
     { id: 'emergency-contacts', name: 'Notfallkontakte', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
     { id: 'notebook', name: 'Notizbuch', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
-    { id: 'pens', name: 'Stifte', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
     { id: 'travel-guide', name: 'Reiseführer/Karten', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'vouchers', name: 'Gutscheine', category: 'Dokumente', status: 'pending', activities: [], weather: 'all' },
 
     // Kleidung - Basis
     { id: 'underwear', name: 'Unterwäsche', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
@@ -25,6 +26,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'pants', name: 'Hosen', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
     { id: 'sweatshirt', name: 'Sweatshirt/Hoodie', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
     { id: 'light-jacket', name: 'Leichte Jacke', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'jacket', name: 'Jacke', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
     { id: 'pullover', name: 'Pullover', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
     { id: 'dress-skirt', name: 'Rock/Kleid', category: 'Kleidung', status: 'pending', activities: [], weather: 'all', gender: 'female' },
     { id: 'belt', name: 'Gürtel', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
@@ -75,11 +77,13 @@ export function getPackingItems(): PackingItem[] {
     { id: 'glasses', name: 'Brille', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
     { id: 'contact-lenses', name: 'Kontaktlinsen', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
     { id: 'contact-solution', name: 'Kontaktlinsen-Pflegemittel', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
+    { id: 'contact-case', name: 'Kontaktlinsendose', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
     { id: 'towel', name: 'Handtuch', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
 
     // Technik
     { id: 'phone', name: 'Handy', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'phone-charger', name: 'Handy-Ladegerät', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'usb-c-cable', name: 'USB-C Kabel', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'headphones', name: 'Kopfhörer', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'power-bank', name: 'Powerbank', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'adapter', name: 'Adapter Ausland', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
@@ -90,6 +94,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'camera-accessories', name: 'Kamera-Zubehör', category: 'Technik', status: 'pending', activities: ['city'], weather: 'all' },
     { id: 'gopro', name: 'GoPro', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'usb-stick', name: 'USB-Stick', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
+    { id: 'chromecast', name: 'Chromecast', category: 'Unterhaltung', status: 'pending', activities: [], weather: 'all' },
     { id: 'bluetooth-speaker', name: 'Bluetooth-Lautsprecher', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'smarttags', name: 'SmartTags', category: 'Technik', status: 'pending', activities: [], weather: 'all' },
     { id: 'car-charger', name: 'Auto-Ladegerät', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
@@ -116,18 +121,20 @@ export function getPackingItems(): PackingItem[] {
 
     // Sommer
     { id: 'shorts', name: 'Shorts', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
+    { id: 'lip-sunscreen', name: 'Sonnenschutz Lippen', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
     { id: 'sun-hat', name: 'Sonnenhut', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
     { id: 'uv-shirt', name: 'UV-Shirt', category: 'Sommer', status: 'pending', activities: [], weather: 'warm' },
 
     // ===== AKTIVITÄTEN =====
 
     // Business
-    { id: 'suit', name: 'Anzug', category: 'Business', status: 'pending', activities: ['business'], weather: 'all', gender: 'male' },
-    { id: 'tie', name: 'Krawatte', category: 'Business', status: 'pending', activities: ['business'], weather: 'all', gender: 'male' },
-    { id: 'dress-shoes', name: 'Businessschuhe', category: 'Business', status: 'pending', activities: ['business'], weather: 'all', gender: 'male' },
-    { id: 'business-outfit-f', name: 'Businesskostüm/-kleid', category: 'Business', status: 'pending', activities: ['business'], weather: 'all', gender: 'female' },
-    { id: 'business-heels', name: 'Business-Schuhe/Pumps', category: 'Business', status: 'pending', activities: ['business'], weather: 'all', gender: 'female' },
+    { id: 'suit', name: 'Anzug', category: 'Business', status: 'pending', activities: ['business', 'celebration'], weather: 'all', gender: 'male' },
+    { id: 'tie', name: 'Krawatte', category: 'Business', status: 'pending', activities: ['business', 'celebration'], weather: 'all', gender: 'male' },
+    { id: 'dress-shoes', name: 'Businessschuhe', category: 'Business', status: 'pending', activities: ['business', 'celebration'], weather: 'all', gender: 'male' },
+    { id: 'business-outfit-f', name: 'Arbeitskleidung', category: 'Business', status: 'pending', activities: ['business', 'celebration'], weather: 'all', gender: 'female' },
+    { id: 'business-heels', name: 'Business-Schuhe/Pumps', category: 'Business', status: 'pending', activities: ['business', 'celebration'], weather: 'all', gender: 'female' },
     { id: 'laptop', name: 'Laptop', category: 'Business', status: 'pending', activities: ['business'], weather: 'all' },
+    { id: 'laptop-charger', name: 'Laptop-Ladegerät', category: 'Technik', status: 'pending', activities: ['business'], weather: 'all' },
 
     // Ski
     { id: 'ski-jacket', name: 'Skijacke', category: 'Ski', status: 'pending', activities: ['winter'], weather: 'cold' },
@@ -165,17 +172,20 @@ export function getPackingItems(): PackingItem[] {
     { id: 'wellness-skincare', name: 'Gesichtsmaske/Pflege', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
     { id: 'wellness-book', name: 'Buch/Magazin', category: 'Wellness', status: 'pending', activities: ['wellness'], weather: 'all' },
 
+    // Feier / Hochzeit
+    { id: 'celebration-dress', name: 'Abendkleid', category: 'Feier', status: 'pending', activities: ['celebration'], weather: 'all', gender: 'female' },
+    { id: 'celebration-card', name: 'Glückwunschkarte', category: 'Feier', status: 'pending', activities: ['celebration'], weather: 'all' },
+    { id: 'celebration-gift-wrap', name: 'Geschenkpapier', category: 'Feier', status: 'pending', activities: ['celebration'], weather: 'all' },
+    { id: 'celebration-gift', name: 'Geschenk', category: 'Feier', status: 'pending', activities: ['celebration'], weather: 'all' },
+
     // Romantik <3
     { id: 'romance-massage-oil', name: 'Massageöl', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
     { id: 'romance-champagne', name: 'Sekt/Wein zum Anstossen', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
-    { id: 'romance-candles', name: 'Kerzen', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
-    { id: 'romance-lingerie', name: 'Schöne Unterwäsche/Dessous', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all', gender: 'female' },
-    { id: 'romance-boxer', name: 'Schöne Unterwäsche', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all', gender: 'male' },
-    { id: 'romance-contraception', name: 'Verhütung/Kondome', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
-    { id: 'romance-music', name: 'Romantische Musik/Playlist', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
+    { id: 'romance-underwear', name: 'Schöne Unterwäsche', category: 'Romantik', status: 'pending', activities: ['romance'], weather: 'all' },
 
     // Musik / Saxophon
     { id: 'saxophone', name: 'Saxophon', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
+    { id: 'saxophone-stand', name: 'Saxophon-Ständer', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
     { id: 'sheet-music', name: 'Noten', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
     { id: 'music-stand', name: 'Notenständer', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
     { id: 'reed', name: 'Blätter (Reeds)', category: 'Musik', status: 'pending', activities: ['music'], weather: 'all' },
@@ -209,6 +219,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'plane-ear-plugs', name: 'Ohrstöpsel/Noise-Cancelling', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
     { id: 'plane-eye-mask', name: 'Schlafmaske', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
     { id: 'plane-snacks', name: 'Snacks für den Flug', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
+    { id: 'plane-jack-adapter', name: 'Klinkenstecker-Adapter (Kopfhörer)', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
 
     // ===== EXTRAS =====
 
@@ -219,24 +230,42 @@ export function getPackingItems(): PackingItem[] {
     { id: 'misc-handbag', name: 'Handtasche', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all', gender: 'female' },
     { id: 'misc-detergent', name: 'Waschmittel', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-laundry-bag', name: 'Wäschesack', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-clothespins', name: 'Wäscheklammern', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-knife', name: 'Taschenmesser', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-flashlight', name: 'Taschenlampe', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-lock', name: 'Kofferschloss', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-scale', name: 'Kofferwaage', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
     { id: 'misc-bags', name: 'Plastiksäcke', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-watch', name: 'Uhr', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-phone-stand', name: 'Handyständer', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-sewing-kit', name: 'Nähzeug', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-shopping-bag', name: 'Einkaufstasche (faltbar)', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    { id: 'misc-gifts', name: 'Geschenke', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'misc-zip-bags', name: 'Zip-Beutel', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
 
-    { id: 'suggestion-book', name: 'Buch/E-Reader', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-snacks', name: 'Snacks', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
-    { id: 'suggestion-games', name: 'Spiele', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
+    // Lebensmittel
+    { id: 'food-snacks', name: 'Snacks', category: 'Lebensmittel', status: 'pending', activities: [], weather: 'all' },
+    { id: 'food-drinks', name: 'Getränke/Wasser', category: 'Lebensmittel', status: 'pending', activities: [], weather: 'all' },
+    { id: 'food-ricola', name: 'Ricola', category: 'Lebensmittel', status: 'pending', activities: [], weather: 'all' },
+    { id: 'food-chocolate', name: 'Schokolade', category: 'Lebensmittel', status: 'pending', activities: [], weather: 'all' },
+
+    // Schreibwaren
+    { id: 'stationery-scissors', name: 'Schere', category: 'Schreibwaren', status: 'pending', activities: [], weather: 'all' },
+    { id: 'stationery-paper', name: 'Papier', category: 'Schreibwaren', status: 'pending', activities: [], weather: 'all' },
+    { id: 'stationery-glue', name: 'Kleber', category: 'Schreibwaren', status: 'pending', activities: [], weather: 'all' },
+    { id: 'stationery-pens', name: 'Stifte', category: 'Schreibwaren', status: 'pending', activities: [], weather: 'all' },
+
+    { id: 'suggestion-book', name: 'Buch/E-Reader', category: 'Unterhaltung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'suggestion-games', name: 'Spiele', category: 'Unterhaltung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'entertainment-switch', name: 'Nintendo Switch', category: 'Unterhaltung', status: 'pending', activities: [], weather: 'all' },
+    { id: 'entertainment-jasskarten', name: 'Jasskarten', category: 'Unterhaltung', status: 'pending', activities: [], weather: 'all' },
     { id: 'suggestion-pillow', name: 'Reisekissen', category: 'Sonstiges', status: 'pending', activities: [], weather: 'all' },
     { id: 'suggestion-sleeping-bag', name: 'Schlafsack', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
     { id: 'suggestion-mat', name: 'Isomatte', category: 'Outdoor', status: 'pending', activities: ['outdoor'], weather: 'all' },
 
     // To Do's vor der Abreise
+    { id: 'todo-esim', name: 'eSIM / Roaming aktivieren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-weather', name: 'Wetter prüfen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-trash', name: 'Müll rausbringen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-plants', name: 'Pflanzen giessen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-lights', name: 'Lampen automatisieren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
@@ -248,7 +277,12 @@ export function getPackingItems(): PackingItem[] {
     { id: 'todo-heating', name: 'Heizung runterdrehen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-unplug', name: 'Strom ausstecken', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-coffee', name: 'Kaffeemaschine leeren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
-    { id: 'todo-balcony', name: 'Balkon sichern', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-balcony', name: 'Garten wetterfest machen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-car-fuel', name: 'Auto tanken / aufladen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'todo-entertainment', name: 'Entertainment vorbereiten (Hörbücher, Serien downloaden)', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-offline-maps', name: 'Offline-Karten herunterladen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-polarsteps', name: 'Polarsteps / Reiseblog aufsetzen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-oev-apps', name: 'ÖV-Apps downloaden', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
   ];
 }
 
