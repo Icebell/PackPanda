@@ -1,91 +1,216 @@
-import { useState } from 'react';
-import { Cloud, CloudRain, Sun, Snowflake, ChevronDown, ChevronUp, type LucideIcon } from 'lucide-react';
-import { getWeatherMock } from '../utils/weatherMock';
+import { useState, useEffect, useRef } from 'react';
+import {
+  Cloud, CloudRain, CloudSun, CloudLightning, Sun, Snowflake,
+  ChevronDown, ChevronUp, MapPin, AlertCircle, Loader2,
+  type LucideIcon,
+} from 'lucide-react';
+import {
+  searchLocations, fetchForecast, dominantCondition,
+  type GeoLocation, type DailyForecast,
+} from '../utils/openMeteo';
 
 interface WeatherForecastProps {
   destination: string;
   startDate?: string;
   duration: number;
+  onWeatherResolved?: (condition: 'cold' | 'warm' | 'rain' | null) => void;
 }
 
-export function WeatherForecast({ destination, startDate, duration }: WeatherForecastProps) {
+type Status = 'loading' | 'ambiguous' | 'not_found' | 'loaded' | 'skipped' | 'error';
+
+interface WeatherState {
+  status: Status;
+  candidates?: GeoLocation[];
+  forecasts?: DailyForecast[];
+  location?: GeoLocation;
+}
+
+// Open-Meteo WMO codes: 0-3, 45, 48, 51-57, 61-67, 71-77, 80-82, 85-86, 95, 96, 99
+function wmoToIcon(code: number, tempMax: number): LucideIcon {
+  if (code === 95 || code === 96 || code === 99) return CloudLightning;
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return Snowflake;
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return CloudRain;
+  if (code === 45 || code === 48 || code === 3) return Cloud;
+  if (code === 2) return CloudSun;
+  if (code === 1) return tempMax >= 12 ? CloudSun : Cloud;
+  return tempMax >= 12 ? Sun : Snowflake;
+}
+
+function toDayLabel(dateStr: string, index: number, startDate?: string): string {
+  const date = new Date(dateStr + 'T12:00:00');
+  const today = new Date().toISOString().split('T')[0];
+  if (index === 0 && (startDate ?? today) === today) return 'Heute';
+  return date.toLocaleDateString('de-DE', { weekday: 'short' });
+}
+
+export function WeatherForecast({ destination, startDate, duration, onWeatherResolved }: WeatherForecastProps) {
+  const [state, setState] = useState<WeatherState>({ status: 'loading' });
   const [isExpanded, setIsExpanded] = useState(true);
+  const onResolvedRef = useRef(onWeatherResolved);
+  useEffect(() => { onResolvedRef.current = onWeatherResolved; });
 
-  const daysToShow = Math.min(duration, 7);
-  const forecasts = [];
+  const loadForecast = async (location: GeoLocation, isCancelled: () => boolean) => {
+    setState({ status: 'loading' });
+    try {
+      const forecasts = await fetchForecast(
+        location.latitude,
+        location.longitude,
+        startDate,
+        Math.min(duration, 7),
+      );
+      if (isCancelled()) return;
+      setState({ status: 'loaded', forecasts, location });
+      onResolvedRef.current?.(dominantCondition(forecasts));
+    } catch {
+      if (!isCancelled()) setState({ status: 'error' });
+    }
+  };
 
-  // Wenn kein Startdatum angegeben ist, ab morgen beginnen
-  const baseDate = startDate ? new Date(startDate) : new Date();
-  if (!startDate) {
-    baseDate.setDate(baseDate.getDate() + 1); // Morgen
+  useEffect(() => {
+    let cancelled = false;
+    const isCancelled = () => cancelled;
+
+    const run = async () => {
+      setState({ status: 'loading' });
+      try {
+        const locations = await searchLocations(destination);
+        if (cancelled) return;
+
+        if (locations.length === 0) {
+          setState({ status: 'not_found' });
+          return;
+        }
+        if (locations.length === 1) {
+          await loadForecast(locations[0], isCancelled);
+          return;
+        }
+        setState({ status: 'ambiguous', candidates: locations });
+      } catch {
+        if (!cancelled) setState({ status: 'error' });
+      }
+    };
+
+    run();
+    return () => { cancelled = true; };
+  }, [destination, startDate]);
+
+  const skip = () => {
+    setState({ status: 'skipped' });
+    onResolvedRef.current?.(null);
+  };
+
+  if (state.status === 'skipped') return null;
+
+  if (state.status === 'loading') {
+    return (
+      <div className="bg-white/20 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
+        <Loader2 className="w-4 h-4 text-white animate-spin" />
+        <span className="text-sm text-white">Wettervorhersage wird geladen…</span>
+      </div>
+    );
   }
 
-  for (let i = 0; i < daysToShow; i++) {
-    const date = new Date(baseDate);
-    date.setDate(date.getDate() + i);
-    const dateStr = date.toISOString().split('T')[0];
-    const weather = getWeatherMock(destination, dateStr);
-
-    forecasts.push({
-      date,
-      dayLabel: startDate && i === 0 ? 'Heute' : date.toLocaleDateString('de-DE', { weekday: 'short' }),
-      dateLabel: date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }),
-      weather,
-    });
+  if (state.status === 'not_found' || state.status === 'error') {
+    return (
+      <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3">
+        <div className="flex items-start gap-2 text-white mb-2">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span className="text-sm">
+            {state.status === 'not_found'
+              ? `Ort „${destination}" wurde nicht gefunden.`
+              : 'Wetterdaten konnten nicht geladen werden.'}
+          </span>
+        </div>
+        <button
+          onClick={skip}
+          className="text-xs text-cyan-100 underline underline-offset-2 hover:text-white"
+        >
+          Wettervorhersage überspringen
+        </button>
+      </div>
+    );
   }
 
-  const firstDayWeather = forecasts[0]?.weather || getWeatherMock(destination, startDate);
-  const FirstDayIcon = {
-    cold: Snowflake,
-    warm: Sun,
-    rain: CloudRain,
-  }[firstDayWeather.condition] || Cloud;
+  if (state.status === 'ambiguous' && state.candidates) {
+    let ambiguousCancelled = false;
+    return (
+      <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3">
+        <div className="flex items-center gap-2 text-white mb-2">
+          <MapPin className="w-4 h-4 shrink-0" />
+          <span className="text-sm font-medium">Welches „{destination}" meinst du?</span>
+        </div>
+        <div className="flex flex-col gap-1 mb-3">
+          {state.candidates.map(loc => (
+            <button
+              key={loc.id}
+              onClick={() => {
+                ambiguousCancelled = false;
+                loadForecast(loc, () => ambiguousCancelled);
+              }}
+              className="text-left px-3 py-2 rounded-md bg-white/10 hover:bg-white/20 transition-colors text-sm text-white"
+            >
+              {loc.name}{loc.region ? `, ${loc.region}` : ''} — {loc.country}
+            </button>
+          ))}
+        </div>
+        <button
+          onClick={skip}
+          className="text-xs text-cyan-100 underline underline-offset-2 hover:text-white"
+        >
+          Wettervorhersage überspringen
+        </button>
+      </div>
+    );
+  }
+
+  const { forecasts, location } = state;
+  if (!forecasts?.length) return null;
+
+  const first = forecasts[0];
+  const FirstIcon = wmoToIcon(first.weatherCode, first.tempMax);
 
   return (
     <div className="bg-white/20 backdrop-blur-sm rounded-lg overflow-hidden">
       <button
-        onClick={() => setIsExpanded(!isExpanded)}
+        onClick={() => setIsExpanded(prev => !prev)}
         aria-expanded={isExpanded}
         aria-label={isExpanded ? 'Wettervorhersage einklappen' : 'Wettervorhersage ausklappen'}
         className="w-full px-4 py-2 flex items-center justify-between hover:bg-white/10 transition-colors"
       >
         <div className="flex items-center gap-2">
-          <FirstDayIcon className="w-5 h-5 text-white" />
-          <span className="text-sm font-medium text-white">{firstDayWeather.temp}°C</span>
-          {isExpanded && <span className="text-xs text-cyan-100">{forecasts.length}-Tage Vorhersage</span>}
+          <FirstIcon className="w-5 h-5 text-white" />
+          <span className="text-sm font-medium text-white">{first.tempMax}°C</span>
+          {location && <span className="text-xs text-cyan-100">{location.name}</span>}
+          {isExpanded && (
+            <span className="text-xs text-cyan-100">{forecasts.length}-Tage Vorhersage</span>
+          )}
         </div>
-        {isExpanded ? (
-          <ChevronUp className="w-4 h-4 text-white" />
-        ) : (
-          <ChevronDown className="w-4 h-4 text-white" />
-        )}
+        {isExpanded
+          ? <ChevronUp className="w-4 h-4 text-white" />
+          : <ChevronDown className="w-4 h-4 text-white" />
+        }
       </button>
 
       {isExpanded && (
         <div className="px-3 pb-3 overflow-x-auto">
           <div className="flex gap-3 min-w-max">
             {forecasts.map((forecast, index) => {
-              const WeatherIcon = {
-                cold: Snowflake,
-                warm: Sun,
-                rain: CloudRain,
-              }[forecast.weather.condition] || Cloud;
-
+              const Icon = wmoToIcon(forecast.weatherCode, forecast.tempMax);
+              const dayLbl = toDayLabel(forecast.date, index, startDate);
+              const dateLbl = new Date(forecast.date + 'T12:00:00').toLocaleDateString('de-DE', {
+                day: '2-digit',
+                month: '2-digit',
+              });
               return (
                 <div
-                  key={index}
+                  key={forecast.date}
                   className="flex flex-col items-center gap-1 bg-white/10 rounded-lg p-2 min-w-[70px]"
                 >
-                  <span className="text-xs font-medium text-white">
-                    {forecast.dayLabel}
-                  </span>
-                  <span className="text-[10px] text-cyan-100">
-                    {forecast.dateLabel}
-                  </span>
-                  <WeatherIcon className="w-6 h-6 text-white my-1" />
-                  <span className="text-sm font-bold text-white">
-                    {forecast.weather.temp}°C
-                  </span>
+                  <span className="text-xs font-medium text-white">{dayLbl}</span>
+                  <span className="text-[10px] text-cyan-100">{dateLbl}</span>
+                  <Icon className="w-6 h-6 text-white my-1" />
+                  <span className="text-sm font-bold text-white">{forecast.tempMax}°C</span>
+                  <span className="text-[10px] text-cyan-100">{forecast.tempMin}°C</span>
                 </div>
               );
             })}

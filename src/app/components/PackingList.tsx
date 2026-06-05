@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus } from '../App';
 import { CategorySection } from './CategorySection';
@@ -21,7 +21,10 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
   const [expandAll, setExpandAll] = useState(true);
   const [expandTodos, setExpandTodos] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const weather = getWeatherMock(tripData.destination, tripData.startDate);
+  const [weatherCondition, setWeatherCondition] = useState<'cold' | 'warm' | 'rain'>(
+    () => getWeatherMock(tripData.destination, tripData.startDate).condition,
+  );
+  const hasUserInteracted = useRef(false);
 
   useEffect(() => {
     let ticking = false;
@@ -50,12 +53,12 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
 
   useEffect(() => {
     // Nur initialisieren wenn keine initialItems vorhanden sind
-    if (initialItems.length === 0) {
+    if (initialItems.length === 0 && !hasUserInteracted.current) {
       const allItems = getPackingItems();
       const filteredItems = allItems.map(item => {
         const isActivityMatch = item.activities.length === 0 ||
           item.activities.some(a => tripData.activities.includes(a));
-        const isWeatherMatch = !item.weather || item.weather === 'all' || item.weather === weather.condition;
+        const isWeatherMatch = !item.weather || item.weather === 'all' || item.weather === weatherCondition;
 
         return {
           ...item,
@@ -64,15 +67,15 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
       });
       setItems(filteredItems);
     }
-  }, [tripData.activities, weather.condition, initialItems.length]);
+  }, [tripData.activities, weatherCondition, initialItems.length]);
 
   const updateItemStatus = (itemId: string, status: ItemStatus) => {
-    setItems(prev =>
-      prev.map(item => (item.id === itemId ? { ...item, status } : item))
-    );
+    hasUserInteracted.current = true;
+    setItems(prev => prev.map(item => item.id === itemId ? { ...item, status } : item));
   };
 
   const addCustomItem = (category: string, itemName: string) => {
+    hasUserInteracted.current = true;
     const newItem: PackingItem = {
       id: `custom-${Date.now()}`,
       name: itemName,
@@ -85,6 +88,7 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
   };
 
   const deleteItem = (itemId: string) => {
+    hasUserInteracted.current = true;
     setItems(prev => prev.filter(item => item.id !== itemId));
   };
 
@@ -223,6 +227,9 @@ export function PackingList({ tripData, initialItems = [], onReset, onEdit, onSa
                 destination={tripData.destination}
                 startDate={tripData.startDate}
                 duration={tripData.duration}
+                onWeatherResolved={(condition) => {
+                  if (condition !== null) setWeatherCondition(condition);
+                }}
               />
             </div>
           )}

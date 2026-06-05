@@ -1,0 +1,97 @@
+export interface GeoLocation {
+  id: number;
+  name: string;
+  country: string;
+  region?: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface DailyForecast {
+  date: string;
+  tempMax: number;
+  tempMin: number;
+  weatherCode: number;
+  condition: 'cold' | 'warm' | 'rain';
+}
+
+export async function searchLocations(query: string): Promise<GeoLocation[]> {
+  const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+  url.searchParams.set('name', query);
+  url.searchParams.set('count', '5');
+  url.searchParams.set('language', 'de');
+  url.searchParams.set('format', 'json');
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`Geocoding error: ${res.status}`);
+  const data = await res.json() as { results?: Record<string, unknown>[] };
+
+  if (!data.results?.length) return [];
+
+  return data.results.map(r => ({
+    id: r.id as number,
+    name: r.name as string,
+    country: r.country as string,
+    region: r.admin1 as string | undefined,
+    latitude: r.latitude as number,
+    longitude: r.longitude as number,
+  }));
+}
+
+function wmoToCondition(code: number, tempMax: number): 'cold' | 'warm' | 'rain' {
+  const isWet =
+    (code >= 51 && code <= 67) ||
+    (code >= 71 && code <= 77) ||
+    (code >= 80 && code <= 99);
+  if (isWet) return tempMax < 3 ? 'cold' : 'rain';
+  return tempMax < 12 ? 'cold' : 'warm';
+}
+
+export async function fetchForecast(
+  latitude: number,
+  longitude: number,
+  startDate: string | undefined,
+  days: number,
+): Promise<DailyForecast[]> {
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.searchParams.set('latitude', String(latitude));
+  url.searchParams.set('longitude', String(longitude));
+  url.searchParams.set('daily', 'temperature_2m_max,temperature_2m_min,weathercode');
+  url.searchParams.set('timezone', 'auto');
+
+  const clampedDays = Math.min(days, 16);
+  const today = new Date().toISOString().split('T')[0];
+
+  if (startDate && startDate > today) {
+    const end = new Date(startDate);
+    end.setDate(end.getDate() + clampedDays - 1);
+    url.searchParams.set('start_date', startDate);
+    url.searchParams.set('end_date', end.toISOString().split('T')[0]);
+  } else {
+    url.searchParams.set('forecast_days', String(clampedDays));
+  }
+
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error(`Forecast error: ${res.status}`);
+  const data = await res.json() as {
+    daily: {
+      time: string[];
+      temperature_2m_max: number[];
+      temperature_2m_min: number[];
+      weathercode: number[];
+    };
+  };
+
+  return data.daily.time.map((date, i) => {
+    const tempMax = Math.round(data.daily.temperature_2m_max[i]);
+    const tempMin = Math.round(data.daily.temperature_2m_min[i]);
+    const weatherCode = data.daily.weathercode[i];
+    return { date, tempMax, tempMin, weatherCode, condition: wmoToCondition(weatherCode, tempMax) };
+  });
+}
+
+export function dominantCondition(forecasts: DailyForecast[]): 'cold' | 'warm' | 'rain' {
+  const counts = { cold: 0, warm: 0, rain: 0 };
+  for (const f of forecasts) counts[f.condition]++;
+  return (Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]) as 'cold' | 'warm' | 'rain';
+}
