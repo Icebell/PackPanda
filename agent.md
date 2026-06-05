@@ -1,318 +1,255 @@
-# Pack-Panda 🐼 - Agent Documentation
+# Pack-Panda - Agent Documentation
 
 Diese Dokumentation richtet sich an Menschen und LLMs, die diese Packliste-Webapp verstehen, bearbeiten oder erweitern möchten.
 
 ## Projektübersicht
 
-**Pack-Panda** - Eine mobile-optimierte React-Webapp in deutscher Sprache für intelligente Packlisten bei Reisen. Die App schlägt Items basierend auf Ziel, Wetter, Dauer und Aktivitäten vor.
+**Pack-Panda** – Eine mobile-optimierte React-Webapp auf Deutsch für intelligente Packlisten. Schlägt Items basierend auf Ziel, Wetter, Dauer, Aktivitäten, Geschlecht und Transport vor.
+
+**Slogan:** "Dein flauschiger Pack-Motivator"
 
 **Technologie-Stack:**
 - React 18.3.1 + TypeScript
-- Tailwind CSS v4 (ocean/beach Theme: cyan, turquoise, teal)
-- Motion/React (Framer Motion) für Animationen
-- LocalStorage für Persistenz
+- Tailwind CSS v4 (Ocean Theme: cyan, teal, emerald)
+- Motion/React (Framer Motion) – Animationen
+- react-dnd + react-dnd-html5-backend – Drag & Drop
+- sonner – Toast-Notifications
+- vite-plugin-pwa + workbox – PWA / Offline-Support
+- LocalStorage – Persistenz
 - Vite als Build-Tool
 
-**Sprache:** Alle UI-Texte in Deutsch, keine ß-Zeichen (immer "ss" verwenden)
+**Sprache:** Alle UI-Texte auf Deutsch, kein "ß" – immer "ss" schreiben.
 
 ## Projektstruktur
 
 ```
-/workspaces/default/code/
+/
+├── public/
+│   └── panda-icon.svg          # App-Icon (512x512, teal bg + Panda mit Ferienhut)
 ├── src/
+│   ├── sw.ts                   # Custom Service Worker (workbox injectManifest)
+│   ├── main.tsx                # Entry: DndProvider + Toaster + App
 │   ├── app/
-│   │   ├── App.tsx              # Haupt-Orchestrator, View-Management
-│   │   ├── components/          # React Komponenten
-│   │   │   ├── TripSetup.tsx    # Reise-Konfiguration
-│   │   │   ├── PackingList.tsx  # Hauptansicht Packliste
-│   │   │   ├── CategorySection.tsx  # Kategorie mit Items
-│   │   │   ├── ItemCard.tsx     # Einzelnes Item (forwardRef!)
-│   │   │   ├── WeatherForecast.tsx  # 7-Tage Wettervorschau
-│   │   │   └── TripHistory.tsx  # Gespeicherte Reisen
+│   │   ├── App.tsx             # Orchestrator, View-States, LocalStorage
+│   │   ├── components/
+│   │   │   ├── PandaIcons.tsx      # SVG-Panda-Komponenten (MainPandaLogo, MalePanda, FemalePanda)
+│   │   │   ├── TripSetup.tsx       # Reise-Konfiguration
+│   │   │   ├── PackingList.tsx     # Hauptansicht + Motivations-Toasts
+│   │   │   ├── CategorySection.tsx # Kategorie mit DnD + Kategorie-Toggle
+│   │   │   ├── ItemCard.tsx        # Item mit Status, Stückzahl, Drag-Handle
+│   │   │   ├── WeatherForecast.tsx # Open-Meteo 7-Tage-Vorschau
+│   │   │   └── TripHistory.tsx     # Gespeicherte Reisen
 │   │   ├── types/
-│   │   │   └── categories.ts    # ZENTRALE Kategorien-Definition
+│   │   │   └── categories.ts   # Zentrale Kategorien-Definition
 │   │   └── utils/
-│   │       ├── packingData.ts   # Item-Datenbank (200+ Items)
-│   │       └── weatherMock.ts   # Mock-Wetterdaten
-│   ├── styles/
-│   │   ├── theme.css            # CSS Custom Properties
-│   │   └── fonts.css            # Font Imports
-│   └── index.css                # Tailwind Imports
-├── CATEGORIES.md                # Dokumentation aller Items
-└── agent.md                     # Diese Datei
+│   │       ├── packingData.ts  # Item-Datenbank (200+ Items)
+│   │       ├── openMeteo.ts    # Open-Meteo API (Geocoding + Forecast)
+│   │       └── weatherMock.ts  # Fallback-Wetterdaten (Offline/Dev)
+│   └── styles/
+│       ├── theme.css           # CSS Custom Properties + user-select: none
+│       └── fonts.css
+├── vite.config.ts              # Vite + VitePWA (injectManifest)
+├── index.html                  # PWA Meta-Tags (theme-color, apple-touch-icon)
+└── agent.md                    # Diese Datei
 ```
 
-## Kernkonzepte
+## Kern-Datenmodell
 
-### 1. Kategorien-System (WICHTIG!)
+```typescript
+interface PackingItem {
+  id: string;
+  name: string;
+  category: string;
+  status: 'pending' | 'packed' | 'later' | 'not-needed';
+  activities: string[];            // Leer = immer angezeigt
+  weather?: 'cold' | 'warm' | 'rain' | 'all';
+  gender?: 'male' | 'female' | 'all';
+  transport?: 'car' | 'motorcycle' | 'plane' | 'all';
+  quantity?: number;               // Default: 1 (undefined = 1)
+}
+
+interface TripData {
+  destination: string;
+  duration: number;
+  startDate?: string;
+  endDate?: string;
+  activities: string[];
+  gender?: 'male' | 'female';
+  transport?: 'car' | 'motorcycle' | 'plane';
+}
+
+interface SavedTrip {
+  id: string;
+  tripData: TripData;
+  items: PackingItem[];
+  savedAt: string;
+  weatherCondition?: 'cold' | 'warm' | 'rain';
+  weatherSnapshot?: WeatherSnapshot;
+}
+```
+
+LocalStorage-Key: `packingListTrips`
+
+## Kategorien-System
 
 **Zentrale Definition:** `src/app/types/categories.ts`
 
-Alle Kategorien werden hier mit Namen, Icon, Reihenfolge und Gruppe definiert:
-
 ```typescript
-export interface CategoryConfig {
-  name: string;        // z.B. "Kleidung"
-  icon: string;        // z.B. "👔"
-  order: number;       // Sortierreihenfolge (1-19)
-  group: 'essentials' | 'wetter' | 'aktivitaeten' | 'extras';
+interface CategoryConfig {
+  name: string;   // z.B. "Kleidung"
+  icon: string;   // Emoji
+  order: number;  // Sortierung 1–19
+  group: 'essentials' | 'wetter' | 'aktivitaeten' | 'transport' | 'extras';
 }
 ```
 
-**Gruppen:**
-1. **ESSENTIALS** - Dokumente, Kleidung, Necessaire, Technik, Medikamente
-2. **WETTER** - Winter, Sommer
-3. **AKTIVITÄTEN** - Business, Ski, Strand, Outdoor, Sport, Wellness, Romantik, Musik, Motorrad, Roadtrip
-4. **EXTRAS** - Sonstiges, Vorschläge
+**Gruppen & Kategorien:**
+1. **ESSENTIALS** – Dokumente, Kleidung, Necessaire, Technik, Medikamente
+2. **WETTER** – Winter, Sommer
+3. **AKTIVITÄTEN** – Business, Ski, Strand, Outdoor, Sport, Wellness, Romantik, Musik
+4. **TRANSPORT** – Motorrad, Auto/Roadtrip, Flugzeug
+5. **EXTRAS** – Sonstiges + To Do's (Sonderbehandlung)
 
 **Neue Kategorie hinzufügen:**
 1. Eintrag in `CATEGORIES` Array in `categories.ts`
-2. Items in `packingData.ts` mit `category: "NeuerName"` erstellen
-3. Fertig! Icons und Sortierung automatisch übernommen
+2. Items in `packingData.ts` mit `category: 'NeuerName'`
+3. Fertig – Icon und Sortierung automatisch.
 
-### 2. Item-Status
+## Features im Detail
 
-Jedes PackingItem hat einen Status:
-- `pending` - Noch zu packen (Standard)
-- `packed` - Gepackt (grüner Hintergrund)
-- `later` - Später einpacken (oranger Hintergrund)
-- `not-needed` - Nicht benötigt (grauer Hintergrund)
-
-### 3. Smart Filtering
-
-Items werden automatisch als `pending` oder `not-needed` markiert basierend auf:
-
-**Weather Matching:**
+### Smart Filtering
+Items werden beim Trip-Start automatisch gefiltert via `useEffect` in `PackingList.tsx`:
 ```typescript
-weather: 'all' | 'warm' | 'cold' | 'rain'
-```
-
-**Activity Matching:**
-```typescript
-activities: string[]  // z.B. ['beach', 'outdoor']
-```
-
-Logik in `PackingList.tsx` (useEffect):
-```typescript
-const isActivityMatch = item.activities.length === 0 || 
+const isActivityMatch = item.activities.length === 0 ||
   item.activities.some(a => tripData.activities.includes(a));
-const isWeatherMatch = !item.weather || item.weather === 'all' || 
-  item.weather === weather.condition;
+const isWeatherMatch = !item.weather || item.weather === 'all' ||
+  item.weather === weatherCondition;
+const isGenderMatch = !item.gender || item.gender === 'all' ||
+  item.gender === tripData.gender;
+const isTransportMatch = !item.transport || item.transport === 'all' ||
+  item.transport === tripData.transport;
 ```
 
-### 4. To Do's Section
+### Wettervorhersage (Open-Meteo)
+- Echtzeit-API via `openMeteo.ts` (Geocoding + Forecast)
+- Fallback auf `weatherMock.ts` bei Fehler
+- 7-Tage-Vorschau mit WMO-Icons
+- Regen-Badge im Header wenn ≥2 Regentage
+- Ergebnis bestimmt `weatherCondition` ('cold' | 'warm' | 'rain')
 
-Spezielle Kategorie für Aufgaben vor der Abreise:
-- Erscheint ganz oben
-- Per Default zugeklappt
-- Eigener Statistik-Counter (offene To Do's)
-- Items können als "nicht relevant" markiert werden (X-Button)
-- Lila/Rosa Design zur Unterscheidung
+### Motivations-Toasts (sonner)
+In `PackingList.tsx` (Konstanten am Dateiende):
+- `PANDA_MESSAGES[]` – 25+ zufällige Messages (Schweizerdeutsch, Ironie, Panda-Facts, Urlaub)
+- `MILESTONE_MESSAGES{}` – Keys: 'first', '25', '50', '75'
+- Trigger: 1. Item, Meilensteine, 35% Zufallschance
+- Cooldown: 3s zwischen Messages
+- `<Toaster>` in `main.tsx` (position: bottom-center)
 
-### 5. LocalStorage Persistenz
+### Drag & Drop (react-dnd)
+- `DndProvider` mit `HTML5Backend` in `main.tsx`
+- `DraggableItem`-Komponente in `CategorySection.tsx` (lokal definiert)
+- Reihenfolge lokal in `orderedIds` State pro Kategorie
+- Sync via `useEffect` wenn Items extern geändert
+- Grip-Handle (`GripVertical`) in `ItemCard.tsx` via `dragHandleRef` Prop
+- Nicht-benötigte Items sind nicht draggable
 
-**Speicher-Format:**
-```typescript
-interface SavedTrip {
-  id: string;              // UUID
-  tripData: TripData;      // Destination, Dauer, Aktivitäten
-  items: PackingItem[];    // Alle Items mit Status
-  savedAt: string;         // ISO timestamp
-}
-```
+### Stückzahl (quantity)
+- `quantity?: number` in `PackingItem`
+- `updateItemQuantity()` in `PackingList.tsx`
+- Widget in `ItemCard.tsx`: `+` immer sichtbar, `−` + Badge `×N` ab quantity > 1
+- Callback-Chain: `PackingList` → `CategorySection` → `ItemCard`
 
-Gespeichert unter: `localStorage.getItem('savedTrips')`
+### Kategorie deaktivieren
+- `EyeOff`-Button im Kategorie-Header
+- Toggle: alle Items → 'not-needed' / zurück → 'pending'
+- `toggleCategoryNotNeeded()` in `PackingList.tsx`
 
-## Komponenten-Details
+### Panda-Icons
+`src/app/components/PandaIcons.tsx` – Drei SVG-Komponenten mit radialen Gradients:
+- `MainPandaLogo` – Panda mit Strohhut (Ferienhut), Blume, 3D-Effekt
+- `MalePanda` – Blauer Cap, Fliege, blaue Wangen
+- `FemalePanda` – Schleife, Wimpern, rosa Wangen, Herz
+
+### PWA
+- `vite-plugin-pwa` mit `strategies: 'injectManifest'`
+- Custom SW: `src/sw.ts` (workbox-precaching + Network-First für Open-Meteo)
+- Manifest: Name "Pack-Panda", Theme #0d9488, display: standalone
+- Icon: `public/panda-icon.svg` (512×512, teal Hintergrund)
+- `registerType: 'autoUpdate'`
+
+## Komponenten-Referenz
 
 ### App.tsx
-- **States:** `view` (setup/packing/editing/history), `tripData`, `savedTrips`
-- **View Management:** Wechsel zwischen verschiedenen Ansichten
-- **LocalStorage:** Load/Save von Trips
-
-### TripSetup.tsx
-- Dual-Mode: Datum-Auswahl ODER Tage-Anzahl
-- Aktivitäten-Auswahl (11 Aktivitäten)
-- Validierung vor onComplete
+States: `viewMode` (setup/packing/editing/history), `tripData`, `savedTrips`
 
 ### PackingList.tsx
-- **Sticky Header:** Komprimiert beim Scrollen (Hysterese 150px/30px)
-- **Stats:** Gepackt, Später, Offen + To Do's
-- **Gruppierung:** Visuelle Trenner zwischen Kategorien-Gruppen
-- **Global Expand/Collapse:** Button für alle Kategorien
+- Sticky Header mit Scroll-Kompression (150px Schwelle)
+- 4 Stat-Karten (gepackt/später/offen/todos) mit Farbcodes
+- Motivations-Toast-System (`tryShowMotivation`)
+- `updateItemStatus`, `updateItemQuantity`, `toggleCategoryNotNeeded`
 
 ### CategorySection.tsx
-- **Klickbarer Header:** Toggle einzelne Kategorie
-- **useEffect:** Sync mit globalem expandAll
-- **Progress Bar:** Visueller Fortschritt
-- **Add Custom Item:** Formular für eigene Items
-- **Sortierung:** pending → later → packed, dann not-needed
+- `orderedIds` State für DnD-Reihenfolge
+- `DraggableItem` innere Komponente (useDrag + useDrop)
+- Progress Bar + EyeOff-Button im Header
+- Kein Status-Sorting mehr – Items in User-Reihenfolge
 
 ### ItemCard.tsx
-- **WICHTIG:** Verwendet `React.forwardRef()` für AnimatePresence
-- **Buttons:** Check (packed), Clock (later), X (not-needed), Trash (custom)
-- **Motion:** Animationen beim Toggle
+- Optional: `dragHandleRef`, `isDragging`
+- Quantity-Widget (+/−, Badge ×N)
+- Status: pending/packed/later/not-needed
+- `user-select: none` global via theme.css
 
 ### WeatherForecast.tsx
-- Mock-Daten aus `weatherMock.ts`
-- 7 Tage Vorschau mit Icons
-- Saisonale Temperatur-Anpassung
+- States: loading/ambiguous/not_found/loaded/skipped/error
+- `isRainCode()` Hilfsfunktion für Regen-Badge
+- `dominantCondition()` aus openMeteo.ts bestimmt Wetterkategorie
 
-## Styling
+## Styling-Regeln
 
-### Tailwind v4
-- **Theme:** Ocean/Beach (cyan-500, teal-500, emerald-500)
-- **Custom Properties:** In `theme.css` definiert
-- **Responsive:** Mobile-first Design
-- **Keine Config:** Tailwind v4 braucht keine tailwind.config.js
+- **Ocean Theme:** Primär cyan-500/teal-500, Gepackt emerald, Später amber, ToDos purple/pink
+- **`user-select: none`** global (theme.css), ausser `input` und `textarea`
+- **Keine ß-Zeichen** – immer "ss"
+- **Mobile-first**, max-w-2xl Container
 
-### Farbschema
-- Primär: Cyan/Teal Gradienten
-- Gepackt: Emerald/Teal
-- Später: Amber/Orange
-- To Do's: Purple/Pink
-- Disabled: Gray
+## Items hinzufügen / bearbeiten
 
-### Animationen
-- **Layout Animationen:** Motion's layout prop
-- **Transitions:** 200-300ms für smooth feel
-- **Scroll:** requestAnimationFrame für Performance
-
-## Häufige Aufgaben
-
-### Neue Kategorie hinzufügen
-1. `src/app/types/categories.ts`:
-   ```typescript
-   { name: 'NeueKategorie', icon: '🎯', order: 20, group: 'aktivitaeten' }
-   ```
-2. `src/app/utils/packingData.ts`: Items mit `category: 'NeueKategorie'` erstellen
-3. `CATEGORIES.md`: Dokumentation ergänzen
-
-### Neue Aktivität hinzufügen
-1. `TripSetup.tsx`: ACTIVITIES Array erweitern
-2. `packingData.ts`: Items mit dieser Activity taggen
-3. `CATEGORIES.md`: Aktivitäten-Mapping aktualisieren
-
-### Neues Item hinzufügen
 ```typescript
+// Minimal:
+{ id: 'unique-id', name: 'Item', category: 'Kleidung', status: 'pending', activities: [] }
+
+// Mit Filtern:
 {
-  id: 'unique-id',
-  name: 'Item-Name',
-  category: 'Kategorie-Name',  // Muss in categories.ts existieren
+  id: 'beach-towel',
+  name: 'Strandtuch',
+  category: 'Strand',
   status: 'pending',
-  activities: ['beach', 'outdoor'],  // Optional, leer = immer
-  weather: 'warm',  // 'all' | 'warm' | 'cold' | 'rain'
+  activities: ['beach'],
+  weather: 'warm',
+  gender: 'all',
 }
 ```
 
-### Header Verhalten ändern
-`PackingList.tsx` - Scroll Handler:
-- `isScrolled` Hysterese: 150px (runter) / 30px (hoch)
-- Kompakter Modus: Reduzierte Padding, inline Stats
+## Build & Deployment
 
-### Kategorie-Icons ändern
-`src/app/types/categories.ts` - `CATEGORIES` Array, `icon` Property
+```bash
+pnpm run dev    # Dev-Server
+pnpm run build  # Production Build (generiert auch SW + Manifest)
+```
 
-## Wichtige Regeln
-
-### ✅ DO's
-- Immer "ss" statt "ß"
-- forwardRef für Komponenten mit AnimatePresence
-- type="button" für Buttons in Forms
-- Zentrale Kategorien-Definition nutzen
-- Mobile-first denken
-- Konsistente Farben (Ocean Theme)
-
-### ❌ DON'Ts
-- Keine ß-Zeichen
-- Keine verschachtelten Buttons
-- Keine direkten Icon-Mappings (nutze categories.ts)
-- Keine hardcoded Kategorien-Reihenfolge
-- Keine git commits ohne Aufforderung
-- Keine .env oder credentials committen
+Build-Output: `dist/` mit `sw.js`, `manifest.webmanifest`, `registerSW.js` und App-Assets.
 
 ## Debugging
 
-### Kategorien klappen nicht auf/zu
-- Check: CategorySection hat klickbaren Button-Header
-- Check: useEffect synct mit expandAll
-- Check: isLocalExpanded State vorhanden
-
-### Items falsch gefiltert
-- Check: activities Array in packingData.ts
-- Check: weather Property korrekt
-- Check: TripData enthält richtige activities
-
-### LocalStorage Probleme
-- Console: `localStorage.getItem('savedTrips')`
-- Clear: `localStorage.removeItem('savedTrips')`
-- Format: Array von SavedTrip Objekten
-
-### Animationen ruckeln
-- Check: forwardRef in ItemCard
-- Check: key prop bei map()
-- Check: AnimatePresence mode="popLayout"
-
-## Testing
-
-**Manuell testen:**
-1. Dev Server starten (automatisch in Figma Make)
-2. Neue Reise erstellen mit verschiedenen Aktivitäten
-3. Items packen/später/nicht-benötigt markieren
-4. Kategorien auf-/zuklappen (einzeln + global)
-5. Custom Items hinzufügen/löschen
-6. Reise speichern & laden
-7. To Do's abhaken & als irrelevant markieren
-8. Scrollen (Header komprimiert?)
-
-**Edge Cases:**
-- 0 Tage Reise
-- Keine Aktivitäten gewählt
-- Alle Items gepackt (Konfetti-Message)
-- LocalStorage voll
-- Sehr lange Reise (> 30 Tage)
-
-## Performance
-
-- **Lazy Loading:** Keine - App ist klein
-- **Memoization:** useMemo für Stats, Categories
-- **Virtual Scroll:** Nicht nötig (max ~200 Items)
-- **requestAnimationFrame:** Für Scroll Handler
-
-## Deployment
-
-**Figma Make:**
-- Automatisches Deployment
-- Kein Build-Command nötig
-- Vite Dev Server läuft automatisch
-
-**Hinweis:** NICHT `vite build` oder `npm run build` ausführen!
-
-## Troubleshooting
-
 | Problem | Lösung |
 |---------|--------|
-| Kategorien falsche Reihenfolge | Check `order` in categories.ts |
-| Icons fehlen | Check CATEGORIES Array in categories.ts |
-| Gruppen-Trenner an falscher Stelle | Check `group` Property in categories.ts |
-| To Do's erscheinen doppelt | Check Filter in categoriesWithActive |
-| Header flackert beim Scrollen | Hysterese erhöhen (150/30px) |
-
-## Kontakt & Hilfe
-
-- GitHub Issues: https://github.com/anthropics/claude-code/issues (für Claude Code Feedback)
-- Projekt erstellt mit: Claude Sonnet 4.5
-- Figma Make: https://www.figma.com/make
-
-## Changelog
-
-**Wichtige Änderungen:**
-- 2026-06: Kategorien zentralisiert in types/categories.ts
-- 2026-06: To Do's als separate Section mit X-Button
-- 2026-06: Kategorien-Gruppen mit visuellen Trennern
-- 2026-06: Neue Kategorien: Sommer, Business, Ski
-- 2026-06: Fix für Category auf-/zuklappen
+| Items falsch gefiltert | `activities`, `weather`, `gender`, `transport` in packingData.ts prüfen |
+| LocalStorage leer | `localStorage.getItem('packingListTrips')` in Console |
+| DnD funktioniert nicht | `DndProvider` in main.tsx vorhanden? Kein isDisabled? |
+| Toast erscheint nicht | Cooldown 3s? `shownMilestonesRef` bereits gesetzt? |
+| PWA nicht installierbar | HTTPS nötig (lokal: localhost reicht) |
+| Weather API Fehler | Open-Meteo erreichbar? Fallback: weatherMock.ts |
 
 ---
 
-**Happy Coding mit Pack-Panda! 🐼🎒✈️**
+**Happy Packing mit Pack-Panda!**
