@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { toast } from 'sonner';
-import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp } from 'lucide-react';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 
 const PANDA_MESSAGES = [
@@ -69,6 +69,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const [expandTodos, setExpandTodos] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [weatherSnapshot, setWeatherSnapshot] = useState<WeatherSnapshot | undefined>(initialWeatherSnapshot);
   const [weatherCondition, setWeatherCondition] = useState<'cold' | 'warm' | 'rain'>(
     () => initialWeatherCondition ?? getWeatherMock(tripData.destination, tripData.startDate).condition,
@@ -251,6 +252,30 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
     return sortedNames.map(name => result.find(r => r.category === name)!);
   }, [categories]);
+
+  const filteredCategoriesWithActive = useMemo(() => {
+    if (!searchQuery.trim()) return categoriesWithActive;
+    const q = searchQuery.toLowerCase().trim();
+    return categoriesWithActive
+      .map(c => ({
+        ...c,
+        items: c.items.filter(i => i.name.toLowerCase().includes(q)),
+        hasActive: true,
+      }))
+      .filter(c => c.items.length > 0);
+  }, [categoriesWithActive, searchQuery]);
+
+  const filteredTodoItems = useMemo(() => {
+    if (!searchQuery.trim()) return todoItems;
+    const q = searchQuery.toLowerCase().trim();
+    return todoItems.filter(i => i.name.toLowerCase().includes(q));
+  }, [todoItems, searchQuery]);
+
+  const searchMatchCount = useMemo(() => {
+    if (!searchQuery.trim()) return 0;
+    return filteredCategoriesWithActive.reduce((n, c) => n + c.items.length, 0)
+      + filteredTodoItems.length;
+  }, [filteredCategoriesWithActive, filteredTodoItems, searchQuery]);
 
   const stats = useMemo(() => {
     const active = items.filter(i => i.status !== 'not-needed' && i.category !== 'To Do\'s');
@@ -438,7 +463,35 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
-        {todoItems.length > 0 && (
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Items suchen..."
+            aria-label="Items suchen"
+            className="w-full pl-9 pr-9 py-2.5 bg-white border border-gray-200 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent placeholder:text-gray-400"
+          />
+          {searchQuery && (
+            <button
+              onClick={() => setSearchQuery('')}
+              aria-label="Suche zurücksetzen"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+        {searchQuery.trim() && (
+          <p className="text-xs text-teal-600 -mt-2 px-1">
+            {searchMatchCount === 0
+              ? 'Keine Ergebnisse'
+              : `${searchMatchCount} ${searchMatchCount === 1 ? 'Treffer' : 'Treffer'}`}
+          </p>
+        )}
+
+        {filteredTodoItems.length > 0 && (
           <div className="bg-white rounded-xl shadow-md overflow-hidden">
             <button
               type="button"
@@ -474,7 +527,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             </button>
             {expandTodos && (
               <div className="border-t border-gray-100 p-4 grid grid-cols-1 gap-2">
-                {todoItems.map(todo => (
+                {filteredTodoItems.map(todo => (
                   <div
                     key={todo.id}
                     className={`flex items-center gap-3 p-3 rounded-lg transition-all ${
@@ -537,17 +590,14 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           )}
         </button>
 
-        {categoriesWithActive.filter(c => c.hasActive).map(({ category, items: categoryItems }, index, array) => {
+        {filteredCategoriesWithActive.filter(c => c.hasActive).map(({ category, items: categoryItems }, index, array) => {
           const prevCategory = index > 0 ? array[index - 1].category : null;
           const currentGroup = getCategoryGroup(category);
           const prevGroup = prevCategory ? getCategoryGroup(prevCategory) : null;
 
-          // Bestimme ob ein Trenner vor dieser Kategorie kommt
           let showDivider = false;
           let dividerText = '';
-
-          // Zeige Trenner wenn die Gruppe wechselt
-          if (currentGroup && currentGroup !== prevGroup) {
+          if (!searchQuery.trim() && currentGroup && currentGroup !== prevGroup) {
             showDivider = true;
             dividerText = CATEGORY_GROUPS[currentGroup];
           }
@@ -571,16 +621,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
-                expandAll={expandAll}
+                expandAll={searchQuery.trim() ? true : expandAll}
               />
             </div>
           );
         })}
 
-        {categoriesWithActive.some(c => !c.hasActive) && (
+        {!searchQuery.trim() && filteredCategoriesWithActive.some(c => !c.hasActive) && (
           <div className="pt-4 border-t-2 border-cyan-200 space-y-4">
             <h2 className="text-sm font-medium text-teal-600 mb-3 px-4">Nicht benötigte Kategorien</h2>
-            {categoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
+            {filteredCategoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
               <CategorySection
                 key={category}
                 category={category}
