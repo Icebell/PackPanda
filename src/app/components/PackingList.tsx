@@ -391,7 +391,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   }, [todosAllDone]);
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-transparent">
       <div className={`sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10 transition-all duration-200 ${
         isScrolled ? 'shadow-xl' : ''
       }`}>

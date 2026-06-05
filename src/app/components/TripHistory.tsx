@@ -11,7 +11,7 @@ interface TripHistoryProps {
 
 export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHistoryProps) {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-transparent">
       <div className="sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10">
         <div className="max-w-2xl mx-auto px-4 py-4">
           <button
