@@ -13,7 +13,9 @@ interface WeatherForecastProps {
   destination: string;
   startDate?: string;
   duration: number;
+  initialData?: { location: GeoLocation; forecasts: DailyForecast[] };
   onWeatherResolved?: (condition: 'cold' | 'warm' | 'rain' | null) => void;
+  onWeatherLoaded?: (snapshot: { location: GeoLocation; forecasts: DailyForecast[] }) => void;
 }
 
 type Status = 'loading' | 'ambiguous' | 'not_found' | 'loaded' | 'skipped' | 'error';
@@ -43,11 +45,23 @@ function toDayLabel(dateStr: string, index: number, startDate?: string): string 
   return date.toLocaleDateString('de-DE', { weekday: 'short' });
 }
 
-export function WeatherForecast({ destination, startDate, duration, onWeatherResolved }: WeatherForecastProps) {
-  const [state, setState] = useState<WeatherState>({ status: 'loading' });
+export function WeatherForecast({ destination, startDate, duration, initialData, onWeatherResolved, onWeatherLoaded }: WeatherForecastProps) {
+  const [state, setState] = useState<WeatherState>(() =>
+    initialData ? { status: 'loaded', ...initialData } : { status: 'loading' }
+  );
   const [isExpanded, setIsExpanded] = useState(true);
   const onResolvedRef = useRef(onWeatherResolved);
+  const onLoadedRef = useRef(onWeatherLoaded);
   useEffect(() => { onResolvedRef.current = onWeatherResolved; });
+  useEffect(() => { onLoadedRef.current = onWeatherLoaded; });
+
+  // Notify parent of restored initial data once on mount
+  const initialDataRef = useRef(initialData);
+  useEffect(() => {
+    if (initialDataRef.current) {
+      onResolvedRef.current?.(dominantCondition(initialDataRef.current.forecasts));
+    }
+  }, []);
 
   const loadForecast = async (location: GeoLocation, isCancelled: () => boolean) => {
     setState({ status: 'loading' });
@@ -61,12 +75,21 @@ export function WeatherForecast({ destination, startDate, duration, onWeatherRes
       if (isCancelled()) return;
       setState({ status: 'loaded', forecasts, location });
       onResolvedRef.current?.(dominantCondition(forecasts));
+      onLoadedRef.current?.({ location, forecasts });
     } catch {
       if (!isCancelled()) setState({ status: 'error' });
     }
   };
 
+  // Skip the initial fetch when restoring from saved data; re-fetch on destination/date change
+  const skipFetch = useRef(!!initialData);
+
   useEffect(() => {
+    if (skipFetch.current) {
+      skipFetch.current = false;
+      return;
+    }
+
     let cancelled = false;
     const isCancelled = () => cancelled;
 

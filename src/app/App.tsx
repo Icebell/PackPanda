@@ -26,11 +26,18 @@ export interface TripData {
   transport?: 'car' | 'motorcycle' | 'plane';
 }
 
+export interface WeatherSnapshot {
+  location: { id: number; name: string; country: string; region?: string; latitude: number; longitude: number };
+  forecasts: Array<{ date: string; tempMin: number; tempMax: number; weatherCode: number }>;
+}
+
 export interface SavedTrip {
   id: string;
   tripData: TripData;
   items: PackingItem[];
   savedAt: string;
+  weatherCondition?: 'cold' | 'warm' | 'rain';
+  weatherSnapshot?: WeatherSnapshot;
 }
 
 type ViewMode = 'setup' | 'packing' | 'history' | 'editing';
@@ -38,6 +45,8 @@ type ViewMode = 'setup' | 'packing' | 'history' | 'editing';
 export default function App() {
   const [tripData, setTripData] = useState<TripData | null>(null);
   const [currentItems, setCurrentItems] = useState<PackingItem[]>([]);
+  const [currentWeatherCondition, setCurrentWeatherCondition] = useState<'cold' | 'warm' | 'rain' | undefined>(undefined);
+  const [currentWeatherSnapshot, setCurrentWeatherSnapshot] = useState<WeatherSnapshot | undefined>(undefined);
   const [viewMode, setViewMode] = useState<ViewMode>('setup');
   const [savedTrips, setSavedTrips] = useState<SavedTrip[]>([]);
 
@@ -53,7 +62,7 @@ export default function App() {
     }
   }, []);
 
-  const saveCurrentTrip = (items: PackingItem[]) => {
+  const saveCurrentTrip = (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => {
     if (!tripData) return;
 
     const newTrip: SavedTrip = {
@@ -61,6 +70,8 @@ export default function App() {
       tripData,
       items,
       savedAt: new Date().toISOString(),
+      weatherCondition,
+      weatherSnapshot,
     };
 
     const updatedTrips = [newTrip, ...savedTrips];
@@ -71,6 +82,8 @@ export default function App() {
   const loadTrip = (trip: SavedTrip) => {
     setTripData(trip.tripData);
     setCurrentItems(trip.items);
+    setCurrentWeatherCondition(trip.weatherCondition);
+    setCurrentWeatherSnapshot(trip.weatherSnapshot);
     setViewMode('packing');
   };
 
@@ -109,9 +122,13 @@ export default function App() {
         <PackingList
           tripData={tripData}
           initialItems={currentItems}
+          initialWeatherCondition={currentWeatherCondition}
+          initialWeatherSnapshot={currentWeatherSnapshot}
           onReset={() => {
             setTripData(null);
             setCurrentItems([]);
+            setCurrentWeatherCondition(undefined);
+            setCurrentWeatherSnapshot(undefined);
             setViewMode('setup');
           }}
           onEdit={() => setViewMode('editing')}
