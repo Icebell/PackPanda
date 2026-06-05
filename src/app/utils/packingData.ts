@@ -240,3 +240,12 @@ export function getPackingItems(): PackingItem[] {
     { id: 'todo-balcony', name: 'Balkon sichern', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
   ];
 }
+
+/** Items whose quantity scales with trip duration. factor × days, capped at max. */
+export const QUANTITY_BY_DURATION: Record<string, { factor: number; max: number; extra?: number }> = {
+  'socks':      { factor: 1,    max: 11, extra: 1 },
+  'underwear':  { factor: 1,    max: 11, extra: 1 },
+  'bras':       { factor: 0.5,  max: 7  },
+  'tshirts':    { factor: 1,    max: 10 },
+  'pants':      { factor: 0.34, max: 5  },
+};

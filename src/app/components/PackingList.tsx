@@ -50,7 +50,7 @@ import { CategorySection } from './CategorySection';
 import { WeatherForecast } from './WeatherForecast';
 import { ThemeToggle } from './ThemeToggle';
 import { PandaCelebration } from './PandaCelebration';
-import { getPackingItems } from '../utils/packingData';
+import { getPackingItems, QUANTITY_BY_DURATION } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
 import { sortCategoriesByOrder, getCategoryGroup, CATEGORY_GROUPS } from '../types/categories';
 
@@ -145,6 +145,11 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         return {
           ...item,
           status: (isActivityMatch && isWeatherMatch && isGenderMatch && isTransportMatch) ? 'pending' : 'not-needed' as ItemStatus,
+          quantity: (() => {
+            const q = QUANTITY_BY_DURATION[item.id];
+            if (!q) return undefined;
+            return Math.max(1, Math.min(Math.round(tripData.duration * q.factor) + (q.extra ?? 0), q.max));
+          })(),
         };
       });
       setItems(filteredItems);
