@@ -29,6 +29,7 @@ const TRANSPORT_MODES = [
   { id: 'car', label: 'Auto/Roadtrip', icon: '🚗' },
   { id: 'motorcycle', label: 'Motorrad', icon: '🏍️' },
   { id: 'plane', label: 'Flugzeug', icon: '✈️' },
+  { id: 'train', label: 'Zug', icon: '🚂' },
 ] as const;
 
 export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: TripSetupProps) {
@@ -39,7 +40,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [endDate, setEndDate] = useState(initialData?.endDate || '');
   const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
   const [gender, setGender] = useState<'male' | 'female' | null>(initialData?.gender ?? null);
-  const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | null>(initialData?.transport ?? null);
+  const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | 'train' | null>(initialData?.transport ?? null);
   const [genderError, setGenderError] = useState(false);
   const genderRef = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();

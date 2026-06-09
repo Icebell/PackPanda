@@ -35,7 +35,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'slippers', name: 'Hausschuhe', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
     { id: 'elegant-outfit', name: 'Elegante Kleidung', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
     { id: 'swimsuit', name: 'Badehose/Badeanzug', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
-    { id: 'rain-jacket', name: 'Regenjacke', category: 'Kleidung', status: 'pending', activities: [], weather: 'rain' },
+    { id: 'rain-jacket', name: 'Regenjacke', category: 'Kleidung', status: 'pending', activities: [], weather: 'all' },
 
     // Necessaire
     { id: 'toothbrush', name: 'Zahnbürste', category: 'Necessaire', status: 'pending', activities: [], weather: 'all' },
@@ -227,6 +227,18 @@ export function getPackingItems(): PackingItem[] {
     { id: 'plane-snacks', name: 'Snacks für den Flug', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
     { id: 'plane-jack-adapter', name: 'Klinkenstecker-Adapter (Kopfhörer)', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
 
+    // Zug
+    { id: 'train-ticket', name: 'Zugticket / Reservierung', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-ga-halbtax', name: 'GA / Halbtax-Abo', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-snacks', name: 'Snacks & Getränke', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-neck-pillow', name: 'Nackenkissen', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-ear-plugs', name: 'Kopfhörer / Ohrstöpsel', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-entertainment', name: 'Buch / E-Reader', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-powerbank', name: 'Powerbank', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-eye-mask', name: 'Schlafmaske (Nachtzug)', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-blanket', name: 'Reisedecke (Nachtzug)', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+    { id: 'train-luggage-lock', name: 'Kofferschloss', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+
     // ===== EXTRAS =====
 
     // Sonstiges
@@ -285,6 +297,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'todo-coffee', name: 'Kaffeemaschine leeren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-balcony', name: 'Garten wetterfest machen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-car-fuel', name: 'Auto tanken / aufladen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'todo-train-ticket', name: 'Zugticket kaufen / Reservierung prüfen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'train' },
     { id: 'todo-entertainment', name: 'Entertainment vorbereiten (Hörbücher, Serien downloaden)', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-offline-maps', name: 'Offline-Karten herunterladen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-polarsteps', name: 'Polarsteps / Reiseblog aufsetzen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
