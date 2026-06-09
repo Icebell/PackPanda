@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock } from 'lucide-react';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock, EyeOff } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 
 const PANDA_MESSAGES = [
@@ -83,6 +83,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const shownMilestonesRef = useRef(new Set<string>());
   const wasCompleteRef = useRef(false);
   const [celebration, setCelebration] = useState<{ message: string; isCompletion: boolean } | null>(null);
+  const [showNotNeeded, setShowNotNeeded] = useState(false);
+  const [hideNotNeededItems, setHideNotNeededItems] = useState(false);
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
 
@@ -363,6 +365,15 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     return active.length > 0 && active.every(i => i.status === 'packed');
   }, [todoItems]);
 
+  useEffect(() => {
+    if (showLaterOnly && stats.later === 0) setShowLaterOnly(false);
+  }, [stats.later, showLaterOnly]);
+
+  useEffect(() => {
+    const notNeededCount = categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0);
+    if (hideNotNeededItems && notNeededCount === 0) setHideNotNeededItems(false);
+  }, [categoriesWithActive, hideNotNeededItems]);
+
   // Detect when all items are packed for the first time → big panda celebration
   useEffect(() => {
     const isNowComplete = stats.packed === stats.total && stats.total > 0;
@@ -629,6 +640,19 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               <span>Später ({stats.later})</span>
             </button>
           )}
+          {categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0) > 0 && (
+            <button
+              onClick={() => setHideNotNeededItems(v => !v)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                hideNotNeededItems
+                  ? 'bg-gray-400 text-white shadow-sm'
+                  : 'bg-gray-100 dark:bg-gray-700/60 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-600'
+              }`}
+            >
+              <EyeOff className="w-3.5 h-3.5" />
+              <span>Nicht benötigt ({categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0)})</span>
+            </button>
+          )}
           {searchQuery.trim() && (
             <p className="text-xs text-teal-600 dark:text-teal-400 px-1">
               {searchMatchCount === 0 ? 'Keine Ergebnisse' : `${searchMatchCount} Treffer`}
@@ -754,6 +778,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onDeleteItem={deleteItem}
                 expandAll={searchQuery.trim() || showLaterOnly ? true : expandAll}
                 isSearchActive={!!searchQuery.trim() || showLaterOnly}
+                hideNotNeededItems={hideNotNeededItems}
               />
             </motion.div>
           );
@@ -870,8 +895,14 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
         {!searchQuery.trim() && filteredCategoriesWithActive.some(c => !c.hasActive) && (
           <div className="pt-4 border-t-2 border-cyan-200 space-y-4">
-            <h2 className="text-sm font-medium text-teal-600 dark:text-teal-400 mb-3 px-4">Nicht benötigte Kategorien</h2>
-            {filteredCategoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
+            <button
+              onClick={() => setShowNotNeeded(v => !v)}
+              className="flex items-center gap-2 text-sm font-medium text-teal-600 dark:text-teal-400 mb-3 px-4 hover:text-teal-800 dark:hover:text-teal-200 transition-colors w-full text-left"
+            >
+              {showNotNeeded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+              Nicht benötigte Kategorien ({filteredCategoriesWithActive.filter(c => !c.hasActive).length})
+            </button>
+            {showNotNeeded && filteredCategoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
               <CategorySection
                 key={category}
                 category={category}

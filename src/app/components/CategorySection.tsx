@@ -61,9 +61,10 @@ interface CategorySectionProps {
   isDisabled?: boolean;
   expandAll?: boolean;
   isSearchActive?: boolean;
+  hideNotNeededItems?: boolean;
 }
 
-export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false }: CategorySectionProps) {
+export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false, hideNotNeededItems = false }: CategorySectionProps) {
   const [isAdding, setIsAdding] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const [isLocalExpanded, setIsLocalExpanded] = useState(true);
@@ -210,7 +211,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
             }
           </AnimatePresence>
 
-          {notNeededItems.length > 0 && (
+          {notNeededItems.length > 0 && !hideNotNeededItems && (
             <>
               {activeItems.length > 0 && (
                 <div className="px-4 py-2 bg-gray-50 dark:bg-gray-700/50">
