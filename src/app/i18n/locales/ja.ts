@@ -119,6 +119,12 @@ const ja: Translation = {
     themeLight: 'ライトモードに切り替え',
     themeDark: 'ダークモードに切り替え',
     selectLanguage: '言語を選択',
+
+    // Install / PWA
+    installApp: 'アプリをインストール',
+    installIosTitle: 'Pack-Pandaをインストール',
+    installIosStep1: 'バーの「共有」をタップ',
+    installIosStep2: '「ホーム画面に追加」を選択',
   },
 
   categoryGroups: {

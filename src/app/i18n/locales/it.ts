@@ -119,6 +119,12 @@ const it: Translation = {
     themeLight: 'Attiva la modalità chiara',
     themeDark: 'Attiva la modalità scura',
     selectLanguage: 'Scegli la lingua',
+
+    // Install / PWA
+    installApp: 'Installa l’app',
+    installIosTitle: 'Installa Pack-Panda',
+    installIosStep1: 'Tocca «Condividi» nella barra',
+    installIosStep2: 'Scegli «Aggiungi a Home»',
   },
 
   categoryGroups: {

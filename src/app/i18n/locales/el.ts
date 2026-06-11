@@ -119,6 +119,12 @@ const el: Translation = {
     themeLight: 'Ενεργοποίηση φωτεινής λειτουργίας',
     themeDark: 'Ενεργοποίηση σκοτεινής λειτουργίας',
     selectLanguage: 'Επιλογή γλώσσας',
+
+    // Install / PWA
+    installApp: 'Εγκατάσταση εφαρμογής',
+    installIosTitle: 'Εγκατάσταση του Pack-Panda',
+    installIosStep1: 'Πάτησε «Κοινή χρήση» στη γραμμή',
+    installIosStep2: 'Διάλεξε «Προσθήκη στην αρχική οθόνη»',
   },
 
   categoryGroups: {

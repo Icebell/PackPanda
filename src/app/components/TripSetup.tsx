@@ -6,6 +6,7 @@ import { TripData } from '../App';
 import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageSelector } from './LanguageSelector';
+import { InstallButton } from './InstallButton';
 import { getActivityLabel } from '../i18n/helpers';
 
 interface TripSetupProps {
@@ -124,6 +125,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
         {!initialData && (
           <div className="mt-4 flex flex-col items-center gap-2">
+            <InstallButton />
             {onShowHistory && (
               <button
                 type="button"

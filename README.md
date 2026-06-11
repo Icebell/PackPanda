@@ -20,7 +20,7 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 - 📖 **Historie** – Frühere Reisen laden und weiterbearbeiten
 - 🌴 **Palm-Pattern** – Sanftes Palmen-Emoji-Hintergrundbild
 - 🌙 **Dark Mode** – Vollständige Dark-Mode-Unterstützung
-- 📱 **PWA** – Installierbar, offline-fähig, mobile-first
+- 📱 **PWA** – Installierbar (eigener „App installieren"-Button inkl. iOS-Anleitung), offline-fähig, mobile-first
 
 ---
 
@@ -85,6 +85,36 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 npm run dev      # Entwicklungsserver
 npm run build    # Production Build
 ```
+
+---
+
+## App installieren (PWA)
+
+Pack-Panda lässt sich als App auf dem Home-Bildschirm installieren – per **„App installieren"-Button** (Startbildschirm & Packlisten-Footer):
+
+- **Android / Chrome / Desktop:** Button löst den nativen Installationsdialog aus (`beforeinstallprompt`).
+- **iOS / Safari:** kein Auto-Prompt möglich → der Button zeigt eine Anleitung (*Teilen → Zum Home-Bildschirm*).
+- Bereits installiert (Standalone-Modus) → Button blendet sich aus.
+
+### Icons
+Konfiguriert im Manifest in [`vite.config.ts`](./vite.config.ts). In `public/` liegen:
+
+| Datei | Zweck |
+|---|---|
+| `panda-icon.svg` | Quelle (512×512) + Manifest-Fallback |
+| `pwa-192x192.png`, `pwa-512x512.png` | Manifest `purpose: any` – nötig für Android-Installierbarkeit |
+| `pwa-maskable-512x512.png` | `purpose: maskable` (vollflächiger Teal-Hintergrund) |
+| `apple-touch-icon.png` | 180×180 für iOS (in `index.html` verlinkt) |
+
+**Icons neu generieren** (nach Änderung von `panda-icon.svg`):
+
+```bash
+pnpm add -D sharp && node scripts/gen-icons.mjs && pnpm remove sharp
+```
+
+`sharp` ist keine feste Dependency – das Skript `scripts/gen-icons.mjs` wird nur ad-hoc damit ausgeführt.
+
+> **Hinweis:** Der native Android-Prompt erscheint nur über **HTTPS** (oder `localhost`) und teils erst nach kurzer Interaktion.
 
 ---
 

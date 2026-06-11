@@ -38,6 +38,7 @@ src/
       WeatherForecast.tsx       # Wettervorhersage-Widget
       ThemeToggle.tsx           # Dark/Light Toggle
       LanguageSelector.tsx      # Sprachwahl-Dropdown (Globus)
+      InstallButton.tsx         # PWA-Installation (beforeinstallprompt + iOS-Anleitung)
       PandaCelebration.tsx      # Feier-Animation bei 100%
       PandaIcons.tsx            # SVG Panda-Illustrationen
     i18n/
@@ -296,6 +297,34 @@ Die App ist über **react-i18next** vollständig mehrsprachig – inkl. UI, Item
 
 ### Item/Kategorie hinzufügen → Übersetzung pflegen
 Neue Items/Kategorien brauchen einen Eintrag in **allen 7** Locale-Dateien (`items.<id>` bzw. `categories.<Name>`), sonst schlägt `tsc` fehl.
+
+---
+
+## PWA & Icons
+
+Konfiguriert über `vite-plugin-pwa` in `vite.config.ts` (`strategies: 'injectManifest'`, SW-Quelle `src/sw.ts`, `registerType: 'autoUpdate'`).
+
+### Icons (`public/`)
+| Datei | Zweck |
+|---|---|
+| `panda-icon.svg` | Quelle (512×512, abgerundetes Rechteck, Teal-Verlauf) + Manifest-Fallback (`purpose: any`) |
+| `pwa-192x192.png` / `pwa-512x512.png` | Manifest-Icons `purpose: any` – **nötig für Android/Chrome-Installierbarkeit** (sonst feuert `beforeinstallprompt` nicht) |
+| `pwa-maskable-512x512.png` | `purpose: maskable` – Panda auf vollflächigem Teal (`#0d9488`) in der ~80%-Safe-Zone |
+| `apple-touch-icon.png` | 180×180, alpha-flach auf Teal – iOS ignoriert SVG-Icons; verlinkt in `index.html` (`<link rel="apple-touch-icon">`) |
+
+**Wichtig:** Die PNGs müssen in `manifest.icons`, `includeAssets` **und** `injectManifest.globPatterns` (enthält `png`) stehen, sonst werden sie nicht präge-cached.
+
+### Icons neu generieren
+Quelle ändern in `public/panda-icon.svg`, dann:
+```bash
+pnpm add -D sharp && node scripts/gen-icons.mjs && pnpm remove sharp
+```
+`sharp` ist **keine** feste Dependency – das Skript [`scripts/gen-icons.mjs`](scripts/gen-icons.mjs) wird nur ad-hoc damit ausgeführt.
+
+### Installation in der App
+- `InstallButton.tsx` (Startbildschirm + PackingList-Footer): fängt `beforeinstallprompt` (Android/Desktop) ab und löst beim Klick den nativen Dialog aus.
+- iOS/Safari feuert kein Event → der Button zeigt stattdessen eine Anleitung (Teilen → Zum Home-Bildschirm).
+- Versteckt sich automatisch im Standalone-Modus (bereits installiert).
 
 ---
 

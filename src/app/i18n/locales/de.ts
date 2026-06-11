@@ -134,6 +134,12 @@ const de = {
     themeLight: 'Hellmodus aktivieren',
     themeDark: 'Dunkelmodus aktivieren',
     selectLanguage: 'Sprache wählen',
+
+    // Install / PWA
+    installApp: 'App installieren',
+    installIosTitle: 'Pack-Panda installieren',
+    installIosStep1: 'Tippe in der Leiste auf «Teilen»',
+    installIosStep2: 'Wähle «Zum Home-Bildschirm»',
   },
 
   categoryGroups: {

@@ -119,6 +119,12 @@ const en: Translation = {
     themeLight: 'Switch to light mode',
     themeDark: 'Switch to dark mode',
     selectLanguage: 'Select language',
+
+    // Install / PWA
+    installApp: 'Install app',
+    installIosTitle: 'Install Pack-Panda',
+    installIosStep1: 'Tap “Share” in the toolbar',
+    installIosStep2: 'Choose “Add to Home Screen”',
   },
 
   categoryGroups: {
