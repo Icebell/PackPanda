@@ -2,7 +2,7 @@
 
 ## Projektübersicht
 
-PackPanda ist eine PWA-Packlisten-App mit Panda-Thema und Schweizerdeutschem Humor. Nutzer erstellen eine Reise (Ziel, Dauer, Aktivitäten, Geschlecht, Transport), erhalten eine personalisierte Packliste und können Items abhaken, verschieben oder deaktivieren.
+PackPanda ist eine PWA-Packlisten-App mit Panda-Thema und Schweizerdeutschem Humor. Nutzer erstellen eine Reise (Ziel, Dauer, Aktivitäten, Geschlecht, Transport), erhalten eine personalisierte Packliste und können Items abhaken, verschieben oder deaktivieren. Die App ist über react-i18next in 7 Sprachen verfügbar (siehe Abschnitt **Internationalisierung (i18n)**).
 
 ---
 
@@ -17,6 +17,7 @@ PackPanda ist eine PWA-Packlisten-App mit Panda-Thema und Schweizerdeutschem Hum
 | Drag & Drop | React-DND + HTML5Backend |
 | Toasts | Sonner |
 | Dark Mode | next-themes |
+| i18n | i18next + react-i18next + i18next-browser-languagedetector |
 | PWA | vite-plugin-pwa + Workbox |
 | Icons | Lucide React |
 
@@ -36,8 +37,15 @@ src/
       TripHistory.tsx           # Gespeicherte Reisen
       WeatherForecast.tsx       # Wettervorhersage-Widget
       ThemeToggle.tsx           # Dark/Light Toggle
+      LanguageSelector.tsx      # Sprachwahl-Dropdown (Globus)
       PandaCelebration.tsx      # Feier-Animation bei 100%
       PandaIcons.tsx            # SVG Panda-Illustrationen
+    i18n/
+      index.ts                  # i18next-Init, Detector, dateLocale(), Sprachliste
+      helpers.ts                # getItemName / getCategoryName / getActivityLabel ...
+      locales/
+        de.ts                   # Referenz-Locale, definiert den `Translation`-Typ
+        gsw.ts, en.ts, it.ts, fr.ts, el.ts, ja.ts   # weitere Sprachen
     types/
       categories.ts             # Kategorien-Konfig, Sortierung, Icons
     utils/
@@ -47,7 +55,7 @@ src/
   styles/
     theme.css                   # CSS-Variablen, palm-bg Pattern, overscroll
     index.css                   # Tailwind-Imports
-  main.tsx                      # React-Root mit Providers (DnD, Theme, Toaster)
+  main.tsx                      # React-Root mit Providers (DnD, Theme, Toaster); importiert i18n
 ```
 
 ---
@@ -65,7 +73,7 @@ interface PackingItem {
   activities: string[]        // Aktivitäten-Filter
   weather?: 'cold' | 'warm' | 'rain' | 'all'
   gender?: 'male' | 'female' | 'all'
-  transport?: 'car' | 'motorcycle' | 'plane' | 'all'
+  transport?: 'car' | 'motorcycle' | 'plane' | 'train' | 'all'
   quantity?: number
 }
 
@@ -76,7 +84,7 @@ interface TripData {
   endDate?: string
   activities: string[]
   gender?: 'male' | 'female'
-  transport?: 'car' | 'motorcycle' | 'plane'
+  transport?: 'car' | 'motorcycle' | 'plane' | 'train'
 }
 
 interface SavedTrip {
@@ -147,14 +155,15 @@ currentTripId: string | null   // Für upsert statt neuen Eintrag
 | Motorrad | 🏍️ | 17 |
 | Auto/Roadtrip | 🚗 | 18 |
 | Flugzeug | ✈️ | 19 |
+| Zug | 🚂 | 20 |
 
 ### EXTRAS
 | Name | Icon | Order |
 |---|---|---|
-| Unterhaltung | 🎮 | 20 |
-| Lebensmittel | 🍎 | 21 |
-| Schreibwaren | ✏️ | 22 |
-| Sonstiges | 📦 | 23 |
+| Unterhaltung | 🎮 | 21 |
+| Lebensmittel | 🍎 | 22 |
+| Schreibwaren | ✏️ | 23 |
+| Sonstiges | 📦 | 24 |
 
 **Spezial:** `To Do's` (✓, order: 0) – separat gerendert, nicht in der regulären Kategorieliste.
 
@@ -219,9 +228,9 @@ Formel: `Math.max(1, Math.min(Math.round(duration × factor) + extra, max))`
 - Beide Filter deaktivieren die "Fertig gepackt"-Sortierung
 
 ### Motivation-System
-- 42 Schweizerdeutsche Panda-Messages (zufällig, mit 3s Cooldown)
-- 4 Milestones: first item, 25%, 50%, 75%
-- Completion: PandaCelebration-Overlay bei 100%
+- Panda-Messages (zufällig, mit 3s Cooldown) – pro Sprache aus `panda.messages` im aktiven Locale (`t('panda.messages', { returnObjects: true })`)
+- 4 Milestones: first item, 25%, 50%, 75% (`panda.milestones.*`)
+- Completion: PandaCelebration-Overlay bei 100% (`panda.completion`)
 
 ### Toast-Dauer
 Standard: 5500ms. "Nicht benötigt"-Aktionen haben Rückgängig-Button (5000ms).
@@ -255,6 +264,41 @@ Palmen-Opacity: 0.18 in beiden Modi.
 
 ---
 
+## Internationalisierung (i18n)
+
+Die App ist über **react-i18next** vollständig mehrsprachig – inkl. UI, Item-Namen, Kategorien, Aktivitäten, Transportmittel und Panda-Sprüche.
+
+### Sprachen
+| Code | Sprache |
+|---|---|
+| `gsw` | Schweizerdeutsch (Original-Ton) |
+| `de` | Deutsch |
+| `en` | English |
+| `it` | Italiano |
+| `fr` | Français |
+| `el` | Ελληνικά |
+| `ja` | 日本語 |
+
+### Aufbau
+- **Init:** `src/app/i18n/index.ts` – initialisiert i18next, Detector-Reihenfolge `localStorage["packpanda-lang"]` → Browser → Fallback `de`. `de-CH`/`gsw`-Browser werden auf `gsw` umgeleitet. `useSuspense: false` (Ressourcen sind gebündelt). Wird in `main.tsx` via `import "./app/i18n"` geladen.
+- **Locales:** `src/app/i18n/locales/<code>.ts`. Struktur pro Datei: `langName`, `ui`, `categoryGroups`, `categories`, `activities`, `transport`, `items`, `panda` (`completion`, `milestones`, `messages[]`).
+- **Typ-Sicherheit:** `de.ts` ist die Referenz und exportiert `export type Translation = typeof de` (**ohne `as const`** – sonst würden Literale erzwungen). Alle anderen Locales sind als `const x: Translation` typisiert → fehlende/überzählige Schlüssel ⇒ `tsc`-Fehler.
+- **Helfer** (`src/app/i18n/helpers.ts`):
+  - `getItemName(t, item)` – übersetzt via `items.<id>`; `custom-*`-Items und unbekannte IDs fallen auf `item.name` zurück (wichtig für gespeicherte Trips).
+  - `getCategoryName(t, name)` / `getCategoryGroupLabel(t, group)` / `getActivityLabel(t, id)`.
+- **Datum/Zahlen:** `dateLocale()` (aus `i18n/index.ts`) liefert die BCP-47-Locale (`de-CH`, `en-GB`, `ja-JP`, …) für `toLocaleDateString`. Tage/Reisen nutzen i18next-Pluralisierung (`day_one`/`day_other`, `tripsSaved_*`).
+- **Sprachwahl:** `LanguageSelector.tsx` (Globus-Dropdown) im Header von `PackingList` und `TripSetup`.
+
+### Schlüssel-Konventionen
+- Items: `items.<item-id>` (z.B. `items.passport`).
+- Kategorien: `categories.<deutscher Name>` – der deutsche Name bleibt der **interne Schlüssel** (Items gruppieren weiterhin danach), nur die Anzeige wird übersetzt.
+- Interpolation `{{name}}`, `{{count}}`, `{{destination}}` etc. – escaping ist deaktiviert (`escapeValue: false`).
+
+### Item/Kategorie hinzufügen → Übersetzung pflegen
+Neue Items/Kategorien brauchen einen Eintrag in **allen 7** Locale-Dateien (`items.<id>` bzw. `categories.<Name>`), sonst schlägt `tsc` fehl.
+
+---
+
 ## Entwicklung
 
 ```bash
@@ -263,15 +307,15 @@ npm run build    # Production Build
 npm run preview  # Build-Vorschau
 ```
 
-Keine Tests vorhanden. TypeScript-Check läuft beim Build über Vite.
+Keine Tests vorhanden. **`vite build` nutzt esbuild und prüft KEINE Typen.** Für einen echten Type-Check (und damit die i18n-Vollständigkeitsgarantie) `tsc` separat ausführen – TypeScript ist nicht als Dependency installiert, daher z.B. `npx -p typescript tsc --noEmit`. (Vorbestehende Typfehler ohne i18n-Bezug: `canvas-confetti`-Typen, `sw.ts`, `WeatherSnapshot`-Prop in `PackingList`.)
 
 ---
 
 ## Bekannte Konventionen
 
 - Kommentare nur bei nicht-offensichtlicher Logik
-- Kein externes State-Management (nur React hooks)
+- Kein externes State-Management (nur React hooks); i18next hält den Sprachzustand
 - Animationen via `motion.div` mit `layout` prop für Reordering; `layoutId` für cross-position Animationen (To Do's Sektion)
-- Swiss German für alle UI-Texte und Panda-Messages
+- **Keine hartcodierten UI-Texte** – alles über `t()` aus den Locale-Dateien (siehe **Internationalisierung (i18n)**). Schweizerdeutsch ist der Original-Ton, lebt aber im `gsw`-Locale
 - `hasUserInteracted` Ref verhindert Auto-Save beim initialen Laden
 - `onSaveRef` Pattern für stabile Callback-Referenz in Effects

@@ -4,15 +4,16 @@
 
 ## Was ist Pack-Panda?
 
-Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen wenn du verreist. Basierend auf Reiseziel, Wetterbedingungen, Dauer, Aktivitäten, Geschlecht und Transportmittel schlägt Pack-Panda automatisch vor, was du einpacken solltest – mit motivierenden Panda-Nachrichten auf Schweizerdeutsch.
+Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen wenn du verreist. Basierend auf Reiseziel, Wetterbedingungen, Dauer, Aktivitäten, Geschlecht und Transportmittel schlägt Pack-Panda automatisch vor, was du einpacken solltest – mit motivierenden Panda-Nachrichten. Die ganze App ist in **7 Sprachen** verfügbar (inkl. Schweizerdeutsch als Original-Ton).
 
 ---
 
 ## Features ✨
 
+- 🌍 **7 Sprachen** – Schweizerdeutsch, Deutsch, Englisch, Italienisch, Französisch, Griechisch, Japanisch (frei wählbar, inkl. übersetzter Item-Namen & Panda-Sprüche)
 - 🎯 **Smart Filtering** – Items werden automatisch nach Aktivitäten, Wetter, Geschlecht und Transport gefiltert
 - 🌤️ **Wettervorhersage** – 7-Tage Wettervorschau für dein Reiseziel (Open-Meteo)
-- 📋 **23 Kategorien** – Über 250 Items sinnvoll gruppiert
+- 📋 **24 Kategorien** – Über 250 Items sinnvoll gruppiert
 - ✅ **To Do's** – Checkliste für Aufgaben vor der Abreise
 - 🕐 **Später-Filter** – Alle auf später verschobenen Items auf einen Blick
 - 💾 **Auto-Save** – Packliste wird automatisch 1.5s nach jeder Änderung gespeichert
@@ -23,7 +24,7 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 
 ---
 
-## Kategorien (23)
+## Kategorien (24)
 
 ### ESSENTIALS
 📄 Dokumente · 👔 Kleidung · 🧴 Necessaire · 📱 Technik · 💊 Medikamente
@@ -35,7 +36,7 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 💼 Business · ⛷️ Ski · 🏖️ Strand · 🥾 Outdoor · ⚽ Sport · 🧘 Wellness · 💑 Romantik · 🎷 Musik · 🥂 Feier
 
 ### TRANSPORT
-🏍️ Motorrad · 🚗 Auto/Roadtrip · ✈️ Flugzeug
+🏍️ Motorrad · 🚗 Auto/Roadtrip · ✈️ Flugzeug · 🚂 Zug
 
 ### EXTRAS
 🎮 Unterhaltung · 🍎 Lebensmittel · ✏️ Schreibwaren · 📦 Sonstiges
@@ -73,6 +74,7 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 | Drag & Drop | React-DND |
 | Toasts | Sonner (5.5s Standard) |
 | Dark Mode | next-themes |
+| i18n | i18next + react-i18next (7 Sprachen) |
 | PWA | vite-plugin-pwa + Workbox |
 
 ---
@@ -99,14 +101,38 @@ npm run build    # Production Build
   activities: ['beach', 'outdoor'],   // [] = immer sichtbar
   weather: 'warm',                    // 'all' | 'warm' | 'cold' | 'rain'
   gender: 'female',                   // optional: 'male' | 'female' | 'all'
-  transport: 'plane',                 // optional: 'car' | 'motorcycle' | 'plane'
+  transport: 'plane',                 // optional: 'car' | 'motorcycle' | 'plane' | 'train'
 }
 ```
+
+> **Wichtig:** Beim Hinzufügen eines Items/einer Kategorie muss der passende Übersetzungs-Schlüssel in **allen** 7 Locale-Dateien ergänzt werden (`items.<id>` bzw. `categories.<Name>`). Der `Translation`-Typ in `de.ts` erzwingt das – fehlt ein Schlüssel, schlägt `tsc` fehl. Siehe Abschnitt **Sprachen / i18n**.
 
 ### Neue Kategorie hinzufügen
 
 1. `src/app/types/categories.ts` – Eintrag in `CATEGORIES[]` mit Name, Icon, Order und Group
 2. `src/app/utils/packingData.ts` – Items mit passendem `category`-Feld erstellen
+3. `src/app/i18n/locales/*.ts` – `categories.<Name>` in allen Sprachen ergänzen
+
+---
+
+## Sprachen / i18n
+
+Pack-Panda ist über **react-i18next** vollständig mehrsprachig: UI, Item-Namen, Kategorien, Aktivitäten, Transportmittel und die Panda-Sprüche.
+
+| Code | Sprache |
+|---|---|
+| `gsw` | Schweizerdeutsch (Original-Ton) |
+| `de` | Deutsch |
+| `en` | English |
+| `it` | Italiano |
+| `fr` | Français |
+| `el` | Ελληνικά |
+| `ja` | 日本語 |
+
+- **Sprachwahl:** Globus-Dropdown im Header (Packliste & Startseite). Auswahl wird in `localStorage["packpanda-lang"]` gespeichert; sonst Browser-Sprache, Fallback `de`. `de-CH`/`gsw`-Browser landen automatisch auf Schweizerdeutsch.
+- **Locale-Dateien:** `src/app/i18n/locales/<code>.ts`. `de.ts` ist die Referenz und definiert per `export type Translation = typeof de` die Form – jede andere Sprache wird als `Translation` typisiert, sodass `tsc` fehlende oder überzählige Schlüssel meldet.
+- **Items & Kategorien** werden über ihre stabile `id` bzw. den deutschen Kategorie-Namen übersetzt (Helfer in `src/app/i18n/helpers.ts`). Gespeicherte Trips und Custom-Items (`custom-*`) behalten ihren gespeicherten Namen als Fallback.
+- **Datum/Wochentag** folgt der Sprache (`dateLocale()`), Tage-/Reisen-Zählungen nutzen i18next-Pluralisierung.
 
 ---
 
