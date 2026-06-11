@@ -1,6 +1,8 @@
 import { Check, Clock, X, Trash2, Minus, Plus, GripVertical } from 'lucide-react';
 import { motion } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { PackingItem, ItemStatus } from '../App';
+import { getItemName } from '../i18n/helpers';
 
 interface ItemCardProps {
   item: PackingItem;
@@ -13,6 +15,8 @@ interface ItemCardProps {
 }
 
 export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem, isDisabled = false, dragHandleRef, isDragging = false }: ItemCardProps) {
+  const { t } = useTranslation();
+  const name = getItemName(t, item);
   const isCustomItem = item.id.startsWith('custom-');
   const qty = item.quantity ?? 1;
   const showQty = !isDisabled && item.status !== 'not-needed';
@@ -84,7 +88,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
           onClick={togglePacked}
           disabled={isDisabled && item.status === 'not-needed'}
           aria-pressed={item.status === 'packed'}
-          aria-label={`${item.name} ${item.status === 'packed' ? 'auspacken' : 'einpacken'}`}
+          aria-label={item.status === 'packed' ? t('ui.itemUnpack', { name }) : t('ui.itemPack', { name })}
           className="flex items-center gap-3 flex-1 hover:opacity-80 transition-opacity disabled:cursor-not-allowed"
         >
           <motion.div
@@ -114,7 +118,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             item.status === 'not-needed' ? 'text-gray-400 dark:text-gray-300' :
             'text-gray-800 dark:text-gray-100'
           }`}>
-            {item.name}
+            {name}
           </span>
           {qty > 1 && (
             <span className="text-xs font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/40 border border-teal-200 dark:border-teal-700 rounded-full px-1.5 py-0.5 ml-1">
@@ -130,7 +134,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
                 <button
                   onClick={handleDecrement}
                   className="w-7 h-7 rounded-lg flex items-center justify-center text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-teal-900/30 transition-colors"
-                  aria-label={`${item.name}: Anzahl verringern`}
+                  aria-label={t('ui.itemDecrease', { name })}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -143,7 +147,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
               <button
                 onClick={handleIncrement}
                 className="w-7 h-7 rounded-lg flex items-center justify-center text-teal-500 hover:bg-teal-50 dark:hover:bg-teal-900/30 transition-colors"
-                aria-label={`${item.name}: Anzahl erhöhen`}
+                aria-label={t('ui.itemIncrease', { name })}
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -153,7 +157,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
             <button
               onClick={handleDelete}
               className="p-2 rounded-lg transition-colors text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
-              aria-label={`${item.name} löschen`}
+              aria-label={t('ui.itemDelete', { name })}
             >
               <Trash2 className="w-4 h-4" />
             </button>
@@ -166,7 +170,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
                 ? 'bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-sm'
                 : 'text-teal-600 dark:text-teal-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
             }`}
-            aria-label={item.status === 'later' ? `${item.name}: nicht mehr später einpacken` : `${item.name} später einpacken`}
+            aria-label={item.status === 'later' ? t('ui.itemLaterOff', { name }) : t('ui.itemLater', { name })}
             aria-pressed={item.status === 'later'}
           >
             <Clock className="w-4 h-4" />
@@ -179,7 +183,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
                 ? 'bg-gray-400 dark:bg-gray-600 text-white shadow-sm'
                 : 'text-teal-600 dark:text-teal-400 hover:bg-gray-100 dark:hover:bg-gray-600'
             }`}
-            aria-label={item.status === 'not-needed' ? `${item.name} wieder aktivieren` : `${item.name} nicht benötigt`}
+            aria-label={item.status === 'not-needed' ? t('ui.itemReactivate', { name }) : t('ui.itemNotNeeded', { name })}
             aria-pressed={item.status === 'not-needed'}
           >
             <X className="w-4 h-4" />

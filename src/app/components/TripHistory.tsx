@@ -1,6 +1,9 @@
 import { ArrowLeft, Trash2, Calendar, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { SavedTrip } from '../App';
 import { MainPandaLogo } from './PandaIcons';
+import { dateLocale } from '../i18n';
+import { getActivityLabel } from '../i18n/helpers';
 
 interface TripHistoryProps {
   trips: SavedTrip[];
@@ -10,6 +13,7 @@ interface TripHistoryProps {
 }
 
 export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHistoryProps) {
+  const { t } = useTranslation();
   return (
     <div className="min-h-screen bg-transparent">
       <div className="sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10">
@@ -19,13 +23,13 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
             className="flex items-center gap-2 text-white hover:text-cyan-100 mb-4"
           >
             <ArrowLeft className="w-5 h-5" />
-            <span className="text-sm">Zurück</span>
+            <span className="text-sm">{t('ui.back')}</span>
           </button>
 
           <div className="mb-4">
-            <h1 className="text-2xl font-bold text-white">Bisherige Reisen</h1>
+            <h1 className="text-2xl font-bold text-white">{t('ui.pastTrips')}</h1>
             <p className="text-sm text-cyan-100">
-              {trips.length} {trips.length === 1 ? 'Reise' : 'Reisen'} gespeichert
+              {t('ui.tripsSaved', { count: trips.length })}
             </p>
           </div>
         </div>
@@ -36,10 +40,10 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
           <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-8 text-center">
             <div className="flex justify-center mb-4" aria-hidden="true"><MainPandaLogo size={90} /></div>
             <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-200 mb-2">
-              Pack-Panda wartet auf deine erste Reise
+              {t('ui.historyEmptyTitle')}
             </h2>
             <p className="text-gray-500 dark:text-gray-400">
-              Erstelle deine erste Packliste und sie erscheint hier
+              {t('ui.historyEmptySubtitle')}
             </p>
           </div>
         ) : (
@@ -70,18 +74,18 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                             <Calendar className="w-4 h-4 text-teal-500" />
                             {trip.tripData.startDate && trip.tripData.endDate ? (
                               <span>
-                                {new Date(trip.tripData.startDate).toLocaleDateString('de-DE', {
+                                {new Date(trip.tripData.startDate).toLocaleDateString(dateLocale(), {
                                   day: '2-digit',
                                   month: '2-digit',
                                   year: 'numeric',
-                                })} - {new Date(trip.tripData.endDate).toLocaleDateString('de-DE', {
+                                })} - {new Date(trip.tripData.endDate).toLocaleDateString(dateLocale(), {
                                   day: '2-digit',
                                   month: '2-digit',
                                   year: 'numeric',
                                 })}
                               </span>
                             ) : (
-                              <span>{trip.tripData.duration} Tage</span>
+                              <span>{t('ui.day', { count: trip.tripData.duration })}</span>
                             )}
                           </div>
 
@@ -89,7 +93,7 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                             <div className="flex items-center gap-2">
                               <MapPin className="w-4 h-4 text-teal-500" />
                               <span className="text-xs">
-                                {trip.tripData.activities.join(', ')}
+                                {trip.tripData.activities.map(a => getActivityLabel(t, a)).join(', ')}
                               </span>
                             </div>
                           )}
@@ -117,24 +121,26 @@ export function TripHistory({ trips, onLoadTrip, onDeleteTrip, onBack }: TripHis
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (confirm('Reise wirklich löschen?')) {
+                          if (confirm(t('ui.deleteTripConfirm'))) {
                             onDeleteTrip(trip.id);
                           }
                         }}
                         className="ml-4 p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-colors"
-                        aria-label={`${trip.tripData.destination} löschen`}
+                        aria-label={t('ui.deleteTripAria', { destination: trip.tripData.destination })}
                       >
                         <Trash2 className="w-5 h-5" />
                       </button>
                     </div>
 
                     <div className="mt-3 text-xs text-gray-400 dark:text-gray-500">
-                      Gespeichert: {new Date(trip.savedAt).toLocaleDateString('de-DE', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
+                      {t('ui.savedAt', {
+                        date: new Date(trip.savedAt).toLocaleDateString(dateLocale(), {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        }),
                       })}
                     </div>
                   </button>

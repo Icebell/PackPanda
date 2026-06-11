@@ -4,10 +4,12 @@ import {
   ChevronDown, ChevronUp, MapPin, AlertCircle, Loader2,
   type LucideIcon,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   searchLocations, fetchForecast, dominantCondition,
   type GeoLocation, type DailyForecast,
 } from '../utils/openMeteo';
+import { dateLocale } from '../i18n';
 
 interface WeatherForecastProps {
   destination: string;
@@ -42,14 +44,15 @@ function wmoToIcon(code: number, tempMax: number): LucideIcon {
   return tempMax >= 12 ? Sun : Snowflake;
 }
 
-function toDayLabel(dateStr: string, index: number, startDate?: string): string {
+function toDayLabel(dateStr: string, index: number, startDate: string | undefined, todayLabel: string): string {
   const date = new Date(dateStr + 'T12:00:00');
   const today = new Date().toISOString().split('T')[0];
-  if (index === 0 && (startDate ?? today) === today) return 'Heute';
-  return date.toLocaleDateString('de-DE', { weekday: 'short' });
+  if (index === 0 && (startDate ?? today) === today) return todayLabel;
+  return date.toLocaleDateString(dateLocale(), { weekday: 'short' });
 }
 
 export function WeatherForecast({ destination, startDate, duration, initialData, onWeatherResolved, onWeatherLoaded }: WeatherForecastProps) {
+  const { t } = useTranslation();
   const [state, setState] = useState<WeatherState>(() =>
     initialData ? { status: 'loaded', ...initialData } : { status: 'loading' }
   );
@@ -132,7 +135,7 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
     return (
       <div className="bg-white/20 backdrop-blur-sm rounded-lg px-4 py-3 flex items-center gap-2">
         <Loader2 className="w-4 h-4 text-white animate-spin" />
-        <span className="text-sm text-white">Wettervorhersage wird geladen…</span>
+        <span className="text-sm text-white">{t('ui.weatherLoading')}</span>
       </div>
     );
   }
@@ -144,15 +147,15 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="text-sm">
             {state.status === 'not_found'
-              ? `Ort „${destination}" wurde nicht gefunden.`
-              : 'Wetterdaten konnten nicht geladen werden.'}
+              ? t('ui.weatherNotFound', { destination })
+              : t('ui.weatherError')}
           </span>
         </div>
         <button
           onClick={skip}
           className="text-xs text-cyan-100 underline underline-offset-2 hover:text-white"
         >
-          Wettervorhersage überspringen
+          {t('ui.weatherSkip')}
         </button>
       </div>
     );
@@ -164,7 +167,7 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
       <div className="bg-white/20 backdrop-blur-sm rounded-lg p-3">
         <div className="flex items-center gap-2 text-white mb-2">
           <MapPin className="w-4 h-4 shrink-0" />
-          <span className="text-sm font-medium">Welches „{destination}" meinst du?</span>
+          <span className="text-sm font-medium">{t('ui.weatherWhich', { destination })}</span>
         </div>
         <div className="flex flex-col gap-1 mb-3">
           {state.candidates.map(loc => (
@@ -184,7 +187,7 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
           onClick={skip}
           className="text-xs text-cyan-100 underline underline-offset-2 hover:text-white"
         >
-          Wettervorhersage überspringen
+          {t('ui.weatherSkip')}
         </button>
       </div>
     );
@@ -202,7 +205,7 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
       <button
         onClick={() => setIsExpanded(prev => !prev)}
         aria-expanded={isExpanded}
-        aria-label={isExpanded ? 'Wettervorhersage einklappen' : 'Wettervorhersage ausklappen'}
+        aria-label={isExpanded ? t('ui.weatherCollapseAria') : t('ui.weatherExpandAria')}
         className="w-full px-4 py-2 flex items-center justify-between hover:bg-white/10 transition-colors"
       >
         <div className="flex items-center gap-2">
@@ -210,11 +213,11 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
           <span className="text-sm font-medium text-white">{first.tempMax}°C</span>
           {location && <span className="text-xs text-cyan-100">{location.name}</span>}
           {isExpanded && (
-            <span className="text-xs text-cyan-100">{forecasts.length}-Tage Vorhersage</span>
+            <span className="text-xs text-cyan-100">{t('ui.weatherForecastDays', { count: forecasts.length })}</span>
           )}
           {rainDays >= 2 && (
             <span className="text-xs bg-blue-500/40 text-white rounded-full px-2 py-0.5 flex items-center gap-1">
-              🌧️ {rainDays}× Regen
+              🌧️ {t('ui.weatherRainDays', { count: rainDays })}
             </span>
           )}
         </div>
@@ -229,8 +232,8 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
           <div className="flex gap-3 min-w-max">
             {forecasts.map((forecast, index) => {
               const Icon = wmoToIcon(forecast.weatherCode, forecast.tempMax);
-              const dayLbl = toDayLabel(forecast.date, index, startDate);
-              const dateLbl = new Date(forecast.date + 'T12:00:00').toLocaleDateString('de-DE', {
+              const dayLbl = toDayLabel(forecast.date, index, startDate, t('ui.weatherToday'));
+              const dateLbl = new Date(forecast.date + 'T12:00:00').toLocaleDateString(dateLocale(), {
                 day: '2-digit',
                 month: '2-digit',
               });

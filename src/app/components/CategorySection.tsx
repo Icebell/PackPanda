@@ -2,9 +2,11 @@ import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight, Plus, EyeOff, Eye } from 'lucide-react';
 import { useDrag, useDrop } from 'react-dnd';
 import { AnimatePresence } from 'motion/react';
+import { useTranslation } from 'react-i18next';
 import { PackingItem, ItemStatus } from '../App';
 import { ItemCard } from './ItemCard';
 import { getCategoryIcon } from '../types/categories';
+import { getCategoryName } from '../i18n/helpers';
 
 const DND_TYPE = 'PACKING_ITEM';
 
@@ -65,6 +67,8 @@ interface CategorySectionProps {
 }
 
 export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false, hideNotNeededItems = false }: CategorySectionProps) {
+  const { t } = useTranslation();
+  const categoryLabel = getCategoryName(t, category);
   const [isAdding, setIsAdding] = useState(false);
   const [newItemName, setNewItemName] = useState('');
   const [isLocalExpanded, setIsLocalExpanded] = useState(true);
@@ -136,15 +140,15 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
         type="button"
         onClick={() => setIsLocalExpanded(!isLocalExpanded)}
         aria-expanded={isLocalExpanded}
-        aria-label={`${category} ${isLocalExpanded ? 'einklappen' : 'ausklappen'}`}
+        aria-label={isLocalExpanded ? t('ui.categoryCollapseAria', { category: categoryLabel }) : t('ui.categoryExpandAria', { category: categoryLabel })}
         className="w-full flex items-center justify-between p-4 bg-gradient-to-r from-cyan-50 to-teal-50 hover:from-cyan-100 hover:to-teal-100 dark:from-gray-700 dark:to-gray-700 dark:hover:from-gray-600 dark:hover:to-gray-600 transition-colors text-left"
       >
         <div className="flex items-center gap-3">
           <span className="text-2xl" aria-hidden="true">{getCategoryIcon(category)}</span>
           <div className="text-left">
-            <h3 className="font-semibold text-teal-800 dark:text-teal-200">{category}</h3>
+            <h3 className="font-semibold text-teal-800 dark:text-teal-200">{categoryLabel}</h3>
             <p className="text-xs text-teal-600 dark:text-teal-400">
-              {packedCount} von {activeItems.length} gepackt
+              {t('ui.packedOfCount', { packed: packedCount, total: activeItems.length })}
             </p>
           </div>
         </div>
@@ -166,7 +170,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
           <button
             type="button"
             onClick={(e) => { e.stopPropagation(); onToggleCategoryNotNeeded(category); }}
-            aria-label={allNotNeeded ? `${category} wieder aktivieren` : `${category} nicht benötigt`}
+            aria-label={allNotNeeded ? t('ui.categoryReactivateAria', { category: categoryLabel }) : t('ui.categoryNotNeededAria', { category: categoryLabel })}
             aria-pressed={allNotNeeded}
             className={`p-1.5 rounded-lg transition-colors ${
               allNotNeeded
@@ -215,7 +219,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
             <>
               {activeItems.length > 0 && (
                 <div className="px-4 py-2 bg-gray-50 dark:bg-gray-700/50">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">Nicht benötigt</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 font-medium">{t('ui.notNeededSubheader')}</p>
                 </div>
               )}
               <AnimatePresence mode="popLayout">
@@ -242,7 +246,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                       type="text"
                       value={newItemName}
                       onChange={(e) => setNewItemName(e.target.value)}
-                      placeholder="Item-Name..."
+                      placeholder={t('ui.newItemPlaceholder')}
                       className="flex-1 px-3 py-2 border-2 border-cyan-200 dark:border-cyan-700 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent text-sm bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       autoFocus
                     />
@@ -250,14 +254,14 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                       type="submit"
                       className="px-4 py-2 bg-gradient-to-r from-cyan-500 to-teal-500 text-white rounded-lg hover:from-cyan-600 hover:to-teal-600 text-sm font-medium"
                     >
-                      OK
+                      {t('ui.ok')}
                     </button>
                     <button
                       type="button"
                       onClick={() => { setIsAdding(false); setNewItemName(''); }}
                       className="px-4 py-2 bg-cyan-100 dark:bg-cyan-900/40 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-200 dark:hover:bg-cyan-900/60 text-sm font-medium"
                     >
-                      Abbrechen
+                      {t('ui.cancel')}
                     </button>
                   </div>
                 </form>
@@ -267,7 +271,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                   className="w-full px-4 py-3 flex items-center gap-2 text-teal-600 dark:text-teal-400 hover:bg-gradient-to-r hover:from-cyan-50 hover:to-teal-50 dark:hover:from-gray-700 dark:hover:to-gray-700 transition-colors"
                 >
                   <Plus className="w-4 h-4" />
-                  <span className="text-sm font-medium">Item hinzufügen</span>
+                  <span className="text-sm font-medium">{t('ui.addItem')}</span>
                 </button>
               )}
             </div>

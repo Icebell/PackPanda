@@ -1,9 +1,12 @@
 import { useState, useRef } from 'react';
-import { Calendar, MapPin, X, History, Coffee } from 'lucide-react';
+import { MapPin, X, History, Coffee } from 'lucide-react';
 import { useTheme } from 'next-themes';
+import { useTranslation } from 'react-i18next';
 import { TripData } from '../App';
 import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
 import { ThemeToggle } from './ThemeToggle';
+import { LanguageSelector } from './LanguageSelector';
+import { getActivityLabel } from '../i18n/helpers';
 
 interface TripSetupProps {
   onComplete: (data: TripData) => void;
@@ -13,23 +16,23 @@ interface TripSetupProps {
 }
 
 const ACTIVITIES = [
-  { id: 'beach', label: 'Strand', icon: '🏖️' },
-  { id: 'outdoor', label: 'Outdoor', icon: '🥾' },
-  { id: 'business', label: 'Business', icon: '💼' },
-  { id: 'sports', label: 'Sport', icon: '⚽' },
-  { id: 'winter', label: 'Wintersport', icon: '⛷️' },
-  { id: 'city', label: 'Städtetrip', icon: '🏛️' },
-  { id: 'music', label: 'Musik / Saxophon', icon: '🎷' },
-  { id: 'wellness', label: 'Wellness', icon: '🧘' },
-  { id: 'romance', label: 'Romantik <3', icon: '💑' },
-  { id: 'celebration', label: 'Hochzeit / Feier', icon: '🥂' },
+  { id: 'beach', icon: '🏖️' },
+  { id: 'outdoor', icon: '🥾' },
+  { id: 'business', icon: '💼' },
+  { id: 'sports', icon: '⚽' },
+  { id: 'winter', icon: '⛷️' },
+  { id: 'city', icon: '🏛️' },
+  { id: 'music', icon: '🎷' },
+  { id: 'wellness', icon: '🧘' },
+  { id: 'romance', icon: '💑' },
+  { id: 'celebration', icon: '🥂' },
 ];
 
 const TRANSPORT_MODES = [
-  { id: 'car', label: 'Auto/Roadtrip', icon: '🚗' },
-  { id: 'motorcycle', label: 'Motorrad', icon: '🏍️' },
-  { id: 'plane', label: 'Flugzeug', icon: '✈️' },
-  { id: 'train', label: 'Zug', icon: '🚂' },
+  { id: 'car', icon: '🚗' },
+  { id: 'motorcycle', icon: '🏍️' },
+  { id: 'plane', icon: '✈️' },
+  { id: 'train', icon: '🚂' },
 ] as const;
 
 export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: TripSetupProps) {
@@ -43,6 +46,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | 'train' | null>(initialData?.transport ?? null);
   const [genderError, setGenderError] = useState(false);
   const genderRef = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
   const dateColorScheme = resolvedTheme === 'dark' ? 'dark' : 'light';
 
@@ -93,7 +97,8 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
   return (
     <div className="max-w-md mx-auto p-6">
-      <div className="flex justify-end mb-2">
+      <div className="flex justify-end items-center gap-1 mb-2">
+        <LanguageSelector className="p-2 text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-gray-700 rounded-lg transition-colors" />
         <ThemeToggle className="p-2 text-teal-500 dark:text-teal-400 hover:bg-teal-50 dark:hover:bg-gray-700 rounded-lg transition-colors" />
       </div>
       {onCancel && (
@@ -102,7 +107,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           className="flex items-center gap-2 text-teal-600 dark:text-teal-400 hover:text-teal-800 mb-4"
         >
           <X className="w-5 h-5" />
-          <span className="text-sm">Abbrechen</span>
+          <span className="text-sm">{t('ui.cancel')}</span>
         </button>
       )}
 
@@ -114,7 +119,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           Pack-Panda
         </h1>
         <p className="text-teal-600 dark:text-teal-400 text-sm">
-          {initialData ? 'Passe deine Reisedaten an' : 'Dein flauschiger Pack-Motivator'}
+          {initialData ? t('ui.editSubtitle') : t('ui.tagline')}
         </p>
 
         {!initialData && (
@@ -126,7 +131,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
               >
                 <History className="w-4 h-4" />
-                <span className="text-sm font-medium">Bisherige Reisen</span>
+                <span className="text-sm font-medium">{t('ui.pastTrips')}</span>
               </button>
             )}
             <button
@@ -134,7 +139,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               onClick={() => onComplete({ destination: '', duration: 7, activities: [] })}
               className="inline-flex items-center justify-between gap-2 text-sm text-teal-600 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-200 py-1 transition-colors"
             >
-              <span>Ohne Angaben fortfahren (Standardpackliste)</span>
+              <span>{t('ui.continueWithoutDetails')}</span>
               <span>→</span>
             </button>
             <div className="w-full border-t border-teal-300 dark:border-teal-800 mt-2" />
@@ -145,7 +150,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div ref={genderRef}>
           <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
-            Ich packe für...
+            {t('ui.packingForLabel')}
           </label>
           <div className={`grid grid-cols-2 gap-4 rounded-xl transition-all ${genderError && !gender ? 'ring-2 ring-rose-400 ring-offset-2' : ''}`}>
             <button
@@ -159,7 +164,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               }`}
             >
               <div className="mb-1 flex justify-center" aria-hidden="true"><MalePanda size={64} /></div>
-              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Mann</div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('ui.male')}</div>
             </button>
             <button
               type="button"
@@ -172,25 +177,25 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               }`}
             >
               <div className="mb-1 flex justify-center" aria-hidden="true"><FemalePanda size={64} /></div>
-              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">Frau</div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('ui.female')}</div>
             </button>
           </div>
           {genderError && !gender && (
-            <p className="text-xs text-rose-500 mt-2">Bitte auswählen um fortzufahren</p>
+            <p className="text-xs text-rose-500 mt-2">{t('ui.genderError')}</p>
           )}
         </div>
 
         <div>
           <label htmlFor="destination" className="flex items-center gap-2 text-sm font-medium text-teal-700 dark:text-teal-300 mb-2">
             <MapPin className="w-4 h-4" aria-hidden="true" />
-            Reiseziel
+            {t('ui.destination')}
           </label>
           <input
             id="destination"
             type="text"
             value={destination}
             onChange={(e) => setDestination(e.target.value)}
-            placeholder="z.B. Barcelona, Tokyo, ..."
+            placeholder={t('ui.destinationPlaceholder')}
             className="w-full px-4 py-3 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
             required
           />
@@ -199,9 +204,9 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         <div>
           <div className="flex items-center justify-between mb-3">
             <label htmlFor="duration" className="text-sm font-medium text-teal-700 dark:text-teal-300">
-              Reisedauer
+              {t('ui.duration')}
             </label>
-            <div role="group" aria-label="Eingabemodus für Reisedauer" className="flex items-center gap-2 bg-white dark:bg-gray-800 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-1">
+            <div role="group" aria-label={t('ui.durationInputMode')} className="flex items-center gap-2 bg-white dark:bg-gray-800 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg p-1">
               <button
                 type="button"
                 onClick={() => setUseDate(false)}
@@ -212,7 +217,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                     : 'text-teal-600 dark:text-teal-400 hover:bg-cyan-50 dark:hover:bg-gray-700'
                 }`}
               >
-                Tage
+                {t('ui.daysTab')}
               </button>
               <button
                 type="button"
@@ -224,7 +229,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                     : 'text-teal-600 dark:text-teal-400 hover:bg-cyan-50 dark:hover:bg-gray-700'
                 }`}
               >
-                Datum
+                {t('ui.dateTab')}
               </button>
             </div>
           </div>
@@ -233,7 +238,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label htmlFor="start-date" className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
-                  Von
+                  {t('ui.from')}
                 </label>
                 <div className="relative">
                   <input
@@ -249,7 +254,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               </div>
               <div>
                 <label htmlFor="end-date" className="flex items-center gap-2 text-xs text-teal-700 mb-2 font-medium">
-                  Bis
+                  {t('ui.to')}
                 </label>
                 <div className="relative">
                   <input
@@ -273,12 +278,12 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 max="365"
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
-                placeholder="z.B. 7"
+                placeholder={t('ui.durationPlaceholder')}
                 className="w-full px-4 py-3 pr-16 border-2 border-cyan-200 dark:border-cyan-800 rounded-lg focus:ring-2 focus:ring-cyan-400 focus:border-transparent bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100"
                 required={!useDate}
               />
               <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-teal-600 dark:text-teal-400">
-                Tage
+                {t('ui.daysLabel')}
               </span>
             </div>
           )}
@@ -286,7 +291,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
         <div>
           <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
-            Welche Aktivitäten planst du?
+            {t('ui.activitiesQuestion')}
           </label>
           <div className="grid grid-cols-2 gap-3">
             {ACTIVITIES.map(activity => (
@@ -303,7 +308,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               >
                 <div className="text-2xl mb-1" aria-hidden="true">{activity.icon}</div>
                 <div className="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {activity.label}
+                  {getActivityLabel(t, activity.id)}
                 </div>
               </button>
             ))}
@@ -312,7 +317,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
         <div>
           <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
-            Transportmittel (optional)
+            {t('ui.transportLabel')}
           </label>
           <div className="grid grid-cols-3 gap-3">
             {TRANSPORT_MODES.map(mode => (
@@ -328,7 +333,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
                 }`}
               >
                 <div className="text-2xl mb-1" aria-hidden="true">{mode.icon}</div>
-                <div className="text-xs font-medium text-gray-900 dark:text-gray-100">{mode.label}</div>
+                <div className="text-xs font-medium text-gray-900 dark:text-gray-100">{t(`transport.${mode.id}`)}</div>
               </button>
             ))}
           </div>
@@ -338,13 +343,13 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           type="submit"
           className="w-full bg-gradient-to-r from-cyan-500 to-teal-500 hover:from-cyan-600 hover:to-teal-600 text-white font-medium py-4 rounded-lg transition-all shadow-lg hover:shadow-xl"
         >
-          {initialData ? 'Änderungen speichern' : 'Packliste erstellen'}
+          {initialData ? t('ui.saveChanges') : t('ui.createList')}
         </button>
       </form>
 
       {!initialData && (
         <div className="mt-6 pt-6 flex flex-col items-center gap-2 border-t border-teal-300 dark:border-teal-800">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Wenn dir die App gefällt:</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('ui.supportApp')}</p>
           <a
             href="https://buymeacoffee.com/icebell"
             target="_blank"

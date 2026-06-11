@@ -1,59 +1,19 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock, EyeOff, Coffee } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
-
-const PANDA_MESSAGES = [
-  // Schweizerdeutsch
-  'Du schaffsch daas! 💪🐼',
-  'Jetzt nöd ufgäh! E cooli Reis wartet! 🧳',
-  'Super gmacht! Witer so! 🤩',
-  'Eifach mal packä – du chasch das! 🐼',
-  'Und zäck! Witer öppis drin. 💪',
-
-  // Ironisch
-  'Statistisch gesehen packen 84% aller Menschen erst 2h vor Abflug. Du bist nicht sie. 👑',
-  "Der Koffer packt sich leider nicht von selbst... ich hab's versucht. 🐼",
-  'Du könntest alles dort kaufen. Aber du nimmst es mit. Respekt. 🛍️😅',
-  'Fun fact: Nichts vergessen geht auch – wenn alles eingepackt ist. 🧳',
-  'Die Alternative wäre gar nicht verreisen... also weiter! 😅',
-
-  // Panda-Facts
-  'Panda-Fakt: Pandas schlafen 14h täglich. Du packst stattdessen. Held! 🐼💤',
-  'Panda-Fakt: Ein Panda frisst ~12kg Bambus pro Tag. Dein Koffer wiegt hoffentlich weniger. 🎍',
-  'Panda-Fakt: Babypandas wiegen 100g bei Geburt – so viel wie ein T-Shirt. Koinzidenz? 🐼👕',
-  'Panda-Fakt: Pandas sind farbenblind für Rot. Aber dein Fortschritt sieht trotzdem grün aus! 🐼',
-  'Panda-Fakt: Pandas können nicht rückwärtslaufen. Du aber schon – und machst trotzdem vorwärts! 🐼🚀',
-
-  // Urlaubs-Träume
-  'Irgendwo wartet gerade ein Sonnenuntergang auf dich. 🌅',
-  'Vorstellung: Sonnencreme auftragen statt Koffer packen... bald! ☀️',
-  'Der Strand weiss noch nicht, dass du kommst. Überraschung! 🏖️',
-  'Bald Aperol am Meer statt App am Bildschirm 🍊🌊',
-  'In ein paar Tagen lachst du entspannt über diesen Moment. 🌴😄',
-
-  // Kurz & knackig
-  'Gut gmacht! 🐼',
-  'Ja! So geht das! 🙌',
-  'Pack-Panda ist beeindruckt. Das passiert selten. 🐼👀',
-  'Jedes Item ein kleiner Sieg! 🏆',
-  'Du bist offiziell besser als das Gestern-du! ✨',
-];
-
-const MILESTONE_MESSAGES: Record<string, string> = {
-  first: "S'Erschte isch immer s'Schwärschte – und du häschs druf! 🐼🎉",
-  '25': 'En Viertel gschafft! Pack-Panda dreiht es Ehreründeli für dich! 🐼💫',
-  '50': 'Halbzyt! Panda-Fakt: Du bisch genau halb so fertig wie... fertig! 🐼🏆',
-  '75': 'De Panda quietscht vor Stolz. 75%! Fasch gschafft! 🐼😭❤️',
-};
 import { CategorySection } from './CategorySection';
 import { WeatherForecast } from './WeatherForecast';
 import { ThemeToggle } from './ThemeToggle';
+import { LanguageSelector } from './LanguageSelector';
 import { PandaCelebration } from './PandaCelebration';
 import { getPackingItems, QUANTITY_BY_DURATION } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
-import { sortCategoriesByOrder, getCategoryGroup, CATEGORY_GROUPS } from '../types/categories';
+import { sortCategoriesByOrder, getCategoryGroup } from '../types/categories';
+import { dateLocale } from '../i18n';
+import { getItemName, getCategoryName, getCategoryGroupLabel } from '../i18n/helpers';
 
 interface PackingListProps {
   tripData: TripData;
@@ -67,6 +27,7 @@ interface PackingListProps {
 }
 
 export function PackingList({ tripData, initialItems = [], initialWeatherCondition, initialWeatherSnapshot, onReset, onEdit, onSave, onShowHistory }: PackingListProps) {
+  const { t } = useTranslation();
   const [items, setItems] = useState<PackingItem[]>(initialItems);
   const [expandAll, setExpandAll] = useState(true);
   const [expandTodos, setExpandTodos] = useState(false);
@@ -100,19 +61,20 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     if (newPackedCount === 1 && !shownMilestonesRef.current.has('first')) {
       shownMilestonesRef.current.add('first');
       lastMessageTimeRef.current = now;
-      setCelebration({ message: MILESTONE_MESSAGES['first'], isCompletion: false });
+      setCelebration({ message: t('panda.milestones.first'), isCompletion: false });
       return;
     }
     const hitPct = ([75, 50, 25] as const).find(p => pct >= p && !shownMilestonesRef.current.has(String(p)));
     if (hitPct !== undefined) {
       shownMilestonesRef.current.add(String(hitPct));
       lastMessageTimeRef.current = now;
-      setCelebration({ message: MILESTONE_MESSAGES[String(hitPct)], isCompletion: false });
+      setCelebration({ message: t(`panda.milestones.${hitPct}`), isCompletion: false });
       return;
     }
     if (Math.random() < 0.35) {
       lastMessageTimeRef.current = now;
-      showMotivationToast(PANDA_MESSAGES[Math.floor(Math.random() * PANDA_MESSAGES.length)]);
+      const messages = t('panda.messages', { returnObjects: true }) as string[];
+      showMotivationToast(messages[Math.floor(Math.random() * messages.length)]);
     }
   };
 
@@ -198,9 +160,9 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     if (status === 'not-needed' && currentItem && currentItem.status !== 'not-needed') {
       const prevStatus = currentItem.status;
       setItems(prev => prev.map(item => item.id === itemId ? { ...item, status } : item));
-      toast(`"${currentItem.name}" deaktiviert`, {
+      toast(t('ui.itemDeactivated', { name: getItemName(t, currentItem) }), {
         duration: 5000,
-        action: { label: 'Rückgängig', onClick: () => {
+        action: { label: t('ui.undo'), onClick: () => {
           setItems(prev => prev.map(item => item.id === itemId ? { ...item, status: prevStatus } : item));
         }},
       });
@@ -243,9 +205,9 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       setItems(prev => prev.map(item =>
         item.category === category ? { ...item, status: 'not-needed' } : item
       ));
-      toast(`Kategorie "${category}" deaktiviert`, {
+      toast(t('ui.categoryDeactivated', { name: getCategoryName(t, category) }), {
         duration: 5000,
-        action: { label: 'Rückgängig', onClick: () => {
+        action: { label: t('ui.undo'), onClick: () => {
           setItems(prev => prev.map(item =>
             item.category === category && prevStatuses[item.id]
               ? { ...item, status: prevStatuses[item.id] }
@@ -310,7 +272,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       return categoriesWithActive
         .map(c => ({
           ...c,
-          items: c.items.filter(i => i.name.toLowerCase().includes(q)),
+          items: c.items.filter(i => getItemName(t, i).toLowerCase().includes(q)),
           hasActive: true,
           isFullyPacked: false,
         }))
@@ -327,7 +289,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const filteredTodoItems = useMemo(() => {
     if (showLaterOnly) return [];
     const base = searchQuery.trim()
-      ? todoItems.filter(i => i.name.toLowerCase().includes(searchQuery.toLowerCase().trim()))
+      ? todoItems.filter(i => getItemName(t, i).toLowerCase().includes(searchQuery.toLowerCase().trim()))
       : todoItems;
     return [
       ...base.filter(i => i.status !== 'packed'),
@@ -378,7 +340,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   useEffect(() => {
     const isNowComplete = stats.packed === stats.total && stats.total > 0;
     if (isNowComplete && !wasCompleteRef.current && hasUserInteracted.current) {
-      setCelebration({ message: 'Alles ipackt! De Pack-Panda tanzt vor Freud! 🐼🎉', isCompletion: true });
+      setCelebration({ message: t('panda.completion'), isCompletion: true });
     }
     wasCompleteRef.current = isNowComplete;
   }, [stats.packed, stats.total]);
@@ -414,22 +376,22 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           }`}>
             <button
               onClick={onReset}
-              aria-label="Neue Reise"
+              aria-label={t('ui.newTrip')}
               className="flex items-center gap-2 text-white hover:text-cyan-100 transition-opacity"
             >
               <ArrowLeft className={isScrolled ? "w-4 h-4" : "w-5 h-5"} aria-hidden="true" />
-              {!isScrolled && <span className="text-sm" aria-hidden="true">Neue Reise</span>}
+              {!isScrolled && <span className="text-sm" aria-hidden="true">{t('ui.newTrip')}</span>}
             </button>
             <div className={`flex items-center transition-all duration-200 ${isScrolled ? 'gap-2' : 'gap-2'}`}>
               <button
                 onClick={onShowHistory}
-                aria-label="Bisherige Reisen"
+                aria-label={t('ui.pastTrips')}
                 className={`flex items-center gap-1.5 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
                   isScrolled ? 'p-2.5' : 'px-3 py-2'
                 }`}
               >
                 <History className="w-4 h-4" aria-hidden="true" />
-                {!isScrolled && <span className="text-sm" aria-hidden="true">Historie</span>}
+                {!isScrolled && <span className="text-sm" aria-hidden="true">{t('ui.history')}</span>}
               </button>
               <button
                 onClick={() => {
@@ -437,7 +399,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                   setSavedFeedback(true);
                   setTimeout(() => setSavedFeedback(false), 2000);
                 }}
-                aria-label="Speichern"
+                aria-label={t('ui.save')}
                 className={`flex items-center gap-1.5 text-white bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
                   savedFeedback
                     ? 'bg-emerald-500/60'
@@ -450,20 +412,21 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 }
                 {!isScrolled && (
                   <span className="text-sm" aria-hidden="true">
-                    {savedFeedback ? 'Gespeichert' : 'Speichern'}
+                    {savedFeedback ? t('ui.saved') : t('ui.save')}
                   </span>
                 )}
               </button>
               <button
                 onClick={onEdit}
-                aria-label="Reise bearbeiten"
+                aria-label={t('ui.edit')}
                 className={`flex items-center gap-1.5 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-all duration-200 ${
                   isScrolled ? 'p-2.5' : 'px-3 py-2'
                 }`}
               >
                 <Edit className="w-4 h-4" aria-hidden="true" />
-                {!isScrolled && <span className="text-sm" aria-hidden="true">Bearbeiten</span>}
+                {!isScrolled && <span className="text-sm" aria-hidden="true">{t('ui.edit')}</span>}
               </button>
+              <LanguageSelector className="p-2.5 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-colors" />
               <ThemeToggle className="p-2.5 text-white hover:text-cyan-100 bg-white/20 backdrop-blur-sm rounded-lg transition-colors" />
             </div>
           </div>
@@ -471,16 +434,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           {!isScrolled ? (
             <div className="mb-4">
               <h1 className="text-2xl font-bold text-white">
-                {tripData.destination || 'Meine Packliste'}
+                {tripData.destination || t('ui.myPackingList')}
               </h1>
               <p className="text-sm text-cyan-100">
                 {tripData.startDate && tripData.endDate ? (
                   <>
-                    {new Date(tripData.startDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' })} - {new Date(tripData.endDate).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })} ({tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'})
+                    {new Date(tripData.startDate).toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit' })} - {new Date(tripData.endDate).toLocaleDateString(dateLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' })} ({t('ui.day', { count: tripData.duration })})
                   </>
                 ) : tripData.duration > 0 ? (
                   <>
-                    {tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'}
+                    {t('ui.day', { count: tripData.duration })}
                   </>
                 ) : null}
               </p>
@@ -489,11 +452,11 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             <div className="mb-1">
               <div className="flex items-center justify-between">
                 <p className="text-sm font-semibold text-white">
-                  {tripData.destination || 'Meine Packliste'}
+                  {tripData.destination || t('ui.myPackingList')}
                 </p>
                 {tripData.duration > 0 && (
                   <span className="text-xs text-cyan-100">
-                    {tripData.duration} {tripData.duration === 1 ? 'Tag' : 'Tage'}
+                    {t('ui.day', { count: tripData.duration })}
                   </span>
                 )}
               </div>
@@ -519,19 +482,19 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             <div className="grid grid-cols-4 gap-2 text-center mb-4">
               <div className="bg-gradient-to-br from-emerald-400 to-teal-500 rounded-lg shadow-md p-3">
                 <div className="text-2xl font-bold text-white">{stats.packed}</div>
-                <div className="text-xs text-emerald-50 font-medium">Gepackt</div>
+                <div className="text-xs text-emerald-50 font-medium">{t('ui.statPacked')}</div>
               </div>
               <div className="bg-gradient-to-br from-amber-400 to-orange-500 rounded-lg shadow-md p-3">
                 <div className="text-2xl font-bold text-white">{stats.later}</div>
-                <div className="text-xs text-amber-50 font-medium">Später</div>
+                <div className="text-xs text-amber-50 font-medium">{t('ui.statLater')}</div>
               </div>
               <div className="bg-cyan-800/60 backdrop-blur-sm rounded-lg shadow-md p-3">
                 <div className="text-2xl font-bold text-white">{stats.pending}</div>
-                <div className="text-xs text-cyan-100 font-medium">Offen</div>
+                <div className="text-xs text-cyan-100 font-medium">{t('ui.statPending')}</div>
               </div>
               <div className="bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg shadow-md p-3">
                 <div className="text-2xl font-bold text-white">{todoStats.pending}</div>
-                <div className="text-xs text-purple-50 font-medium">To Do's</div>
+                <div className="text-xs text-purple-50 font-medium">{t('ui.statTodos')}</div>
               </div>
             </div>
           ) : (
@@ -558,11 +521,11 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 </div>
                 <button
                   onClick={() => { manualExpandRef.current = true; manualExpandTimeRef.current = Date.now(); setIsScrolled(false); }}
-                  aria-label="Header ausklappen"
+                  aria-label={t('ui.expandHeaderAria')}
                   className="flex items-center gap-1 text-white/80 hover:text-white bg-white/20 rounded px-2 py-0.5 text-xs transition-colors"
                 >
                   <ChevronUp className="w-3 h-3" />
-                  <span>Aufklappen</span>
+                  <span>{t('ui.expandHeader')}</span>
                 </button>
               </div>
               <div className="w-full bg-white/20 rounded-full h-1.5 overflow-hidden">
@@ -582,7 +545,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
 
           {stats.packed === stats.total && stats.total > 0 && (
             <div className="mb-4 bg-white/40 backdrop-blur-sm text-white px-4 py-3 rounded-lg text-center font-medium shadow-lg">
-              <span aria-hidden="true">🐼</span> Pack-Panda ist stolz auf dich! Gute Reise! <span aria-hidden="true">🎒</span>
+              <span aria-hidden="true">🐼</span> {t('ui.prideBanner')} <span aria-hidden="true">🎒</span>
             </div>
           )}
         </div>
@@ -596,12 +559,12 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           {expandAll ? (
             <>
               <ChevronsUp className="w-4 h-4" />
-              <span>Alle Kategorien einklappen</span>
+              <span>{t('ui.collapseAll')}</span>
             </>
           ) : (
             <>
               <ChevronsDown className="w-4 h-4" />
-              <span>Alle Kategorien ausklappen</span>
+              <span>{t('ui.expandAll')}</span>
             </>
           )}
         </button>
@@ -612,14 +575,14 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             type="search"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder="Items suchen..."
-            aria-label="Items suchen"
+            placeholder={t('ui.searchPlaceholder')}
+            aria-label={t('ui.searchAria')}
             className="w-full pl-9 pr-9 py-2.5 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent placeholder:text-gray-400 dark:placeholder:text-gray-500 text-gray-800 dark:text-gray-100"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              aria-label="Suche zurücksetzen"
+              aria-label={t('ui.searchReset')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
             >
               <X className="w-4 h-4" />
@@ -637,7 +600,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               }`}
             >
               <Clock className="w-3.5 h-3.5" />
-              <span>Später ({stats.later})</span>
+              <span>{t('ui.laterFilter', { count: stats.later })}</span>
             </button>
           )}
           {categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0) > 0 && (
@@ -650,17 +613,17 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               }`}
             >
               <EyeOff className="w-3.5 h-3.5" />
-              <span>Nicht benötigt ({categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0)})</span>
+              <span>{t('ui.notNeededFilter', { count: categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0) })}</span>
             </button>
           )}
           {searchQuery.trim() && (
             <p className="text-xs text-teal-600 dark:text-teal-400 px-1">
-              {searchMatchCount === 0 ? 'Keine Ergebnisse' : `${searchMatchCount} Treffer`}
+              {searchMatchCount === 0 ? t('ui.noResults') : t('ui.resultsCount', { count: searchMatchCount })}
             </p>
           )}
           {showLaterOnly && (
             <p className="text-xs text-amber-600 dark:text-amber-400 px-1">
-              {filteredCategoriesWithActive.reduce((n, c) => n + c.items.length, 0)} Items auf später
+              {t('ui.itemsOnLater', { count: filteredCategoriesWithActive.reduce((n, c) => n + c.items.length, 0) })}
             </p>
           )}
         </div>
@@ -672,16 +635,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 type="button"
                 onClick={() => setExpandTodos(!expandTodos)}
                 aria-expanded={expandTodos}
-                aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
+                aria-label={expandTodos ? t('ui.todosCollapseAria') : t('ui.todosExpandAria')}
                 className="w-full bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 p-4"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="text-2xl" aria-hidden="true">✓</span>
                     <div className="text-left">
-                      <h2 className="font-semibold text-purple-800 dark:text-purple-300">To Do's vor der Abreise</h2>
+                      <h2 className="font-semibold text-purple-800 dark:text-purple-300">{t('ui.todosTitle')}</h2>
                       <p className="text-xs text-purple-600 dark:text-purple-400">
-                        {todoStats.pending} offen, {todoStats.done} erledigt
+                        {t('ui.todosProgress', { pending: todoStats.pending, done: todoStats.done })}
                       </p>
                     </div>
                   </div>
@@ -730,7 +693,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                         <span className={`text-sm flex-1 ${
                           todo.status === 'packed' ? 'line-through font-medium text-purple-800 dark:text-purple-300' : todo.status === 'not-needed' ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'
                         }`}>
-                          {todo.name}
+                          {getItemName(t, todo)}
                         </span>
                       </button>
                       <button
@@ -739,7 +702,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                         className={`p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors ${
                           todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'
                         }`}
-                        aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
+                        aria-label={todo.status === 'not-needed' ? t('ui.todoReactivateAria', { name: getItemName(t, todo) }) : t('ui.todoNotRelevantAria', { name: getItemName(t, todo) })}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -763,7 +726,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 <div className="flex items-center gap-3 my-6">
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
                   <span className="text-xs font-bold text-teal-600 tracking-wider px-2">
-                    {CATEGORY_GROUPS[currentGroup!]}
+                    {getCategoryGroupLabel(t, currentGroup!)}
                   </span>
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
                 </div>
@@ -791,16 +754,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 type="button"
                 onClick={() => setExpandTodos(!expandTodos)}
                 aria-expanded={expandTodos}
-                aria-label={`To Do's vor der Abreise ${expandTodos ? 'einklappen' : 'ausklappen'}`}
+                aria-label={expandTodos ? t('ui.todosCollapseAria') : t('ui.todosExpandAria')}
                 className="w-full bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-950/30 dark:to-pink-950/30 p-4"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <span className="text-2xl" aria-hidden="true">✓</span>
                     <div className="text-left">
-                      <h2 className="font-semibold text-purple-800 dark:text-purple-300">To Do's vor der Abreise</h2>
+                      <h2 className="font-semibold text-purple-800 dark:text-purple-300">{t('ui.todosTitle')}</h2>
                       <p className="text-xs text-purple-600 dark:text-purple-400">
-                        {todoStats.pending} offen, {todoStats.done} erledigt
+                        {t('ui.todosProgress', { pending: todoStats.pending, done: todoStats.done })}
                       </p>
                     </div>
                   </div>
@@ -849,7 +812,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                         <span className={`text-sm flex-1 ${
                           todo.status === 'packed' ? 'line-through font-medium text-purple-800 dark:text-purple-300' : todo.status === 'not-needed' ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-700 dark:text-gray-200'
                         }`}>
-                          {todo.name}
+                          {getItemName(t, todo)}
                         </span>
                       </button>
                       <button
@@ -858,7 +821,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                         className={`p-1 rounded hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors ${
                           todo.status === 'not-needed' ? 'text-gray-400' : 'text-gray-500 dark:text-gray-400'
                         }`}
-                        aria-label={`${todo.name}: ${todo.status === 'not-needed' ? 'wieder aktivieren' : 'nicht relevant'}`}
+                        aria-label={todo.status === 'not-needed' ? t('ui.todoReactivateAria', { name: getItemName(t, todo) }) : t('ui.todoNotRelevantAria', { name: getItemName(t, todo) })}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -873,7 +836,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         {!searchQuery.trim() && filteredCategoriesWithActive.some(c => c.hasActive && c.isFullyPacked) && (
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
-            <span className="text-xs font-bold text-teal-600 tracking-wider px-2">Fertig gepackt</span>
+            <span className="text-xs font-bold text-teal-600 tracking-wider px-2">{t('ui.doneDivider')}</span>
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
           </div>
         )}
@@ -900,7 +863,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               className="flex items-center gap-2 text-sm font-medium text-teal-600 dark:text-teal-400 mb-3 px-4 hover:text-teal-800 dark:hover:text-teal-200 transition-colors w-full text-left"
             >
               {showNotNeeded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-              Nicht benötigte Kategorien ({filteredCategoriesWithActive.filter(c => !c.hasActive).length})
+              {t('ui.notNeededCategories', { count: filteredCategoriesWithActive.filter(c => !c.hasActive).length })}
             </button>
             {showNotNeeded && filteredCategoriesWithActive.filter(c => !c.hasActive).map(({ category, items: categoryItems }) => (
               <CategorySection
@@ -919,7 +882,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           </div>
         )}
         <div className="pt-8 pb-4 flex flex-col items-center gap-2 border-t border-teal-300 dark:border-teal-800">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Wenn dir die App gefällt:</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('ui.supportApp')}</p>
           <a
             href="https://buymeacoffee.com/icebell"
             target="_blank"
