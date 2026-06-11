@@ -1,7 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
-import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock, EyeOff } from 'lucide-react';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock, EyeOff, Coffee } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 
 const PANDA_MESSAGES = [
@@ -701,7 +701,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 </div>
               </button>
               {expandTodos && (
-                <div className="border-t border-gray-100 dark:border-gray-700 p-4 grid grid-cols-1 gap-2">
+                <div className="border-t border-teal-300 dark:border-teal-800 p-4 grid grid-cols-1 gap-2">
                   {filteredTodoItems.map(todo => (
                     <motion.div
                       key={todo.id}
@@ -820,7 +820,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 </div>
               </button>
               {expandTodos && (
-                <div className="border-t border-gray-100 dark:border-gray-700 p-4 grid grid-cols-1 gap-2">
+                <div className="border-t border-teal-300 dark:border-teal-800 p-4 grid grid-cols-1 gap-2">
                   {filteredTodoItems.map(todo => (
                     <motion.div
                       key={todo.id}
@@ -918,6 +918,18 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
             ))}
           </div>
         )}
+        <div className="pt-8 pb-4 flex flex-col items-center gap-2 border-t border-teal-300 dark:border-teal-800">
+          <p className="text-xs text-gray-500 dark:text-gray-400">Wenn dir die App gefällt:</p>
+          <a
+            href="https://buymeacoffee.com/icebell"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
+          >
+            <Coffee className="w-4 h-4" />
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
       </div>
 
       <PandaCelebration

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { Calendar, MapPin, X, History } from 'lucide-react';
+import { Calendar, MapPin, X, History, Coffee } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { TripData } from '../App';
 import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
@@ -117,15 +117,28 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           {initialData ? 'Passe deine Reisedaten an' : 'Dein flauschiger Pack-Motivator'}
         </p>
 
-        {onShowHistory && !initialData && (
-          <button
-            type="button"
-            onClick={onShowHistory}
-            className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
-          >
-            <History className="w-4 h-4" />
-            <span className="text-sm font-medium">Bisherige Reisen</span>
-          </button>
+        {!initialData && (
+          <div className="mt-4 flex flex-col items-center gap-2">
+            {onShowHistory && (
+              <button
+                type="button"
+                onClick={onShowHistory}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <History className="w-4 h-4" />
+                <span className="text-sm font-medium">Bisherige Reisen</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onComplete({ destination: '', duration: 7, activities: [] })}
+              className="inline-flex items-center justify-between gap-2 text-sm text-teal-600 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-200 py-1 transition-colors"
+            >
+              <span>Ohne Angaben fortfahren (Standardpackliste)</span>
+              <span>→</span>
+            </button>
+            <div className="w-full border-t border-teal-300 dark:border-teal-800 mt-2" />
+          </div>
         )}
       </div>
 
@@ -327,17 +340,22 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
         >
           {initialData ? 'Änderungen speichern' : 'Packliste erstellen'}
         </button>
-
-        {!initialData && (
-          <button
-            type="button"
-            onClick={() => onComplete({ destination: '', duration: 7, activities: [] })}
-            className="w-full text-sm text-teal-600 hover:text-teal-800 py-2 transition-colors"
-          >
-            Ohne Angaben fortfahren →
-          </button>
-        )}
       </form>
+
+      {!initialData && (
+        <div className="mt-6 pt-6 flex flex-col items-center gap-2 border-t border-teal-300 dark:border-teal-800">
+          <p className="text-xs text-gray-500 dark:text-gray-400">Wenn dir die App gefällt:</p>
+          <a
+            href="https://buymeacoffee.com/icebell"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
+          >
+            <Coffee className="w-4 h-4" />
+            <span>Buy me a coffee</span>
+          </a>
+        </div>
+      )}
     </div>
   );
 }
