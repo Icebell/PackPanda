@@ -126,6 +126,10 @@ const gsw: Translation = {
     installIosTitle: 'Pack-Panda installiere',
     installIosStep1: 'Tipp i de Leischte uf «Teile»',
     installIosStep2: 'Wähl «Zum Home-Bildschirm»',
+
+    // Feedback
+    feedback: 'Feedback / Feature-Wunsch',
+    feedbackSubject: 'PackPanda – Feedback',
   },
 
   categoryGroups: {

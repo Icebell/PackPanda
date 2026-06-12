@@ -140,6 +140,10 @@ const de = {
     installIosTitle: 'Pack-Panda installieren',
     installIosStep1: 'Tippe in der Leiste auf «Teilen»',
     installIosStep2: 'Wähle «Zum Home-Bildschirm»',
+
+    // Feedback
+    feedback: 'Feedback / Feature-Wunsch',
+    feedbackSubject: 'PackPanda – Feedback',
   },
 
   categoryGroups: {

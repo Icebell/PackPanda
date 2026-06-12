@@ -9,6 +9,7 @@ import { WeatherForecast } from './WeatherForecast';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageSelector } from './LanguageSelector';
 import { InstallButton } from './InstallButton';
+import { FeedbackButton } from './FeedbackButton';
 import { PandaCelebration } from './PandaCelebration';
 import { getPackingItems, QUANTITY_BY_DURATION } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
@@ -884,6 +885,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         )}
         <div className="pt-8 pb-4 flex flex-col items-center gap-2 border-t border-teal-300 dark:border-teal-800">
           <InstallButton />
+          <FeedbackButton />
           <p className="text-xs text-gray-500 dark:text-gray-400">{t('ui.supportApp')}</p>
           <a
             href="https://buymeacoffee.com/icebell"

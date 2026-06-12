@@ -7,6 +7,7 @@ import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageSelector } from './LanguageSelector';
 import { InstallButton } from './InstallButton';
+import { FeedbackButton } from './FeedbackButton';
 import { getActivityLabel } from '../i18n/helpers';
 
 interface TripSetupProps {
@@ -351,6 +352,7 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
 
       {!initialData && (
         <div className="mt-6 pt-6 flex flex-col items-center gap-2 border-t border-teal-300 dark:border-teal-800">
+          <FeedbackButton />
           <p className="text-xs text-gray-500 dark:text-gray-400">{t('ui.supportApp')}</p>
           <a
             href="https://buymeacoffee.com/icebell"

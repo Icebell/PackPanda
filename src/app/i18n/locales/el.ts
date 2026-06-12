@@ -125,6 +125,10 @@ const el: Translation = {
     installIosTitle: 'Εγκατάσταση του Pack-Panda',
     installIosStep1: 'Πάτησε «Κοινή χρήση» στη γραμμή',
     installIosStep2: 'Διάλεξε «Προσθήκη στην αρχική οθόνη»',
+
+    // Feedback
+    feedback: 'Σχόλια / πρόταση λειτουργίας',
+    feedbackSubject: 'PackPanda – Σχόλια',
   },
 
   categoryGroups: {

@@ -125,6 +125,10 @@ const ja: Translation = {
     installIosTitle: 'Pack-Pandaをインストール',
     installIosStep1: 'バーの「共有」をタップ',
     installIosStep2: '「ホーム画面に追加」を選択',
+
+    // Feedback
+    feedback: 'フィードバック / 機能リクエスト',
+    feedbackSubject: 'PackPanda – フィードバック',
   },
 
   categoryGroups: {

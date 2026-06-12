@@ -125,6 +125,10 @@ const it: Translation = {
     installIosTitle: 'Installa Pack-Panda',
     installIosStep1: 'Tocca «Condividi» nella barra',
     installIosStep2: 'Scegli «Aggiungi a Home»',
+
+    // Feedback
+    feedback: 'Feedback / richiesta funzione',
+    feedbackSubject: 'PackPanda – Feedback',
   },
 
   categoryGroups: {

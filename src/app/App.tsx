@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { TripSetup } from './components/TripSetup';
 import { PackingList } from './components/PackingList';
 import { TripHistory } from './components/TripHistory';
+import type { GeoLocation, DailyForecast } from './utils/openMeteo';
 
 export type ItemStatus = 'pending' | 'packed' | 'later' | 'not-needed';
 
@@ -28,8 +29,8 @@ export interface TripData {
 }
 
 export interface WeatherSnapshot {
-  location: { id: number; name: string; country: string; region?: string; latitude: number; longitude: number };
-  forecasts: Array<{ date: string; tempMin: number; tempMax: number; weatherCode: number }>;
+  location: GeoLocation;
+  forecasts: DailyForecast[];
 }
 
 export interface SavedTrip {
