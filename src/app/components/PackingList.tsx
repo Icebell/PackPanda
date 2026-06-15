@@ -130,8 +130,9 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         const isActivityMatch = item.activities.length === 0 ||
           item.activities.some(a => tripData.activities.includes(a));
         const isWeatherMatch = !item.weather || item.weather === 'all' || item.weather === weatherCondition;
+        // Bei "Paar" passen sowohl Männer- als auch Frauen-Items.
         const isGenderMatch = !item.gender || item.gender === 'all' ||
-          !tripData.gender || item.gender === tripData.gender;
+          !tripData.gender || tripData.gender === 'couple' || item.gender === tripData.gender;
         const isTransportMatch = !item.transport ||
           (!!tripData.transport && item.transport === tripData.transport);
 
@@ -141,7 +142,9 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           quantity: (() => {
             const q = QUANTITY_BY_DURATION[item.id];
             if (!q) return undefined;
-            return Math.max(1, Math.min(Math.round(tripData.duration * q.factor) + (q.extra ?? 0), q.max));
+            const base = Math.max(1, Math.min(Math.round(tripData.duration * q.factor) + (q.extra ?? 0), q.max));
+            // Für ein Paar packen wir geschlechtsneutrale Kleidung für zwei Personen.
+            return tripData.gender === 'couple' && !item.gender ? base * 2 : base;
           })(),
         };
       });

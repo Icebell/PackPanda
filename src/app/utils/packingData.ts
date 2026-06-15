@@ -217,6 +217,18 @@ export function getPackingItems(): PackingItem[] {
     { id: 'roadtrip-blanket', name: 'Decke', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
     { id: 'roadtrip-entertainment', name: 'Unterhaltung (Hörbücher, Musik)', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
 
+    // Camper
+    { id: 'camper-chairs', name: 'Campingstühle', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-table', name: 'Campingtisch', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-stove', name: 'Gaskocher', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-gas', name: 'Gaskartuschen', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-dishes', name: 'Campinggeschirr & Besteck', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-water-hose', name: 'Frischwasserschlauch', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-power-cable', name: 'Stromkabel (CEE)', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-leveling', name: 'Auffahrkeile', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-toilet-chemicals', name: 'Sanitärflüssigkeit (WC)', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'camper-awning', name: 'Markise / Vorzelt', category: 'Camper', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+
     // Flugzeug
     { id: 'plane-luggage-tags', name: 'Luggage-Tags/Kofferanhänger', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
     { id: 'plane-carry-on', name: 'Handgepäck-Tasche', category: 'Flugzeug', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
@@ -238,6 +250,17 @@ export function getPackingItems(): PackingItem[] {
     { id: 'train-eye-mask', name: 'Schlafmaske (Nachtzug)', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
     { id: 'train-blanket', name: 'Reisedecke (Nachtzug)', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
     { id: 'train-luggage-lock', name: 'Kofferschloss', category: 'Zug', status: 'pending', activities: [], weather: 'all', transport: 'train' },
+
+    // Zu Fuss
+    { id: 'foot-hiking-boots', name: 'Wanderschuhe', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-backpack', name: 'Wanderrucksack', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-poles', name: 'Wanderstöcke', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-water', name: 'Trinkflasche / Trinksystem', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-blister', name: 'Blasenpflaster', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-rain-poncho', name: 'Regenponcho', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-map', name: 'Wanderkarte / GPS', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-snacks', name: 'Energieriegel / Snacks', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
+    { id: 'foot-rain-cover', name: 'Rucksack-Regenhülle', category: 'Zu Fuss', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
 
     // ===== EXTRAS =====
 
@@ -297,6 +320,8 @@ export function getPackingItems(): PackingItem[] {
     { id: 'todo-coffee', name: 'Kaffeemaschine leeren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-balcony', name: 'Garten wetterfest machen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-car-fuel', name: 'Auto tanken / aufladen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'car' },
+    { id: 'todo-camper', name: 'Camper bereit machen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'camper' },
+    { id: 'todo-foot', name: 'Route / Wanderung planen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'foot' },
     { id: 'todo-train-ticket', name: 'Zugticket kaufen / Reservierung prüfen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all', transport: 'train' },
     { id: 'todo-entertainment', name: 'Entertainment vorbereiten (Hörbücher, Serien downloaden)', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-offline-maps', name: 'Offline-Karten herunterladen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },

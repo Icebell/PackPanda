@@ -96,17 +96,20 @@ Pack-Panda lässt sich als App auf dem Home-Bildschirm installieren – per **�
 - **iOS / Safari:** kein Auto-Prompt möglich → der Button zeigt eine Anleitung (*Teilen → Zum Home-Bildschirm*).
 - Bereits installiert (Standalone-Modus) → Button blendet sich aus.
 
-### Icons
-Konfiguriert im Manifest in [`vite.config.ts`](./vite.config.ts). In `public/` liegen:
+### Logo & Icons
+Quellbilder (Panda-PNGs mit Hintergrund) liegen in `art/` und werden nicht ausgeliefert. [`scripts/gen-icons.mjs`](./scripts/gen-icons.mjs) entfernt den Hintergrund und erzeugt die Assets in `public/`:
 
-| Datei | Zweck |
+| Datei (`public/`) | Zweck |
 |---|---|
-| `panda-icon.svg` | Quelle (512×512) + Manifest-Fallback |
+| `logo.png` | Transparentes Hauptlogo (UI) |
+| `panda-male.png`, `panda-female.png`, `panda-couple.png` | Transparente Auswahl-Pandas (Mann / Frau / Paar) |
 | `pwa-192x192.png`, `pwa-512x512.png` | Manifest `purpose: any` – nötig für Android-Installierbarkeit |
-| `pwa-maskable-512x512.png` | `purpose: maskable` (vollflächiger Teal-Hintergrund) |
-| `apple-touch-icon.png` | 180×180 für iOS (in `index.html` verlinkt) |
+| `pwa-maskable-512x512.png` | `purpose: maskable` (Marken-Verlauf Mint→Teal→Blau, ~80%-Safe-Zone) |
+| `apple-touch-icon.png` | 180×180 für iOS, Logo auf demselben Verlauf (in `index.html` verlinkt) |
 
-**Icons neu generieren** (nach Änderung von `panda-icon.svg`):
+Hintergrund-Entfernung: Flood-Fill gated auf hell+neutral (Fell ist warm → bleibt), eingeschlossene Schachbrett-Flächen (Koffergriffe) via Bimodalität + Mindestgrösse, morphologisches Opening + Feather für saubere Kanten. Details siehe [CLAUDE.md](./CLAUDE.md#logo--icons).
+
+**Icons neu generieren** (nach Ersetzen der Quellbilder in `art/`):
 
 ```bash
 pnpm add -D sharp && node scripts/gen-icons.mjs && pnpm remove sharp

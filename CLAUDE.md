@@ -40,7 +40,7 @@ src/
       LanguageSelector.tsx      # Sprachwahl-Dropdown (Globus)
       InstallButton.tsx         # PWA-Installation (beforeinstallprompt + iOS-Anleitung)
       PandaCelebration.tsx      # Feier-Animation bei 100%
-      PandaIcons.tsx            # SVG Panda-Illustrationen
+      PandaIcons.tsx            # Panda-Logos als <img> (PNGs aus public/, siehe PWA & Icons)
     i18n/
       index.ts                  # i18next-Init, Detector, dateLocale(), Sprachliste
       helpers.ts                # getItemName / getCategoryName / getActivityLabel ...
@@ -84,7 +84,7 @@ interface TripData {
   startDate?: string
   endDate?: string
   activities: string[]
-  gender?: 'male' | 'female'
+  gender?: 'male' | 'female' | 'couple'
   transport?: 'car' | 'motorcycle' | 'plane' | 'train'
 }
 
@@ -304,22 +304,39 @@ Neue Items/Kategorien brauchen einen Eintrag in **allen 7** Locale-Dateien (`ite
 
 Konfiguriert über `vite-plugin-pwa` in `vite.config.ts` (`strategies: 'injectManifest'`, SW-Quelle `src/sw.ts`, `registerType: 'autoUpdate'`).
 
-### Icons (`public/`)
-| Datei | Zweck |
+### Logo & Icons
+Das Panda-Logo basiert auf fotorealistischen PNGs. **Quellbilder** (mit neutral-grauem / Schachbrett-Hintergrund) liegen in `art/` und werden **nicht** ausgeliefert:
+
+| Quelle (`art/`) | Verwendung |
 |---|---|
-| `panda-icon.svg` | Quelle (512×512, abgerundetes Rechteck, Teal-Verlauf) + Manifest-Fallback (`purpose: any`) |
+| `panda-logo.png` | Hauptlogo → `public/logo.png` + alle PWA-Icons |
+| `maennlich.png` | Mann-Auswahl → `public/panda-male.png` |
+| `weiblich.png` | Frau-Auswahl → `public/panda-female.png` |
+| `paar.png` | Paar-Auswahl → `public/panda-couple.png` |
+
+`scripts/gen-icons.mjs` entfernt den Hintergrund und erzeugt die ausgelieferten Assets in `public/`:
+
+| Datei (`public/`) | Zweck |
+|---|---|
+| `logo.png` | Transparentes Hauptlogo (512×512), genutzt von `MainPandaLogo` |
+| `panda-male.png` / `panda-female.png` / `panda-couple.png` | Transparente Auswahl-Pandas (320×320), `MalePanda` / `FemalePanda` / `CouplePanda` |
 | `pwa-192x192.png` / `pwa-512x512.png` | Manifest-Icons `purpose: any` – **nötig für Android/Chrome-Installierbarkeit** (sonst feuert `beforeinstallprompt` nicht) |
-| `pwa-maskable-512x512.png` | `purpose: maskable` – Panda auf vollflächigem Teal (`#0d9488`) in der ~80%-Safe-Zone |
-| `apple-touch-icon.png` | 180×180, alpha-flach auf Teal – iOS ignoriert SVG-Icons; verlinkt in `index.html` (`<link rel="apple-touch-icon">`) |
+| `pwa-maskable-512x512.png` | `purpose: maskable` – Logo in der ~80%-Safe-Zone auf vollflächigem **Marken-Verlauf** (Mint→Teal→Blau, diagonal, sanfter Glow) |
+| `apple-touch-icon.png` | 180×180, Logo flach auf demselben Verlauf – iOS ignoriert Transparenz/SVG; verlinkt in `index.html` (`<link rel="apple-touch-icon">`) |
+
+Die UI-Komponenten [`PandaIcons.tsx`](src/app/components/PandaIcons.tsx) (`MainPandaLogo` / `MalePanda` / `FemalePanda` / `CouplePanda`) rendern diese PNGs als `<img>` (gleiche `size`-API wie zuvor).
 
 **Wichtig:** Die PNGs müssen in `manifest.icons`, `includeAssets` **und** `injectManifest.globPatterns` (enthält `png`) stehen, sonst werden sie nicht präge-cached.
 
+### Hintergrund-Entfernung (`gen-icons.mjs`)
+Die Quellbilder sind weisse Pandas auf neutral-grauem / Schachbrett-Hintergrund. Der Hintergrund wird per Flood-Fill entfernt, das auf **hell + neutral** (`R≈G≈B`) gated ist – das Panda-Fell ist leicht *warm* (`R>B`), der Fill stoppt also am Motiv (frisst kein weisses Fell/Wangen weg). *Eingeschlossene* Hintergrund-Flächen (Lücken in den Koffergriffen) werden ebenfalls entfernt – unterschieden von neutral-hellen Fell-Stellen über zwei Kriterien: (1) **Bimodalität** der Helligkeit – das Schachbrett hat zwei klare Töne (~242/254 ⇒ bimodal), glattes Fell (Wangen) ist unimodal; (2) **Mindestgrösse** (`HOLE_MIN`) – die Griff-Lücken sind gross (≥772 px), kleine Glanzlichter auf Nase/Augen (≤172 px) bleiben so erhalten. Danach: morphologisches **Opening** (`OPEN`) glättet ausgefranste Fell-Kanten und füllt dünne Hintergrund-Kerben (z.B. unter der Hutkrempe), ein 2px-Feather killt den hellen Rand.
+
 ### Icons neu generieren
-Quelle ändern in `public/panda-icon.svg`, dann:
+Quellbild(er) in `art/` ersetzen, dann:
 ```bash
 pnpm add -D sharp && node scripts/gen-icons.mjs && pnpm remove sharp
 ```
-`sharp` ist **keine** feste Dependency – das Skript [`scripts/gen-icons.mjs`](scripts/gen-icons.mjs) wird nur ad-hoc damit ausgeführt.
+`sharp` ist **keine** feste Dependency – das Skript [`scripts/gen-icons.mjs`](scripts/gen-icons.mjs) wird nur ad-hoc damit ausgeführt. (Bei deutlich anderen Quellbildern ggf. die Schwellwerte `MINBRIGHT`/`MAXCHROMA`/`BIMODAL_MIN`/`HOLE_MIN` im Skript anpassen.)
 
 ### Installation in der App
 - `InstallButton.tsx` (Startbildschirm + PackingList-Footer): fängt `beforeinstallprompt` (Android/Desktop) ab und löst beim Klick den nativen Dialog aus.

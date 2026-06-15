@@ -3,7 +3,7 @@ import { MapPin, X, History, Coffee } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 import { TripData } from '../App';
-import { MainPandaLogo, MalePanda, FemalePanda } from './PandaIcons';
+import { MainPandaLogo, MalePanda, FemalePanda, CouplePanda } from './PandaIcons';
 import { ThemeToggle } from './ThemeToggle';
 import { LanguageSelector } from './LanguageSelector';
 import { InstallButton } from './InstallButton';
@@ -33,8 +33,10 @@ const ACTIVITIES = [
 const TRANSPORT_MODES = [
   { id: 'car', icon: '🚗' },
   { id: 'motorcycle', icon: '🏍️' },
+  { id: 'camper', icon: '🚐' },
   { id: 'plane', icon: '✈️' },
   { id: 'train', icon: '🚂' },
+  { id: 'foot', icon: '🚶' },
 ] as const;
 
 export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: TripSetupProps) {
@@ -44,8 +46,8 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
   const [startDate, setStartDate] = useState(initialData?.startDate || '');
   const [endDate, setEndDate] = useState(initialData?.endDate || '');
   const [selectedActivities, setSelectedActivities] = useState<string[]>(initialData?.activities || []);
-  const [gender, setGender] = useState<'male' | 'female' | null>(initialData?.gender ?? null);
-  const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | 'train' | null>(initialData?.transport ?? null);
+  const [gender, setGender] = useState<'male' | 'female' | 'couple' | null>(initialData?.gender ?? null);
+  const [transport, setTransport] = useState<'car' | 'motorcycle' | 'plane' | 'train' | 'camper' | 'foot' | null>(initialData?.transport ?? null);
   const [genderError, setGenderError] = useState(false);
   const genderRef = useRef<HTMLDivElement>(null);
   const { t } = useTranslation();
@@ -155,32 +157,45 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
           <label className="text-sm font-medium text-teal-700 dark:text-teal-300 mb-3 block">
             {t('ui.packingForLabel')}
           </label>
-          <div className={`grid grid-cols-2 gap-4 rounded-xl transition-all ${genderError && !gender ? 'ring-2 ring-rose-400 ring-offset-2' : ''}`}>
-            <button
-              type="button"
-              onClick={() => { setGender('male'); setGenderError(false); }}
-              aria-pressed={gender === 'male'}
-              className={`p-5 rounded-xl border-2 text-center transition-all ${
-                gender === 'male'
-                  ? 'border-cyan-400 bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-teal-900 dark:to-cyan-900 shadow-md'
-                  : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
-              }`}
-            >
-              <div className="mb-1 flex justify-center" aria-hidden="true"><MalePanda size={64} /></div>
-              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('ui.male')}</div>
-            </button>
+          <div className={`grid grid-cols-3 gap-3 rounded-xl transition-all ${genderError && !gender ? 'ring-2 ring-rose-400 ring-offset-2' : ''}`}>
             <button
               type="button"
               onClick={() => { setGender('female'); setGenderError(false); }}
               aria-pressed={gender === 'female'}
-              className={`p-5 rounded-xl border-2 text-center transition-all ${
+              className={`p-4 rounded-xl border-2 text-center transition-all ${
                 gender === 'female'
                   ? 'border-pink-400 bg-gradient-to-br from-pink-50 to-rose-50 dark:from-pink-900 dark:to-rose-900 shadow-md'
                   : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
               }`}
             >
-              <div className="mb-1 flex justify-center" aria-hidden="true"><FemalePanda size={64} /></div>
+              <div className="mb-1 flex justify-center" aria-hidden="true"><FemalePanda size={56} /></div>
               <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('ui.female')}</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setGender('male'); setGenderError(false); }}
+              aria-pressed={gender === 'male'}
+              className={`p-4 rounded-xl border-2 text-center transition-all ${
+                gender === 'male'
+                  ? 'border-cyan-400 bg-gradient-to-br from-cyan-50 to-teal-50 dark:from-teal-900 dark:to-cyan-900 shadow-md'
+                  : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
+              }`}
+            >
+              <div className="mb-1 flex justify-center" aria-hidden="true"><MalePanda size={56} /></div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('ui.male')}</div>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setGender('couple'); setGenderError(false); }}
+              aria-pressed={gender === 'couple'}
+              className={`p-4 rounded-xl border-2 text-center transition-all ${
+                gender === 'couple'
+                  ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900 dark:to-pink-900 shadow-md'
+                  : 'border-cyan-200 dark:border-cyan-800 bg-white dark:bg-gray-800 hover:border-cyan-300'
+              }`}
+            >
+              <div className="mb-1 flex justify-center" aria-hidden="true"><CouplePanda size={56} /></div>
+              <div className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t('ui.couple')}</div>
             </button>
           </div>
           {genderError && !gender && (
