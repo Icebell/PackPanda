@@ -25,7 +25,7 @@ Diese Dokumentation richtet sich an Menschen und LLMs, die diese Packliste-Webap
 ```
 /
 ├── public/
-│   └── panda-icon.svg          # App-Icon (512x512, teal bg + Panda mit Ferienhut)
+│   └── logo.png                # Hauptlogo (transparent); PWA-Icons via scripts/gen-icons.mjs aus art/
 ├── src/
 │   ├── sw.ts                   # Custom Service Worker (workbox injectManifest)
 │   ├── main.tsx                # Entry: DndProvider + Toaster + App
@@ -174,7 +174,7 @@ In `PackingList.tsx` (Konstanten am Dateiende):
 - `vite-plugin-pwa` mit `strategies: 'injectManifest'`
 - Custom SW: `src/sw.ts` (workbox-precaching + Network-First für Open-Meteo)
 - Manifest: Name "Pack-Panda", Theme #0d9488, display: standalone
-- Icon: `public/panda-icon.svg` (512×512, teal Hintergrund)
+- Icons: `public/logo.png` + PWA-PNGs, generiert via `scripts/gen-icons.mjs` aus Quellbildern in `art/`
 - `registerType: 'autoUpdate'`
 
 ## Komponenten-Referenz
