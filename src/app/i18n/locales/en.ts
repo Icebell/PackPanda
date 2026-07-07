@@ -130,6 +130,23 @@ const en: Translation = {
     // Feedback
     feedback: 'Feedback / feature request',
     feedbackSubject: 'PackPanda – Feedback',
+
+    // Default list editor
+    defaults: {
+      button: 'Customize default list',
+      title: 'Default packing list',
+      subtitle: 'Decide what you never need or always bring. Applies to every new list.',
+      customTitle: 'Your permanent items',
+      customHint: 'These items are automatically added to every new packing list.',
+      customPlaceholder: 'e.g. glasses',
+      categoryLabel: 'Category',
+      add: 'Add',
+      removeCustomAria: 'Remove {{name}}',
+      never: 'Never',
+      always: 'Always',
+      neverAria: '{{name}}: never pack',
+      alwaysAria: '{{name}}: always bring',
+    },
   },
 
   categoryGroups: {
@@ -460,6 +477,17 @@ const en: Translation = {
     'todo-offline-maps': 'Download offline maps',
     'todo-polarsteps': 'Set up Polarsteps / travel blog',
     'todo-oev-apps': 'Download transit apps',
+    // Newly added items
+    'dental-floss': 'Dental floss',
+    'wedding-ring': 'Wedding ring',
+    'contact-lenses-spare': 'Spare contact lenses',
+    'hand-fan': 'Hand fan (to cool off)',
+    'celebration-suit': 'Suit (formal)',
+    'celebration-tie': 'Tie / bow tie',
+    'celebration-shoes-m': 'Dress shoes',
+    'celebration-outfit-f': 'Formal outfit',
+    'celebration-heels': 'Heels / dress shoes',
+    'todo-dishwasher': 'Run the dishwasher',
   },
 
   panda: {

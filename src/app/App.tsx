@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react';
 import { TripSetup } from './components/TripSetup';
 import { PackingList } from './components/PackingList';
 import { TripHistory } from './components/TripHistory';
+import { DefaultListEditor } from './components/DefaultListEditor';
+import { mergePackingList, DefaultListPrefs, EMPTY_PREFS } from './utils/packingData';
+import { loadPrefs, savePrefs } from './utils/prefs';
 import type { GeoLocation, DailyForecast } from './utils/openMeteo';
 
 export type ItemStatus = 'pending' | 'packed' | 'later' | 'not-needed';
@@ -16,6 +19,8 @@ export interface PackingItem {
   gender?: 'male' | 'female' | 'all';
   transport?: 'car' | 'motorcycle' | 'plane' | 'train' | 'camper' | 'foot' | 'all';
   quantity?: number;
+  /** Items mit demselben linkKey werden beim Abhaken synchron aktualisiert (z.B. Powerbank an zwei Orten). */
+  linkKey?: string;
 }
 
 export interface TripData {
@@ -42,7 +47,7 @@ export interface SavedTrip {
   weatherSnapshot?: WeatherSnapshot;
 }
 
-type ViewMode = 'setup' | 'packing' | 'history' | 'editing';
+type ViewMode = 'setup' | 'packing' | 'history' | 'editing' | 'defaults';
 
 export default function App() {
   const [tripData, setTripData] = useState<TripData | null>(null);
@@ -52,10 +57,27 @@ export default function App() {
   const [viewMode, setViewMode] = useState<ViewMode>('setup');
   const [savedTrips, setSavedTrips] = useState<SavedTrip[]>([]);
   const [currentTripId, setCurrentTripId] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<DefaultListPrefs>(EMPTY_PREFS);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [viewMode]);
+
+  // Persönliche Standardlisten-Voreinstellungen beim Start laden
+  useEffect(() => {
+    setPrefs(loadPrefs());
+  }, []);
+
+  const updatePrefs = (next: DefaultListPrefs) => {
+    setPrefs(next);
+    savePrefs(next);
+  };
+
+  // Live-Stand aus der PackingList spiegeln, damit "Bearbeiten" nie etwas verliert.
+  const handleItemsChange = (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain') => {
+    setCurrentItems(items);
+    if (weatherCondition) setCurrentWeatherCondition(weatherCondition);
+  };
 
   // Lade gespeicherte Trips beim Start
   useEffect(() => {
@@ -118,17 +140,28 @@ export default function App() {
             setViewMode('packing');
           }}
           onShowHistory={() => setViewMode('history')}
+          onShowDefaults={() => setViewMode('defaults')}
         />
       )}
 
       {viewMode === 'editing' && tripData && (
         <TripSetup
           onComplete={(data) => {
+            // Bestehende Auswahl/Status erhalten und mit neuen Reisedaten zusammenführen.
+            setCurrentItems(mergePackingList(currentItems, data, currentWeatherCondition, prefs));
             setTripData(data);
             setViewMode('packing');
           }}
           initialData={tripData}
           onCancel={() => setViewMode('packing')}
+        />
+      )}
+
+      {viewMode === 'defaults' && (
+        <DefaultListEditor
+          prefs={prefs}
+          onChange={updatePrefs}
+          onBack={() => setViewMode(tripData ? 'packing' : 'setup')}
         />
       )}
 
@@ -149,6 +182,8 @@ export default function App() {
           onEdit={() => setViewMode('editing')}
           onSave={saveCurrentTrip}
           onShowHistory={() => setViewMode('history')}
+          prefs={prefs}
+          onItemsChange={handleItemsChange}
         />
       )}
 

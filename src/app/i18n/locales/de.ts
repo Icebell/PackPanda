@@ -145,6 +145,23 @@ const de = {
     // Feedback
     feedback: 'Feedback / Feature-Wunsch',
     feedbackSubject: 'PackPanda – Feedback',
+
+    // Standardlisten-Editor
+    defaults: {
+      button: 'Standardliste anpassen',
+      title: 'Standardpackliste',
+      subtitle: 'Lege fest, was du nie brauchst oder immer dabei hast. Gilt für alle neuen Listen.',
+      customTitle: 'Eigene Dauer-Items',
+      customHint: 'Diese Items sind in jeder neuen Packliste automatisch dabei.',
+      customPlaceholder: 'z.B. Brille',
+      categoryLabel: 'Kategorie',
+      add: 'Hinzufügen',
+      removeCustomAria: '{{name}} entfernen',
+      never: 'Nie',
+      always: 'Immer',
+      neverAria: '{{name}}: nie einpacken',
+      alwaysAria: '{{name}}: immer dabei',
+    },
   },
 
   categoryGroups: {
@@ -500,6 +517,17 @@ const de = {
     'todo-offline-maps': 'Offline-Karten herunterladen',
     'todo-polarsteps': 'Polarsteps / Reiseblog aufsetzen',
     'todo-oev-apps': 'ÖV-Apps downloaden',
+    // Neu ergänzte Items
+    'dental-floss': 'Zahnseide',
+    'wedding-ring': 'Ehering',
+    'contact-lenses-spare': 'Ersatzlinsen',
+    'hand-fan': 'Fächer (Abkühlung)',
+    'celebration-suit': 'Anzug (festlich)',
+    'celebration-tie': 'Krawatte / Fliege',
+    'celebration-shoes-m': 'Elegante Schuhe',
+    'celebration-outfit-f': 'Festliches Outfit',
+    'celebration-heels': 'Pumps / Festliche Schuhe',
+    'todo-dishwasher': 'Abwaschmaschine laufen lassen',
   },
 
   panda: {

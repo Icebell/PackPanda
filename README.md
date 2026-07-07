@@ -17,6 +17,9 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 - ✅ **To Do's** – Checkliste für Aufgaben vor der Abreise
 - 🕐 **Später-Filter** – Alle auf später verschobenen Items auf einen Blick
 - 💾 **Auto-Save** – Packliste wird automatisch 1.5s nach jeder Änderung gespeichert
+- ✏️ **Verlustfreies Bearbeiten** – Reisedaten anpassen, ohne bereits Gepacktes/Vorgemerktes oder eigene Items zu verlieren
+- ⚙️ **Standardliste bearbeiten** – Items als „nie brauche ich" oder „immer dabei" (z.B. Brille) markieren + permanente eigene Items festlegen
+- 🔗 **Verknüpfte Duplikate** – Items, die mehrfach vorkommen (z.B. Powerbank), werden überall gleichzeitig abgehakt
 - 📖 **Historie** – Frühere Reisen laden und weiterbearbeiten
 - 🌴 **Palm-Pattern** – Sanftes Palmen-Emoji-Hintergrundbild
 - 🌙 **Dark Mode** – Vollständige Dark-Mode-Unterstützung
@@ -134,7 +137,8 @@ pnpm add -D sharp && node scripts/gen-icons.mjs && pnpm remove sharp
   activities: ['beach', 'outdoor'],   // [] = immer sichtbar
   weather: 'warm',                    // 'all' | 'warm' | 'cold' | 'rain'
   gender: 'female',                   // optional: 'male' | 'female' | 'all'
-  transport: 'plane',                 // optional: 'car' | 'motorcycle' | 'plane' | 'train'
+  transport: 'plane',                 // optional: 'car' | 'motorcycle' | 'plane' | 'train' | 'camper' | 'foot'
+  linkKey: 'powerbank',               // optional: gleicher Key = wird synchron abgehakt (Duplikate)
 }
 ```
 

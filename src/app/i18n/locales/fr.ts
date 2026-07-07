@@ -130,6 +130,23 @@ const fr: Translation = {
     // Feedback
     feedback: 'Feedback / suggestion',
     feedbackSubject: 'PackPanda – Feedback',
+
+    // Éditeur de liste par défaut
+    defaults: {
+      button: 'Personnaliser la liste par défaut',
+      title: 'Liste par défaut',
+      subtitle: 'Définis ce dont tu n’as jamais besoin ou que tu emportes toujours. Vaut pour chaque nouvelle liste.',
+      customTitle: 'Tes articles permanents',
+      customHint: 'Ces articles sont automatiquement ajoutés à chaque nouvelle liste.',
+      customPlaceholder: 'p.ex. lunettes',
+      categoryLabel: 'Catégorie',
+      add: 'Ajouter',
+      removeCustomAria: 'Supprimer {{name}}',
+      never: 'Jamais',
+      always: 'Toujours',
+      neverAria: '{{name}} : ne jamais emporter',
+      alwaysAria: '{{name}} : toujours emporter',
+    },
   },
 
   categoryGroups: {
@@ -460,6 +477,17 @@ const fr: Translation = {
     'todo-offline-maps': 'Télécharger les cartes hors ligne',
     'todo-polarsteps': 'Configurer Polarsteps / blog de voyage',
     'todo-oev-apps': 'Télécharger les applis de transport',
+    // Nouveaux articles ajoutés
+    'dental-floss': 'Fil dentaire',
+    'wedding-ring': 'Alliance',
+    'contact-lenses-spare': 'Lentilles de rechange',
+    'hand-fan': 'Éventail (pour se rafraîchir)',
+    'celebration-suit': 'Costume habillé',
+    'celebration-tie': 'Cravate / nœud papillon',
+    'celebration-shoes-m': 'Chaussures habillées',
+    'celebration-outfit-f': 'Tenue habillée',
+    'celebration-heels': 'Escarpins / chaussures habillées',
+    'todo-dishwasher': 'Lancer le lave-vaisselle',
   },
 
   panda: {

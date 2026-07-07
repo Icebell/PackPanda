@@ -130,6 +130,23 @@ const el: Translation = {
     // Feedback
     feedback: 'Σχόλια / πρόταση λειτουργίας',
     feedbackSubject: 'PackPanda – Σχόλια',
+
+    // Επεξεργασία προεπιλεγμένης λίστας
+    defaults: {
+      button: 'Προσαρμογή προεπιλεγμένης λίστας',
+      title: 'Προεπιλεγμένη λίστα',
+      subtitle: 'Όρισε τι δεν χρειάζεσαι ποτέ ή έχεις πάντα μαζί. Ισχύει για κάθε νέα λίστα.',
+      customTitle: 'Τα μόνιμα αντικείμενά σου',
+      customHint: 'Αυτά τα αντικείμενα προστίθενται αυτόματα σε κάθε νέα λίστα.',
+      customPlaceholder: 'π.χ. γυαλιά',
+      categoryLabel: 'Κατηγορία',
+      add: 'Προσθήκη',
+      removeCustomAria: 'Αφαίρεση {{name}}',
+      never: 'Ποτέ',
+      always: 'Πάντα',
+      neverAria: '{{name}}: ποτέ στη βαλίτσα',
+      alwaysAria: '{{name}}: πάντα μαζί',
+    },
   },
 
   categoryGroups: {
@@ -460,6 +477,17 @@ const el: Translation = {
     'todo-offline-maps': 'Κατέβασμα χαρτών offline',
     'todo-polarsteps': 'Ρύθμιση Polarsteps / ταξιδιωτικού blog',
     'todo-oev-apps': 'Κατέβασμα εφαρμογών συγκοινωνιών',
+    // Νέα αντικείμενα
+    'dental-floss': 'Οδοντικό νήμα',
+    'wedding-ring': 'Βέρα',
+    'contact-lenses-spare': 'Εφεδρικοί φακοί επαφής',
+    'hand-fan': 'Βεντάλια (για δροσιά)',
+    'celebration-suit': 'Κοστούμι (επίσημο)',
+    'celebration-tie': 'Γραβάτα / παπιγιόν',
+    'celebration-shoes-m': 'Επίσημα παπούτσια',
+    'celebration-outfit-f': 'Επίσημο σύνολο',
+    'celebration-heels': 'Γόβες / επίσημα παπούτσια',
+    'todo-dishwasher': 'Βάλε το πλυντήριο πιάτων',
   },
 
   panda: {

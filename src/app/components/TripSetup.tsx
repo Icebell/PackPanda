@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { MapPin, X, History, Coffee } from 'lucide-react';
+import { MapPin, X, History, Coffee, SlidersHorizontal } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { useTranslation } from 'react-i18next';
 import { TripData } from '../App';
@@ -15,6 +15,7 @@ interface TripSetupProps {
   initialData?: TripData;
   onCancel?: () => void;
   onShowHistory?: () => void;
+  onShowDefaults?: () => void;
 }
 
 const ACTIVITIES = [
@@ -39,7 +40,7 @@ const TRANSPORT_MODES = [
   { id: 'foot', icon: '🚶' },
 ] as const;
 
-export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: TripSetupProps) {
+export function TripSetup({ onComplete, initialData, onCancel, onShowHistory, onShowDefaults }: TripSetupProps) {
   const [destination, setDestination] = useState(initialData?.destination || '');
   const [useDate, setUseDate] = useState(!!initialData?.startDate);
   const [duration, setDuration] = useState(initialData?.duration?.toString() || '');
@@ -137,6 +138,16 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory }: 
               >
                 <History className="w-4 h-4" />
                 <span className="text-sm font-medium">{t('ui.pastTrips')}</span>
+              </button>
+            )}
+            {onShowDefaults && (
+              <button
+                type="button"
+                onClick={onShowDefaults}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
+              >
+                <SlidersHorizontal className="w-4 h-4" />
+                <span className="text-sm font-medium">{t('ui.defaults.button')}</span>
               </button>
             )}
             <button

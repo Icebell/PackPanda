@@ -38,7 +38,8 @@ Diese Dokumentation richtet sich an Menschen und LLMs, die diese Packliste-Webap
 │   │   │   ├── CategorySection.tsx # Kategorie mit DnD + Kategorie-Toggle
 │   │   │   ├── ItemCard.tsx        # Item mit Status, Stückzahl, Drag-Handle
 │   │   │   ├── WeatherForecast.tsx # Open-Meteo 7-Tage-Vorschau
-│   │   │   └── TripHistory.tsx     # Gespeicherte Reisen
+│   │   │   ├── TripHistory.tsx     # Gespeicherte Reisen
+│   │   │   └── DefaultListEditor.tsx # Standardlisten-Editor (nie/immer/eigene Items)
 │   │   ├── types/
 │   │   │   └── categories.ts   # Zentrale Kategorien-Definition
 │   │   └── utils/
@@ -64,8 +65,9 @@ interface PackingItem {
   activities: string[];            // Leer = immer angezeigt
   weather?: 'cold' | 'warm' | 'rain' | 'all';
   gender?: 'male' | 'female' | 'all';
-  transport?: 'car' | 'motorcycle' | 'plane' | 'all';
+  transport?: 'car' | 'motorcycle' | 'plane' | 'train' | 'camper' | 'foot' | 'all';
   quantity?: number;               // Default: 1 (undefined = 1)
+  linkKey?: string;                // gleicher Key = wird synchron abgehakt (Duplikate)
 }
 
 interface TripData {
@@ -88,7 +90,9 @@ interface SavedTrip {
 }
 ```
 
-LocalStorage-Key: `packingListTrips`
+LocalStorage-Keys: `packingListTrips` (gespeicherte Reisen), `packpanda-default-prefs` (persönliche Standardlisten-Voreinstellungen: nie/immer/eigene Items).
+
+**Standardliste & Bearbeiten:** `packingData.ts` exportiert `generatePackingList()` (neue Reise), `mergePackingList()` (Bearbeiten ohne Verlust von Gepacktem/Auswahl) und `isItemEligible()`. `DefaultListEditor.tsx` (ViewMode `defaults`) pflegt die Voreinstellungen; `utils/prefs.ts` lädt/speichert sie. PackingList spiegelt den Live-Stand via `onItemsChange` an App zurück.
 
 ## Kategorien-System
 
@@ -180,7 +184,7 @@ In `PackingList.tsx` (Konstanten am Dateiende):
 ## Komponenten-Referenz
 
 ### App.tsx
-States: `viewMode` (setup/packing/editing/history), `tripData`, `savedTrips`
+States: `viewMode` (setup/packing/editing/history/defaults), `tripData`, `savedTrips`, `prefs`
 
 ### PackingList.tsx
 - Sticky Header mit Scroll-Kompression (150px Schwelle)

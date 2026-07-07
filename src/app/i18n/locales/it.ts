@@ -130,6 +130,23 @@ const it: Translation = {
     // Feedback
     feedback: 'Feedback / richiesta funzione',
     feedbackSubject: 'PackPanda – Feedback',
+
+    // Editor lista predefinita
+    defaults: {
+      button: 'Personalizza lista predefinita',
+      title: 'Lista predefinita',
+      subtitle: 'Decidi cosa non ti serve mai o porti sempre. Vale per ogni nuova lista.',
+      customTitle: 'I tuoi articoli fissi',
+      customHint: 'Questi articoli vengono aggiunti automaticamente a ogni nuova lista.',
+      customPlaceholder: 'es. occhiali',
+      categoryLabel: 'Categoria',
+      add: 'Aggiungi',
+      removeCustomAria: 'Rimuovi {{name}}',
+      never: 'Mai',
+      always: 'Sempre',
+      neverAria: '{{name}}: non mettere mai',
+      alwaysAria: '{{name}}: porta sempre',
+    },
   },
 
   categoryGroups: {
@@ -460,6 +477,17 @@ const it: Translation = {
     'todo-offline-maps': 'Scaricare le mappe offline',
     'todo-polarsteps': 'Configurare Polarsteps / blog di viaggio',
     'todo-oev-apps': 'Scaricare le app dei trasporti',
+    // Nuovi articoli aggiunti
+    'dental-floss': 'Filo interdentale',
+    'wedding-ring': 'Fede nuziale',
+    'contact-lenses-spare': 'Lenti a contatto di ricambio',
+    'hand-fan': 'Ventaglio (per rinfrescarsi)',
+    'celebration-suit': 'Abito elegante',
+    'celebration-tie': 'Cravatta / papillon',
+    'celebration-shoes-m': 'Scarpe eleganti',
+    'celebration-outfit-f': 'Completo elegante',
+    'celebration-heels': 'Tacchi / scarpe eleganti',
+    'todo-dishwasher': 'Avviare la lavastoviglie',
   },
 
   panda: {

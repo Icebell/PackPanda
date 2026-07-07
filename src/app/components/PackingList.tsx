@@ -11,7 +11,7 @@ import { LanguageSelector } from './LanguageSelector';
 import { InstallButton } from './InstallButton';
 import { FeedbackButton } from './FeedbackButton';
 import { PandaCelebration } from './PandaCelebration';
-import { getPackingItems, QUANTITY_BY_DURATION } from '../utils/packingData';
+import { generatePackingList, DefaultListPrefs, EMPTY_PREFS } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
 import { sortCategoriesByOrder, getCategoryGroup } from '../types/categories';
 import { dateLocale } from '../i18n';
@@ -26,9 +26,11 @@ interface PackingListProps {
   onEdit: () => void;
   onSave: (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => void;
   onShowHistory: () => void;
+  prefs?: DefaultListPrefs;
+  onItemsChange?: (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain') => void;
 }
 
-export function PackingList({ tripData, initialItems = [], initialWeatherCondition, initialWeatherSnapshot, onReset, onEdit, onSave, onShowHistory }: PackingListProps) {
+export function PackingList({ tripData, initialItems = [], initialWeatherCondition, initialWeatherSnapshot, onReset, onEdit, onSave, onShowHistory, prefs = EMPTY_PREFS, onItemsChange }: PackingListProps) {
   const { t } = useTranslation();
   const [items, setItems] = useState<PackingItem[]>(initialItems);
   const [expandAll, setExpandAll] = useState(true);
@@ -125,32 +127,16 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   useEffect(() => {
     // Nur initialisieren wenn keine initialItems vorhanden sind
     if (initialItems.length === 0 && !hasUserInteracted.current) {
-      const allItems = getPackingItems();
-      const filteredItems = allItems.map(item => {
-        const isActivityMatch = item.activities.length === 0 ||
-          item.activities.some(a => tripData.activities.includes(a));
-        const isWeatherMatch = !item.weather || item.weather === 'all' || item.weather === weatherCondition;
-        // Bei "Paar" passen sowohl Männer- als auch Frauen-Items.
-        const isGenderMatch = !item.gender || item.gender === 'all' ||
-          !tripData.gender || tripData.gender === 'couple' || item.gender === tripData.gender;
-        const isTransportMatch = !item.transport ||
-          (!!tripData.transport && item.transport === tripData.transport);
-
-        return {
-          ...item,
-          status: (isActivityMatch && isWeatherMatch && isGenderMatch && isTransportMatch) ? 'pending' : 'not-needed' as ItemStatus,
-          quantity: (() => {
-            const q = QUANTITY_BY_DURATION[item.id];
-            if (!q) return undefined;
-            const base = Math.max(1, Math.min(Math.round(tripData.duration * q.factor) + (q.extra ?? 0), q.max));
-            // Für ein Paar packen wir geschlechtsneutrale Kleidung für zwei Personen.
-            return tripData.gender === 'couple' && !item.gender ? base * 2 : base;
-          })(),
-        };
-      });
-      setItems(filteredItems);
+      setItems(generatePackingList(tripData, weatherCondition, prefs));
     }
   }, [tripData.activities, weatherCondition, initialItems.length]);
+
+  // Aktuellen Stand nach oben an App spiegeln, damit "Bearbeiten" nie Auswahl/Status verliert.
+  const onItemsChangeRef = useRef(onItemsChange);
+  onItemsChangeRef.current = onItemsChange;
+  useEffect(() => {
+    onItemsChangeRef.current?.(items, weatherCondition);
+  }, [items, weatherCondition]);
 
   const updateItemStatus = (itemId: string, status: ItemStatus) => {
     hasUserInteracted.current = true;
@@ -174,7 +160,14 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       return;
     }
 
-    setItems(prev => prev.map(item => item.id === itemId ? { ...item, status } : item));
+    // Verknüpfte Duplikate (gleicher linkKey) synchron mit-aktualisieren – aber deaktivierte
+    // (not-needed) Einträge nicht wiederbeleben.
+    const linkKey = currentItem?.linkKey;
+    setItems(prev => prev.map(item => {
+      const isTarget = item.id === itemId ||
+        (!!linkKey && item.linkKey === linkKey && item.status !== 'not-needed');
+      return isTarget ? { ...item, status } : item;
+    }));
   };
 
   const addCustomItem = (category: string, itemName: string) => {
@@ -297,8 +290,9 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       ? todoItems.filter(i => getItemName(t, i).toLowerCase().includes(searchQuery.toLowerCase().trim()))
       : todoItems;
     return [
-      ...base.filter(i => i.status !== 'packed'),
+      ...base.filter(i => i.status !== 'packed' && i.status !== 'not-needed'),
       ...base.filter(i => i.status === 'packed'),
+      ...base.filter(i => i.status === 'not-needed'),
     ];
   }, [todoItems, searchQuery]);
 

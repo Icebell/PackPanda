@@ -35,6 +35,7 @@ src/
       ItemCard.tsx              # Einzelnes Packlist-Item
       TripSetup.tsx             # Reise-Erstellungsformular
       TripHistory.tsx           # Gespeicherte Reisen
+      DefaultListEditor.tsx     # Editor für die persönliche Standardpackliste (nie/immer/eigene Items)
       WeatherForecast.tsx       # Wettervorhersage-Widget
       ThemeToggle.tsx           # Dark/Light Toggle
       LanguageSelector.tsx      # Sprachwahl-Dropdown (Globus)
@@ -50,7 +51,8 @@ src/
     types/
       categories.ts             # Kategorien-Konfig, Sortierung, Icons
     utils/
-      packingData.ts            # Item-Datenbank + Mengen-Logik
+      packingData.ts            # Item-Datenbank + Mengen-Logik + generatePackingList/mergePackingList/isItemEligible
+      prefs.ts                  # Laden/Speichern der Standardlisten-Voreinstellungen (localStorage)
       weatherMock.ts            # Wetter-Mock nach Destination
       openMeteo.ts              # Open-Meteo API-Integration
   styles/
@@ -74,8 +76,9 @@ interface PackingItem {
   activities: string[]        // Aktivitäten-Filter
   weather?: 'cold' | 'warm' | 'rain' | 'all'
   gender?: 'male' | 'female' | 'all'
-  transport?: 'car' | 'motorcycle' | 'plane' | 'train' | 'all'
+  transport?: 'car' | 'motorcycle' | 'plane' | 'train' | 'camper' | 'foot' | 'all'
   quantity?: number
+  linkKey?: string            // Items mit gleichem linkKey werden synchron abgehakt (Duplikate)
 }
 
 interface TripData {
@@ -97,7 +100,7 @@ interface SavedTrip {
   weatherSnapshot?: WeatherSnapshot
 }
 
-type ViewMode = 'setup' | 'packing' | 'history' | 'editing'
+type ViewMode = 'setup' | 'packing' | 'history' | 'editing' | 'defaults'
 ```
 
 ---
@@ -112,11 +115,14 @@ currentWeatherSnapshot: WeatherSnapshot | undefined
 viewMode: ViewMode
 savedTrips: SavedTrip[]
 currentTripId: string | null   // Für upsert statt neuen Eintrag
+prefs: DefaultListPrefs        // persönliche Standardlisten-Voreinstellungen (siehe unten)
 ```
 
 **Auto-Save:** PackingList speichert 1.5s nach jeder User-Interaktion automatisch. `currentTripId` stellt sicher, dass immer derselbe History-Eintrag aktualisiert wird (kein Duplikat).
 
-**Persistenz:** `localStorage["packingListTrips"]` als JSON-Array.
+**Live-Sync (`onItemsChange`):** PackingList spiegelt bei **jeder** Änderung den aktuellen Stand (Items + Wetter) sofort an `App.currentItems` zurück. Dadurch hat „Bearbeiten" immer den Live-Stand und verliert keine Auswahl/Status mehr (siehe **Bearbeiten ohne Datenverlust**).
+
+**Persistenz:** `localStorage["packingListTrips"]` (Trips) und `localStorage["packpanda-default-prefs"]` (Voreinstellungen, via `utils/prefs.ts`) als JSON.
 
 ---
 
@@ -233,8 +239,38 @@ Formel: `Math.max(1, Math.min(Math.round(duration × factor) + extra, max))`
 - 4 Milestones: first item, 25%, 50%, 75% (`panda.milestones.*`)
 - Completion: PandaCelebration-Overlay bei 100% (`panda.completion`)
 
+### To Do's – Sortierung
+`filteredTodoItems` sortiert offene → erledigte (`packed`) → nicht-relevante (`not-needed`) – abgehakte und deaktivierte To Do's rutschen animiert (`motion.div layout`) nach unten.
+
 ### Toast-Dauer
 Standard: 5500ms. "Nicht benötigt"-Aktionen haben Rückgängig-Button (5000ms).
+
+---
+
+## Generierung, Bearbeiten & Standardliste
+
+### Zentrale Helfer (`packingData.ts`)
+- `isItemEligible(item, tripData, weather, prefs)` – zentrale Eignungslogik (Aktivität/Wetter/Geschlecht/Transport + Voreinstellungen). `never` blendet immer aus, `always` blendet immer ein.
+- `generatePackingList(tripData, weather, prefs)` – frische Liste für eine neue Reise (inkl. permanenter eigener Items aus den Voreinstellungen). PackingList ruft dies bei leerer Initialliste.
+- `mergePackingList(existing, tripData, weather, prefs)` – Merge beim **Bearbeiten**.
+
+### Bearbeiten ohne Datenverlust
+Beim Speichern der bearbeiteten Reisedaten (`App`, ViewMode `editing`) wird `mergePackingList` auf den Live-Stand (`currentItems`, via `onItemsChange` immer aktuell) angewendet. Regel **„immer behalten"** (kein Konflikt-Dialog):
+- `packed` / `later` bleiben **immer** aktiv (nie Verlust von Gepacktem/Vorgemerktem).
+- `not-needed` bleibt deaktiviert (ausser als „immer dabei" markiert).
+- Nur unangetastete `pending`-Items werden nach neuer Eignung neu bewertet.
+- Eigene Items (`custom-*`) und permanente Pref-Items bleiben erhalten; Mengen skalierender Items werden auf die neue Dauer aktualisiert.
+
+### Verknüpfte Duplikate (`linkKey`)
+Items, die an mehreren Orten vorkommen (z.B. Powerbank in *Technik* und *Zug*), teilen sich einen `linkKey`. `updateItemStatus` propagiert den Status auf alle Items mit gleichem `linkKey` (deaktivierte werden nicht wiederbelebt). Aktuelle Keys: `powerbank`, `ebook`, `luggage-lock`, `blister-plaster`, `water-bottle`.
+
+### Standardlisten-Editor (`DefaultListEditor.tsx`)
+Erreichbar via Button auf dem Startbildschirm (`TripSetup`, `onShowDefaults`), ViewMode `defaults`.
+- **Nie** (`neverItems`): Item erscheint nie in neuen Listen.
+- **Immer** (`alwaysItems`): Item erscheint immer (z.B. Brille), unabhängig von Aktivität/Wetter.
+- **Eigene Dauer-Items** (`customItems`): permanente Items (Name + Kategorie), in jeder neuen Liste dabei.
+- Persistenz: `localStorage["packpanda-default-prefs"]` (`DefaultListPrefs`, `utils/prefs.ts`). Änderungen werden sofort gespeichert.
+- UI-Strings unter `ui.defaults.*` in allen 7 Locales.
 
 ---
 

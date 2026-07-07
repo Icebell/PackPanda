@@ -131,6 +131,23 @@ const gsw: Translation = {
     // Feedback
     feedback: 'Feedback / Feature-Wunsch',
     feedbackSubject: 'PackPanda – Feedback',
+
+    // Standardlischte-Editor
+    defaults: {
+      button: 'Standardlischte aapasse',
+      title: 'Standard-Packlischte',
+      subtitle: 'Legg fescht, was du nie bruuchsch oder immer debii hesch. Gilt für alli neue Lischte.',
+      customTitle: 'Eigeni Dauer-Sache',
+      customHint: 'Die Sache sind i jedere neue Packlischte automatisch debii.',
+      customPlaceholder: 'z.B. Brülle',
+      categoryLabel: 'Kategorie',
+      add: 'Dezuetue',
+      removeCustomAria: '{{name}} entfärne',
+      never: 'Nie',
+      always: 'Immer',
+      neverAria: '{{name}}: nie iipacke',
+      alwaysAria: '{{name}}: immer debii',
+    },
   },
 
   categoryGroups: {
@@ -461,6 +478,17 @@ const gsw: Translation = {
     'todo-offline-maps': 'Offline-Charte abelade',
     'todo-polarsteps': 'Polarsteps / Reiseblog ufsetze',
     'todo-oev-apps': 'ÖV-Apps abelade',
+    // Neu ergänzti Items
+    'dental-floss': 'Zahnsiide',
+    'wedding-ring': 'Ehering',
+    'contact-lenses-spare': 'Ersatzlinse',
+    'hand-fan': 'Fächer zum Abchüehle',
+    'celebration-suit': 'Aazug (fiirlich)',
+    'celebration-tie': 'Krawatte / Fliege',
+    'celebration-shoes-m': 'Elegangti Schue',
+    'celebration-outfit-f': 'Fiirlichs Outfit',
+    'celebration-heels': 'Pumps / fiirlichi Schue',
+    'todo-dishwasher': 'Abwäschmaschine la laufe',
   },
 
   panda: {

@@ -130,6 +130,23 @@ const ja: Translation = {
     // Feedback
     feedback: 'フィードバック / 機能リクエスト',
     feedbackSubject: 'PackPanda – フィードバック',
+
+    // デフォルトリストの編集
+    defaults: {
+      button: 'デフォルトリストを編集',
+      title: 'デフォルトの持ち物リスト',
+      subtitle: '「いらない物」や「いつも持っていく物」を設定できます。すべての新しいリストに反映されます。',
+      customTitle: '自分の定番アイテム',
+      customHint: 'これらのアイテムは新しいリストに自動で追加されます。',
+      customPlaceholder: '例：メガネ',
+      categoryLabel: 'カテゴリ',
+      add: '追加',
+      removeCustomAria: '{{name}}を削除',
+      never: 'なし',
+      always: '常に',
+      neverAria: '{{name}}：持っていかない',
+      alwaysAria: '{{name}}：常に持っていく',
+    },
   },
 
   categoryGroups: {
@@ -460,6 +477,17 @@ const ja: Translation = {
     'todo-offline-maps': 'オフラインマップをダウンロード',
     'todo-polarsteps': 'Polarsteps／旅行ブログを設定',
     'todo-oev-apps': '交通系アプリをダウンロード',
+    // 新しく追加したアイテム
+    'dental-floss': 'デンタルフロス',
+    'wedding-ring': '結婚指輪',
+    'contact-lenses-spare': '予備のコンタクトレンズ',
+    'hand-fan': '扇子（暑さ対策）',
+    'celebration-suit': 'スーツ（礼装）',
+    'celebration-tie': 'ネクタイ／蝶ネクタイ',
+    'celebration-shoes-m': 'ドレスシューズ',
+    'celebration-outfit-f': 'フォーマルな服装',
+    'celebration-heels': 'パンプス／ドレスシューズ',
+    'todo-dishwasher': '食洗機を回す',
   },
 
   panda: {
