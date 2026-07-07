@@ -23,7 +23,7 @@ const de = {
     pastTrips: 'Bisherige Reisen',
     newTrip: 'Neue Reise',
     myPackingList: 'Meine Packliste',
-    continueWithoutDetails: 'Ohne Angaben fortfahren (Standardpackliste)',
+    continueWithoutDetails: 'Ohne Angaben fortfahren (Basispackliste)',
 
     // Trip setup
     packingForLabel: 'Ich packe für...',
@@ -151,8 +151,8 @@ const de = {
       button: 'Standardliste anpassen',
       title: 'Standardpackliste',
       subtitle: 'Lege fest, was du nie brauchst oder immer dabei hast. Gilt für alle neuen Listen.',
-      customTitle: 'Eigene Dauer-Items',
-      customHint: 'Diese Items sind in jeder neuen Packliste automatisch dabei.',
+      customTitle: 'Eigene Items (immer dabei)',
+      customHint: 'Eigene Items, die automatisch in jeder neuen Packliste erscheinen.',
       customPlaceholder: 'z.B. Brille',
       categoryLabel: 'Kategorie',
       add: 'Hinzufügen',
@@ -549,14 +549,13 @@ const de = {
       'Statistisch gesehen packen 84% aller Menschen erst 2h vor Abflug. Du bist nicht sie. 👑',
       'Der Koffer packt sich leider nicht von selbst... ich habs versucht. 🐼',
       'Du könntest alles dort kaufen. Aber du nimmst es mit. Respekt. 🛍️😅',
-      'Fun Fact: Nichts vergessen geht auch – wenn alles eingepackt ist. 🧳',
+      'Hey, wenn du nichts vergisst, hast du alles eingepackt. Gut, gell?! 🧳',
       'Die Alternative wäre gar nicht verreisen... also weiter! 😅',
       // Panda-Fakten
       'Panda-Fakt: Pandas schlafen 14h täglich. Du packst stattdessen. Held! 🐼💤',
-      'Panda-Fakt: Ein Panda frisst ~12kg Bambus pro Tag. Dein Koffer wiegt hoffentlich weniger. 🎍',
+      'Panda-Fakt: Ein Panda frisst ~12kg Bambus pro Tag. Dein Koffer ist hoffentlich leichter. 🎍',
       'Panda-Fakt: Babypandas wiegen 100g bei Geburt – so viel wie ein T-Shirt. Zufall? 🐼👕',
-      'Panda-Fakt: Pandas sind farbenblind für Rot. Aber dein Fortschritt sieht trotzdem grün aus! 🐼',
-      'Panda-Fakt: Pandas können nicht rückwärtslaufen. Du aber schon – und machst trotzdem vorwärts! 🐼🚀',
+      'Wie wärs mit einem Purzelbaum? Das lieben Pandas! 🐼🤸',
       // Urlaubsträume
       'Irgendwo wartet gerade ein Sonnenuntergang auf dich. 🌅',
       'Vorstellung: Sonnencreme auftragen statt Koffer packen... bald! ☀️',

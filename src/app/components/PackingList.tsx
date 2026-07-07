@@ -628,7 +628,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         </div>
 
         {filteredTodoItems.length > 0 && (!todosAllDone || !!searchQuery.trim()) && (
-          <motion.div layoutId="todos-section" layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
+          <motion.div layoutId="todos-section" layout="position" transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
               <button
                 type="button"
@@ -747,7 +747,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
         })}
 
         {filteredTodoItems.length > 0 && todosAllDone && !searchQuery.trim() && (
-          <motion.div layoutId="todos-section" layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
+          <motion.div layoutId="todos-section" layout="position" transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
             <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md overflow-hidden">
               <button
                 type="button"
