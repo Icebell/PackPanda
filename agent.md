@@ -94,6 +94,8 @@ LocalStorage-Keys: `packingListTrips` (gespeicherte Reisen), `packpanda-default-
 
 **Standardliste & Bearbeiten:** `packingData.ts` exportiert `generatePackingList()` (neue Reise), `mergePackingList()` (Bearbeiten ohne Verlust von Gepacktem/Auswahl) und `isItemEligible()`. `DefaultListEditor.tsx` (ViewMode `defaults`) pflegt die Voreinstellungen; `utils/prefs.ts` lädt/speichert sie. PackingList spiegelt den Live-Stand via `onItemsChange` an App zurück.
 
+**Backup:** `utils/backup.ts` (`buildBackup`/`downloadJson`/`parseBackup`) sichert Voreinstellungen + gespeicherte Reisen als JSON-Datei (Export/Import im `DefaultListEditor`). Import ersetzt die Voreinstellungen und merged Reisen per `id`.
+
 ## Kategorien-System
 
 **Zentrale Definition:** `src/app/types/categories.ts`

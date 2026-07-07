@@ -15,6 +15,7 @@ const ja: Translation = {
     edit: '編集',
     ok: 'OK',
     undo: '元に戻す',
+    or: 'または',
 
     history: '履歴',
     pastTrips: 'これまでの旅行',
@@ -70,6 +71,7 @@ const ja: Translation = {
     searchReset: '検索をクリア',
     laterFilter: 'あとで（{{count}}）',
     notNeededFilter: '不要（{{count}}）',
+    hidePackedFilter: '梱包済みを隠す（{{count}}）',
     noResults: '結果なし',
     resultsCount: '{{count}}件ヒット',
     itemsOnLater: 'あとで対応するアイテム{{count}}件',
@@ -146,6 +148,12 @@ const ja: Translation = {
       always: '常に',
       neverAria: '{{name}}：持っていかない',
       alwaysAria: '{{name}}：常に持っていく',
+      backupTitle: 'バックアップと復元',
+      backupHint: '設定と保存した旅行をファイルに書き出せます。再インストールや機種変更でも消えません。',
+      export: 'エクスポート',
+      import: 'インポート',
+      importSuccess: 'バックアップを読み込みました 🎉',
+      importError: 'ファイルを読み込めませんでした。',
     },
   },
 

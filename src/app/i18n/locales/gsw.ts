@@ -16,6 +16,7 @@ const gsw: Translation = {
     edit: 'Bearbeite',
     ok: 'OK',
     undo: 'Rückgängig',
+    or: 'oder',
 
     history: 'Historie',
     pastTrips: 'Bishärigi Reise',
@@ -71,6 +72,7 @@ const gsw: Translation = {
     searchReset: 'Sueche zruggsetze',
     laterFilter: 'Spöter ({{count}})',
     notNeededFilter: 'Bruuchts nöd ({{count}})',
+    hidePackedFilter: 'Ipackts usblände ({{count}})',
     noResults: 'Kei Ergebnis',
     resultsCount: '{{count}} Träffer',
     itemsOnLater: '{{count}} Items uf spöter',
@@ -147,6 +149,12 @@ const gsw: Translation = {
       always: 'Immer',
       neverAria: '{{name}}: nie iipacke',
       alwaysAria: '{{name}}: immer debii',
+      backupTitle: 'Sichere & Widerhärstelle',
+      backupHint: 'Exportier dini Iistellige und gspeicherti Reise as Datei – so gönd si bi ere Neuinstallation oder emene Grätwächsel nöd verlore.',
+      export: 'Exportiere',
+      import: 'Importiere',
+      importSuccess: 'Sicherig importiert 🎉',
+      importError: 'D Datei het nöd chöne gläse werde.',
     },
   },
 

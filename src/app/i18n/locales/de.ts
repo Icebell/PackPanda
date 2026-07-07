@@ -17,6 +17,7 @@ const de = {
     edit: 'Bearbeiten',
     ok: 'OK',
     undo: 'Rückgängig',
+    or: 'oder',
 
     // Navigation
     history: 'Historie',
@@ -78,6 +79,7 @@ const de = {
     searchReset: 'Suche zurücksetzen',
     laterFilter: 'Später ({{count}})',
     notNeededFilter: 'Nicht benötigt ({{count}})',
+    hidePackedFilter: 'Gepackt ausblenden ({{count}})',
     noResults: 'Keine Ergebnisse',
     resultsCount: '{{count}} Treffer',
     itemsOnLater: '{{count}} Items auf später',
@@ -161,6 +163,12 @@ const de = {
       always: 'Immer',
       neverAria: '{{name}}: nie einpacken',
       alwaysAria: '{{name}}: immer dabei',
+      backupTitle: 'Sichern & Wiederherstellen',
+      backupHint: 'Exportiere deine Einstellungen und gespeicherten Reisen als Datei – so gehen sie bei Neuinstallation oder Gerätewechsel nicht verloren.',
+      export: 'Exportieren',
+      import: 'Importieren',
+      importSuccess: 'Sicherung importiert 🎉',
+      importError: 'Datei konnte nicht gelesen werden.',
     },
   },
 

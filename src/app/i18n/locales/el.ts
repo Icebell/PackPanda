@@ -15,6 +15,7 @@ const el: Translation = {
     edit: 'Επεξεργασία',
     ok: 'OK',
     undo: 'Αναίρεση',
+    or: 'ή',
 
     history: 'Ιστορικό',
     pastTrips: 'Προηγούμενα ταξίδια',
@@ -70,6 +71,7 @@ const el: Translation = {
     searchReset: 'Καθαρισμός αναζήτησης',
     laterFilter: 'Αργότερα ({{count}})',
     notNeededFilter: 'Δεν χρειάζεται ({{count}})',
+    hidePackedFilter: 'Απόκρυψη έτοιμων ({{count}})',
     noResults: 'Κανένα αποτέλεσμα',
     resultsCount: '{{count}} αποτελέσματα',
     itemsOnLater: '{{count}} αντικείμενα για αργότερα',
@@ -146,6 +148,12 @@ const el: Translation = {
       always: 'Πάντα',
       neverAria: '{{name}}: ποτέ στη βαλίτσα',
       alwaysAria: '{{name}}: πάντα μαζί',
+      backupTitle: 'Αντίγραφο & επαναφορά',
+      backupHint: 'Εξήγαγε τις ρυθμίσεις και τα αποθηκευμένα ταξίδια σου ως αρχείο – ώστε να μη χαθούν σε επανεγκατάσταση ή αλλαγή συσκευής.',
+      export: 'Εξαγωγή',
+      import: 'Εισαγωγή',
+      importSuccess: 'Το αντίγραφο εισήχθη 🎉',
+      importError: 'Δεν ήταν δυνατή η ανάγνωση του αρχείου.',
     },
   },
 

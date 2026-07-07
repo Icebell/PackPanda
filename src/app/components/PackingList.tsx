@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock, EyeOff, Coffee } from 'lucide-react';
+import { ArrowLeft, ChevronsDown, ChevronsUp, Edit, Save, History, Check, CheckCheck, ChevronDown, ChevronRight, X, ChevronUp, Search, Clock, EyeOff, Coffee } from 'lucide-react';
 import { TripData, PackingItem, ItemStatus, WeatherSnapshot } from '../App';
 import { CategorySection } from './CategorySection';
 import { WeatherForecast } from './WeatherForecast';
@@ -50,6 +50,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const [celebration, setCelebration] = useState<{ message: string; isCompletion: boolean } | null>(null);
   const [showNotNeeded, setShowNotNeeded] = useState(false);
   const [hideNotNeededItems, setHideNotNeededItems] = useState(false);
+  const [hidePackedItems, setHidePackedItems] = useState(false);
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
 
@@ -335,6 +336,10 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     if (hideNotNeededItems && notNeededCount === 0) setHideNotNeededItems(false);
   }, [categoriesWithActive, hideNotNeededItems]);
 
+  useEffect(() => {
+    if (hidePackedItems && stats.packed === 0) setHidePackedItems(false);
+  }, [stats.packed, hidePackedItems]);
+
   // Detect when all items are packed for the first time → big panda celebration
   useEffect(() => {
     const isNowComplete = stats.packed === stats.total && stats.total > 0;
@@ -615,6 +620,19 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               <span>{t('ui.notNeededFilter', { count: categoriesWithActive.filter(c => c.hasActive).reduce((n, c) => n + c.items.filter(i => i.status === 'not-needed').length, 0) })}</span>
             </button>
           )}
+          {stats.packed > 0 && (
+            <button
+              onClick={() => setHidePackedItems(v => !v)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                hidePackedItems
+                  ? 'bg-emerald-500 text-white shadow-sm'
+                  : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+              }`}
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              <span>{t('ui.hidePackedFilter', { count: stats.packed })}</span>
+            </button>
+          )}
           {searchQuery.trim() && (
             <p className="text-xs text-teal-600 dark:text-teal-400 px-1">
               {searchMatchCount === 0 ? t('ui.noResults') : t('ui.resultsCount', { count: searchMatchCount })}
@@ -741,6 +759,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 expandAll={searchQuery.trim() || showLaterOnly ? true : expandAll}
                 isSearchActive={!!searchQuery.trim() || showLaterOnly}
                 hideNotNeededItems={hideNotNeededItems}
+                hidePackedItems={hidePackedItems && !searchQuery.trim() && !showLaterOnly}
               />
             </motion.div>
           );
@@ -832,7 +851,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           </motion.div>
         )}
 
-        {!searchQuery.trim() && filteredCategoriesWithActive.some(c => c.hasActive && c.isFullyPacked) && (
+        {!searchQuery.trim() && !hidePackedItems && filteredCategoriesWithActive.some(c => c.hasActive && c.isFullyPacked) && (
           <div className="flex items-center gap-3 my-6">
             <div className="flex-1 h-px bg-gradient-to-r from-transparent via-cyan-300 to-transparent"></div>
             <span className="text-xs font-bold text-teal-600 tracking-wider px-2">{t('ui.doneDivider')}</span>
@@ -840,7 +859,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
           </div>
         )}
 
-        {filteredCategoriesWithActive.filter(c => c.hasActive && c.isFullyPacked).map(({ category, items: categoryItems }) => (
+        {!hidePackedItems && filteredCategoriesWithActive.filter(c => c.hasActive && c.isFullyPacked).map(({ category, items: categoryItems }) => (
           <motion.div key={category} layout transition={{ type: 'spring', stiffness: 250, damping: 30 }}>
             <CategorySection
               category={category}

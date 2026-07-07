@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, Plus, Trash2, Search, X, Ban, Pin } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Plus, Trash2, Search, X, Ban, Pin, Download, Upload } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { PackingItem } from '../App';
+import { toast } from 'sonner';
+import { PackingItem, SavedTrip } from '../App';
 import { getPackingItems, DefaultListPrefs } from '../utils/packingData';
+import { buildBackup, downloadJson, parseBackup, ParsedBackup } from '../utils/backup';
 import { CATEGORIES, getCategoryIcon, sortCategoriesByOrder } from '../types/categories';
 import { getItemName, getCategoryName } from '../i18n/helpers';
 import { ThemeToggle } from './ThemeToggle';
@@ -12,13 +14,16 @@ interface DefaultListEditorProps {
   prefs: DefaultListPrefs;
   onChange: (prefs: DefaultListPrefs) => void;
   onBack: () => void;
+  savedTrips: SavedTrip[];
+  onImport: (data: ParsedBackup) => void;
 }
 
-export function DefaultListEditor({ prefs, onChange, onBack }: DefaultListEditorProps) {
+export function DefaultListEditor({ prefs, onChange, onBack, savedTrips, onImport }: DefaultListEditorProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
   const [newName, setNewName] = useState('');
   const [newCategory, setNewCategory] = useState('Sonstiges');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const catalog = useMemo(() => getPackingItems().filter(i => i.category !== "To Do's"), []);
 
@@ -89,6 +94,28 @@ export function DefaultListEditor({ prefs, onChange, onBack }: DefaultListEditor
     onChange({ ...prefs, customItems: prefs.customItems.filter(i => i.id !== id) });
   };
 
+  const handleExport = () => {
+    const now = new Date();
+    downloadJson(`packpanda-backup-${now.toISOString().slice(0, 10)}.json`, buildBackup(prefs, savedTrips, now.toISOString()));
+  };
+
+  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // zurücksetzen, damit dieselbe Datei erneut wählbar ist
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        onImport(parseBackup(String(reader.result)));
+        toast(t('ui.defaults.importSuccess'), { icon: '🐼' });
+      } catch {
+        toast(t('ui.defaults.importError'));
+      }
+    };
+    reader.onerror = () => toast(t('ui.defaults.importError'));
+    reader.readAsText(file);
+  };
+
   return (
     <div className="min-h-screen bg-transparent">
       <div className="sticky top-0 bg-gradient-to-r from-cyan-500 to-teal-500 shadow-lg z-10">
@@ -113,6 +140,37 @@ export function DefaultListEditor({ prefs, onChange, onBack }: DefaultListEditor
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
+        {/* Sichern & Wiederherstellen */}
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4">
+          <h2 className="font-semibold text-teal-800 dark:text-teal-200 mb-1">{t('ui.defaults.backupTitle')}</h2>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{t('ui.defaults.backupHint')}</p>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-teal-500 text-white rounded-lg hover:from-cyan-600 hover:to-teal-600 text-sm font-medium"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t('ui.defaults.export')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-gray-700 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-600 text-sm font-medium"
+            >
+              <Upload className="w-4 h-4" />
+              <span>{t('ui.defaults.import')}</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleImportFile}
+              className="hidden"
+            />
+          </div>
+        </div>
+
         {/* Eigene Dauer-Items */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-md p-4">
           <h2 className="font-semibold text-teal-800 dark:text-teal-200 mb-1">{t('ui.defaults.customTitle')}</h2>

@@ -64,9 +64,10 @@ interface CategorySectionProps {
   expandAll?: boolean;
   isSearchActive?: boolean;
   hideNotNeededItems?: boolean;
+  hidePackedItems?: boolean;
 }
 
-export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false, hideNotNeededItems = false }: CategorySectionProps) {
+export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false, hideNotNeededItems = false, hidePackedItems = false }: CategorySectionProps) {
   const { t } = useTranslation();
   const categoryLabel = getCategoryName(t, category);
   const [isAdding, setIsAdding] = useState(false);
@@ -121,7 +122,7 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
   const orderedActiveItems = [
     ...baseOrderedItems.filter(i => i.status === 'pending'),
     ...baseOrderedItems.filter(i => i.status === 'later'),
-    ...baseOrderedItems.filter(i => i.status === 'packed'),
+    ...(hidePackedItems ? [] : baseOrderedItems.filter(i => i.status === 'packed')),
   ];
 
   const handleAddItem = (e: React.FormEvent) => {

@@ -53,6 +53,7 @@ src/
     utils/
       packingData.ts            # Item-Datenbank + Mengen-Logik + generatePackingList/mergePackingList/isItemEligible
       prefs.ts                  # Laden/Speichern der Standardlisten-Voreinstellungen (localStorage)
+      backup.ts                 # Export/Import einer Backup-Datei (Voreinstellungen + Reisen als JSON)
       weatherMock.ts            # Wetter-Mock nach Destination
       openMeteo.ts              # Open-Meteo API-Integration
   styles/
@@ -232,7 +233,9 @@ Formel: `Math.max(1, Math.min(Math.round(duration × factor) + extra, max))`
 ### Suche & Filter
 - Freitext-Suche: filtert Items, klappt Kategorien auf, deaktiviert Auto-Collapse
 - Später-Filter (Clock-Button mit Zahl): zeigt nur `status === 'later'` Items, klappt Kategorien auf
-- Beide Filter deaktivieren die "Fertig gepackt"-Sortierung
+- „Nicht benötigt"-Filter (`hideNotNeededItems`): blendet `not-needed`-Items in Kategorien aus
+- „Gepackt ausblenden"-Filter (`hidePackedItems`): blendet `packed`-Items aus und versteckt die „Fertig gepackt"-Sektion (greift nicht bei aktiver Suche/Später-Filter)
+- Such- und Später-Filter deaktivieren die "Fertig gepackt"-Sortierung
 
 ### Motivation-System
 - Panda-Messages (zufällig, mit 3s Cooldown) – pro Sprache aus `panda.messages` im aktiven Locale (`t('panda.messages', { returnObjects: true })`)
@@ -271,6 +274,11 @@ Erreichbar via Button auf dem Startbildschirm (`TripSetup`, `onShowDefaults`), V
 - **Eigene Dauer-Items** (`customItems`): permanente Items (Name + Kategorie), in jeder neuen Liste dabei.
 - Persistenz: `localStorage["packpanda-default-prefs"]` (`DefaultListPrefs`, `utils/prefs.ts`). Änderungen werden sofort gespeichert.
 - UI-Strings unter `ui.defaults.*` in allen 7 Locales.
+
+### Backup: Export/Import (`utils/backup.ts`)
+Im Standardlisten-Editor („Sichern & Wiederherstellen"). `localStorage` überlebt App-Updates, wird aber bei Deinstallation/Gerätewechsel/Datenlöschung entfernt – daher ein datei-basiertes Backup ohne Server.
+- **Export:** `buildBackup(prefs, trips, exportedAt)` → `downloadJson('packpanda-backup-<YYYY-MM-DD>.json', …)`. Enthält `prefs` **und** alle gespeicherten Reisen.
+- **Import:** `parseBackup(text)` validiert die Datei; `App.handleImportBackup` ersetzt die Voreinstellungen und **merged** Reisen per `id` (Upsert, löscht nichts). Feedback via Sonner-Toast (`ui.defaults.importSuccess/importError`).
 
 ---
 

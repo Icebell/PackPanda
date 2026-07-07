@@ -128,37 +128,46 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory, on
         </p>
 
         {!initialData && (
-          <div className="mt-4 flex flex-col items-center gap-2">
+          <div className="mt-4 flex flex-col items-center gap-3">
             <InstallButton />
-            {onShowHistory && (
-              <button
-                type="button"
-                onClick={onShowHistory}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
-              >
-                <History className="w-4 h-4" />
-                <span className="text-sm font-medium">{t('ui.pastTrips')}</span>
-              </button>
+            {(onShowHistory || onShowDefaults) && (
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {onShowHistory && (
+                  <button
+                    type="button"
+                    onClick={onShowHistory}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <History className="w-4 h-4" />
+                    <span className="text-sm font-medium">{t('ui.pastTrips')}</span>
+                  </button>
+                )}
+                {onShowDefaults && (
+                  <button
+                    type="button"
+                    onClick={onShowDefaults}
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
+                  >
+                    <SlidersHorizontal className="w-4 h-4" />
+                    <span className="text-sm font-medium">{t('ui.defaults.button')}</span>
+                  </button>
+                )}
+              </div>
             )}
-            {onShowDefaults && (
-              <button
-                type="button"
-                onClick={onShowDefaults}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 border-2 border-cyan-300 dark:border-cyan-700 text-teal-700 dark:text-teal-300 rounded-lg hover:bg-cyan-50 dark:hover:bg-gray-700 transition-colors"
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                <span className="text-sm font-medium">{t('ui.defaults.button')}</span>
-              </button>
-            )}
+            <div className="w-full border-t border-teal-300 dark:border-teal-800 mt-1" />
             <button
               type="button"
               onClick={() => onComplete({ destination: '', duration: 7, activities: [] })}
-              className="inline-flex items-center justify-between gap-2 text-sm text-teal-600 hover:text-teal-800 dark:text-teal-400 dark:hover:text-teal-200 py-1 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-dashed border-cyan-400 dark:border-cyan-600 text-teal-700 dark:text-teal-200 hover:bg-cyan-50 dark:hover:bg-gray-700 hover:border-cyan-500 transition-colors text-sm font-semibold"
             >
               <span>{t('ui.continueWithoutDetails')}</span>
-              <span>→</span>
+              <span aria-hidden="true">→</span>
             </button>
-            <div className="w-full border-t border-teal-300 dark:border-teal-800 mt-2" />
+            <div className="w-full flex items-center gap-3 mt-1">
+              <div className="flex-1 h-px bg-teal-300/60 dark:bg-teal-800" />
+              <span className="text-xs text-teal-500 dark:text-teal-500 uppercase tracking-wider">{t('ui.or')}</span>
+              <div className="flex-1 h-px bg-teal-300/60 dark:bg-teal-800" />
+            </div>
           </div>
         )}
       </div>

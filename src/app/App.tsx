@@ -5,6 +5,7 @@ import { TripHistory } from './components/TripHistory';
 import { DefaultListEditor } from './components/DefaultListEditor';
 import { mergePackingList, DefaultListPrefs, EMPTY_PREFS } from './utils/packingData';
 import { loadPrefs, savePrefs } from './utils/prefs';
+import { ParsedBackup } from './utils/backup';
 import type { GeoLocation, DailyForecast } from './utils/openMeteo';
 
 export type ItemStatus = 'pending' | 'packed' | 'later' | 'not-needed';
@@ -71,6 +72,20 @@ export default function App() {
   const updatePrefs = (next: DefaultListPrefs) => {
     setPrefs(next);
     savePrefs(next);
+  };
+
+  // Backup importieren: Voreinstellungen ersetzen, Reisen per ID zusammenführen (nichts löschen).
+  const handleImportBackup = (data: ParsedBackup) => {
+    if (data.prefs) updatePrefs(data.prefs);
+    if (data.trips && data.trips.length) {
+      setSavedTrips(prev => {
+        const byId = new Map(prev.map(trip => [trip.id, trip]));
+        for (const trip of data.trips!) byId.set(trip.id, trip);
+        const merged = [...byId.values()].sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+        localStorage.setItem('packingListTrips', JSON.stringify(merged));
+        return merged;
+      });
+    }
   };
 
   // Live-Stand aus der PackingList spiegeln, damit "Bearbeiten" nie etwas verliert.
@@ -162,6 +177,8 @@ export default function App() {
           prefs={prefs}
           onChange={updatePrefs}
           onBack={() => setViewMode(tripData ? 'packing' : 'setup')}
+          savedTrips={savedTrips}
+          onImport={handleImportBackup}
         />
       )}
 

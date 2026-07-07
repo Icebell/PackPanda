@@ -19,6 +19,7 @@ Pack-Panda ist eine mobile-optimierte PWA, die dir hilft, nichts zu vergessen we
 - 💾 **Auto-Save** – Packliste wird automatisch 1.5s nach jeder Änderung gespeichert
 - ✏️ **Verlustfreies Bearbeiten** – Reisedaten anpassen, ohne bereits Gepacktes/Vorgemerktes oder eigene Items zu verlieren
 - ⚙️ **Standardliste bearbeiten** – Items als „nie brauche ich" oder „immer dabei" (z.B. Brille) markieren + permanente eigene Items festlegen
+- 💾 **Backup (Export/Import)** – Voreinstellungen & gespeicherte Reisen als Datei sichern und wiederherstellen (übersteht Neuinstallation & Gerätewechsel)
 - 🔗 **Verknüpfte Duplikate** – Items, die mehrfach vorkommen (z.B. Powerbank), werden überall gleichzeitig abgehakt
 - 📖 **Historie** – Frühere Reisen laden und weiterbearbeiten
 - 🌴 **Palm-Pattern** – Sanftes Palmen-Emoji-Hintergrundbild

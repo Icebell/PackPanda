@@ -15,6 +15,7 @@ const it: Translation = {
     edit: 'Modifica',
     ok: 'OK',
     undo: 'Annulla',
+    or: 'oppure',
 
     history: 'Cronologia',
     pastTrips: 'Viaggi precedenti',
@@ -70,6 +71,7 @@ const it: Translation = {
     searchReset: 'Cancella ricerca',
     laterFilter: 'Dopo ({{count}})',
     notNeededFilter: 'Non serve ({{count}})',
+    hidePackedFilter: 'Nascondi fatti ({{count}})',
     noResults: 'Nessun risultato',
     resultsCount: '{{count}} risultati',
     itemsOnLater: '{{count}} articoli per dopo',
@@ -146,6 +148,12 @@ const it: Translation = {
       always: 'Sempre',
       neverAria: '{{name}}: non mettere mai',
       alwaysAria: '{{name}}: porta sempre',
+      backupTitle: 'Backup e ripristino',
+      backupHint: 'Esporta le tue impostazioni e i viaggi salvati come file – così non vanno persi in caso di reinstallazione o cambio dispositivo.',
+      export: 'Esporta',
+      import: 'Importa',
+      importSuccess: 'Backup importato 🎉',
+      importError: 'Impossibile leggere il file.',
     },
   },
 
