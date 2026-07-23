@@ -419,6 +419,13 @@ const de = {
     'motorcycle-visor-spray': 'Anti-Beschlag-Spray (Visier)',
     'motorcycle-helmet-cleaner': 'Helm-Reiniger',
     'motorcycle-buff': 'Buff / Multifunktionstuch',
+    'motorcycle-helmet-lock': 'Helmschloss',
+    'motorcycle-phone-rain-cover': 'Regenhülle Handy',
+    'motorcycle-eye-drops': 'Augentropfen',
+    'motorcycle-visor-repellent': 'Visier-Wasserabperlspray',
+    'motorcycle-chain-spray': 'Kettenspray',
+    'motorcycle-luggage-bag': 'Gepäck-/Hecktasche',
+    'motorcycle-velcro-straps': 'Klettbänder',
     // Auto/Roadtrip
     'roadtrip-snacks': 'Snacks/Proviant',
     'roadtrip-cooler': 'Kühlbox',

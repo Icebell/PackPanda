@@ -219,6 +219,13 @@ export function getPackingItems(): PackingItem[] {
     { id: 'motorcycle-visor-spray', name: 'Anti-Beschlag-Spray (Visier)', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-helmet-cleaner', name: 'Helm-Reiniger', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
     { id: 'motorcycle-buff', name: 'Buff / Multifunktionstuch', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-helmet-lock', name: 'Helmschloss', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-phone-rain-cover', name: 'Regenhülle Handy', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-eye-drops', name: 'Augentropfen', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-visor-repellent', name: 'Visier-Wasserabperlspray', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-chain-spray', name: 'Kettenspray', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-luggage-bag', name: 'Gepäck-/Hecktasche', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
+    { id: 'motorcycle-velcro-straps', name: 'Klettbänder', category: 'Motorrad', status: 'pending', activities: [], weather: 'all', transport: 'motorcycle' },
 
     // Auto/Roadtrip
     { id: 'roadtrip-snacks', name: 'Snacks/Proviant', category: 'Auto/Roadtrip', status: 'pending', activities: [], weather: 'all', transport: 'car' },
