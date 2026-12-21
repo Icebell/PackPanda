@@ -12,7 +12,7 @@ COPY . .
 RUN pnpm build
 
 # Production stage
-FROM nginx:stable-alpine AS production
+FROM nginx:1.30.9-alpine AS production
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80
