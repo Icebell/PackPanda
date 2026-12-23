@@ -175,7 +175,7 @@ export default function App() {
               setCurrentWeatherCondition(weather);
               setCurrentWeatherSnapshot(undefined);
             }
-            setCurrentItems(mergePackingList(items, data, weather, prefs));
+            setCurrentItems(mergePackingList(items, data, weather, prefs, tripData));
             setTripData(data);
             setViewMode('packing');
           }}

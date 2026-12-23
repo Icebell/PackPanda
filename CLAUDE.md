@@ -269,7 +269,8 @@ Beim Speichern der bearbeiteten Reisedaten (`App`, ViewMode `editing`) wird `mer
 - `packed` / `later` bleiben **immer** aktiv (nie Verlust von Gepacktem/Vorgemerktem).
 - `not-needed` bleibt deaktiviert (ausser als „immer dabei" markiert).
 - Nur unangetastete `pending`-Items werden nach neuer Eignung neu bewertet.
-- Eigene Items (`custom-*`) und permanente Pref-Items bleiben erhalten; Mengen skalierender Items werden auf die neue Dauer aktualisiert.
+- Eigene Items (`custom-*`) gehen nie verloren. Unangetastete (`pending`) werden aber `not-needed`, wenn ihre Kategorie nicht mehr zur Reise passt (`isCategoryRelevant`). Von Hand in eine schon vorher unpassende Kategorie gelegte Items bleiben aktiv.
+- Mengen skalierender Items werden auf die neue Dauer aktualisiert.
 
 ### Verknüpfte Duplikate (`linkKey`)
 Items, die an mehreren Orten vorkommen (z.B. Powerbank in *Technik* und *Zug*), teilen sich einen `linkKey`. `updateItemStatus` propagiert den Status auf alle Items mit gleichem `linkKey` (deaktivierte werden nicht wiederbelebt). Aktuelle Keys: `powerbank`, `ebook`, `luggage-lock`, `blister-plaster`, `water-bottle`.
@@ -278,7 +279,7 @@ Items, die an mehreren Orten vorkommen (z.B. Powerbank in *Technik* und *Zug*), 
 Erreichbar via Button auf dem Startbildschirm (`TripSetup`, `onShowDefaults`), ViewMode `defaults`.
 - **Nie** (`neverItems`): Item erscheint nie in neuen Listen.
 - **Immer** (`alwaysItems`): Item erscheint immer (z.B. Brille), unabhängig von Aktivität/Wetter.
-- **Eigene Dauer-Items** (`customItems`): permanente Items (Name + Kategorie), in jeder neuen Liste dabei.
+- **Eigene Dauer-Items** (`customItems`): permanente Items (Name + Kategorie), in jeder neuen Liste enthalten. Aktiv nur, wenn ihre Kategorie zur Reise passt (`isCategoryRelevant`: mind. ein Katalog-Item der Kategorie ist geeignet), sonst `not-needed`.
 - Persistenz: `localStorage["packpanda-default-prefs"]` (`DefaultListPrefs`, `utils/prefs.ts`). Änderungen werden sofort gespeichert.
 - UI-Strings unter `ui.defaults.*` in allen 7 Locales.
 
