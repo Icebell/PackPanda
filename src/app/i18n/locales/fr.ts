@@ -115,6 +115,7 @@ const fr: Translation = {
     weatherWhich: 'Quel « {{destination}} » veux-tu dire ?',
     weatherToday: 'Aujourd’hui',
     weatherForecastDays: 'Prévisions sur {{count}} jours',
+    rainHint: 'Pluie annoncée',
     weatherRainDays: '{{count}}× pluie',
     weatherCollapseAria: 'Replier les prévisions météo',
     weatherExpandAria: 'Déplier les prévisions météo',

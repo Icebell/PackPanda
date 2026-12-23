@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-  searchLocations, fetchForecast, conditionForLocation,
+  searchLocations, fetchForecast, conditionForLocation, isRainCode, isRainExpected, todayIso,
   type GeoLocation, type DailyForecast,
 } from '../utils/openMeteo';
 import { dateLocale } from '../i18n';
@@ -14,6 +14,7 @@ import { dateLocale } from '../i18n';
 interface WeatherForecastProps {
   destination: string;
   startDate?: string;
+  endDate?: string;
   duration: number;
   initialData?: { location: GeoLocation; forecasts: DailyForecast[] };
   onWeatherResolved?: (condition: 'cold' | 'warm' | 'rain' | null) => void;
@@ -29,10 +30,6 @@ interface WeatherState {
   location?: GeoLocation;
 }
 
-function isRainCode(code: number): boolean {
-  return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code === 95 || code === 96 || code === 99;
-}
-
 // Open-Meteo WMO codes: 0-3, 45, 48, 51-57, 61-67, 71-77, 80-82, 85-86, 95, 96, 99
 function wmoToIcon(code: number, tempMax: number): LucideIcon {
   if (code === 95 || code === 96 || code === 99) return CloudLightning;
@@ -46,15 +43,15 @@ function wmoToIcon(code: number, tempMax: number): LucideIcon {
 
 function toDayLabel(dateStr: string, index: number, startDate: string | undefined, todayLabel: string): string {
   const date = new Date(dateStr + 'T12:00:00');
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
   if (index === 0 && (startDate ?? today) === today) return todayLabel;
   return date.toLocaleDateString(dateLocale(), { weekday: 'short' });
 }
 
-export function WeatherForecast({ destination, startDate, duration, initialData, onWeatherResolved, onWeatherLoaded }: WeatherForecastProps) {
+export function WeatherForecast({ destination, startDate, endDate, duration, initialData, onWeatherResolved, onWeatherLoaded }: WeatherForecastProps) {
   const { t } = useTranslation();
   const [state, setState] = useState<WeatherState>(() =>
-    initialData ? { status: 'loaded', ...initialData } : { status: 'loading' }
+    initialData?.forecasts.length ? { status: 'loaded', ...initialData } : { status: 'loading' }
   );
   const [isExpanded, setIsExpanded] = useState(true);
   const onResolvedRef = useRef(onWeatherResolved);
@@ -62,8 +59,8 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
   useEffect(() => { onResolvedRef.current = onWeatherResolved; });
   useEffect(() => { onLoadedRef.current = onWeatherLoaded; });
 
-  const loadForecast = async (location: GeoLocation, isCancelled: () => boolean) => {
-    setState({ status: 'loading' });
+  const loadForecast = async (location: GeoLocation, isCancelled: () => boolean, fallback?: DailyForecast[]) => {
+    if (!fallback?.length) setState({ status: 'loading' });
     try {
       const forecasts = await fetchForecast(
         location.latitude,
@@ -77,23 +74,30 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
       onLoadedRef.current?.({ location, forecasts });
     } catch {
       if (isCancelled()) return;
+      // Beim Erneuern (z.B. offline) die gespeicherte Vorhersage stehen lassen.
+      if (fallback?.length) return;
       setState({ status: 'error' });
       // Ohne Vorhersage (z.B. Reise in ferner Zukunft) zählt trotzdem die Jahreszeit am Ort.
       onResolvedRef.current?.(conditionForLocation(location.latitude, startDate, []));
+      // Den gewählten Ort trotzdem merken, damit später nur noch die Vorhersage geladen werden muss.
+      onLoadedRef.current?.({ location, forecasts: [] });
     }
   };
 
-  // Skip the initial fetch when restoring from saved data; re-fetch on destination/date change
-  const skipFetch = useRef(!!initialData);
+  // Gespeicherte Vorhersage beim Öffnen erneuern, ausser die Reise ist schon vorbei.
+  const restored = useRef(initialData);
 
   useEffect(() => {
-    if (skipFetch.current) {
-      skipFetch.current = false;
-      return;
-    }
-
     let cancelled = false;
     const isCancelled = () => cancelled;
+
+    const saved = restored.current;
+    restored.current = undefined;
+    if (saved) {
+      const isOver = !!endDate && endDate < todayIso();
+      if (!isOver || !saved.forecasts.length) loadForecast(saved.location, isCancelled, saved.forecasts);
+      return () => { cancelled = true; };
+    }
 
     const run = async () => {
       setState({ status: 'loading' });
@@ -210,7 +214,7 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
           {isExpanded && (
             <span className="text-xs text-cyan-100">{t('ui.weatherForecastDays', { count: forecasts.length })}</span>
           )}
-          {rainDays >= 2 && (
+          {isRainExpected(forecasts) && (
             <span className="text-xs bg-blue-500/40 text-white rounded-full px-2 py-0.5 flex items-center gap-1">
               🌧️ {t('ui.weatherRainDays', { count: rainDays })}
             </span>

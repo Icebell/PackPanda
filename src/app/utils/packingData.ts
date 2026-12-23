@@ -358,6 +358,11 @@ export const QUANTITY_BY_DURATION: Record<string, { factor: number; max: number;
   'pants':      { factor: 0.34, max: 5  },
 };
 
+/** Items, die bei angesagtem Regen in der Liste hervorgehoben werden. */
+export const RAIN_ITEMS = new Set([
+  'rain-jacket', 'misc-umbrella', 'motorcycle-rain', 'motorcycle-phone-rain-cover', 'foot-rain-poncho', 'foot-rain-cover',
+]);
+
 type WeatherCond = 'cold' | 'warm' | 'rain' | undefined;
 
 /** Persönliche Voreinstellungen für die Standardpackliste (localStorage, siehe utils/prefs.ts). */
@@ -482,5 +487,19 @@ export function mergePackingList(existing: PackingItem[], tripData: TripData, we
     .filter(c => !keptIds.has(c.id) && !catalogIds.has(c.id))
     .map(c => ({ ...c, status: prefCustomStatus(c, tripData, weatherCondition) }));
 
-  return [...merged, ...keptCustoms, ...newPrefCustoms];
+  // Von Hand geänderte Reihenfolge beibehalten, neue Items kommen ans Ende.
+  const position = new Map(existing.map((item, index) => [item.id, index]));
+  const positionOf = (item: PackingItem) => position.get(item.id) ?? existing.length;
+  return [...merged, ...keptCustoms, ...newPrefCustoms].sort((a, b) => positionOf(a) - positionOf(b));
+}
+
+/** Ordnet die Items einer Kategorie nach `orderedIds`; alle anderen behalten ihren Platz. */
+export function reorderItems(items: PackingItem[], category: string, orderedIds: string[]): PackingItem[] {
+  const rank = new Map(orderedIds.map((id, index) => [id, index]));
+  const isAffected = (item: PackingItem) => item.category === category && rank.has(item.id);
+  const affected = items.filter(isAffected);
+  const sorted = [...affected].sort((a, b) => rank.get(a.id)! - rank.get(b.id)!);
+  if (sorted.every((item, index) => item === affected[index])) return items;
+  let next = 0;
+  return items.map(item => (isAffected(item) ? sorted[next++] : item));
 }

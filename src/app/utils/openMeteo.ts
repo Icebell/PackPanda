@@ -40,6 +40,22 @@ export async function searchLocations(query: string): Promise<GeoLocation[]> {
   }));
 }
 
+export function isRainCode(code: number): boolean {
+  return (code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code === 95 || code === 96 || code === 99;
+}
+
+/** Regen ist ein Thema ab zwei Regentagen oder wenn es an mindestens der Hälfte der Tage regnet. */
+export function isRainExpected(forecasts: DailyForecast[]): boolean {
+  const rainDays = forecasts.filter(f => isRainCode(f.weatherCode)).length;
+  return rainDays >= 2 || (rainDays > 0 && rainDays >= forecasts.length / 2);
+}
+
+/** Heutiges Datum (YYYY-MM-DD) in der Zeitzone des Geräts. */
+export function todayIso(): string {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+}
+
 function wmoToCondition(code: number, tempMax: number): 'cold' | 'warm' | 'rain' {
   const isWet =
     (code >= 51 && code <= 67) ||
@@ -62,7 +78,7 @@ export async function fetchForecast(
   url.searchParams.set('timezone', 'auto');
 
   const clampedDays = Math.min(days, 16);
-  const today = new Date().toISOString().split('T')[0];
+  const today = todayIso();
 
   if (startDate && startDate > today) {
     const end = new Date(startDate);

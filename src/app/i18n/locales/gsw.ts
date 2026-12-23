@@ -116,6 +116,7 @@ const gsw: Translation = {
     weatherWhich: 'Weles „{{destination}}" meinsch gnau?',
     weatherToday: 'Hüt',
     weatherForecastDays: '{{count}}-Täg Vorhersag',
+    rainHint: 'Räge aagseit',
     weatherRainDays: '{{count}}× Räge',
     weatherCollapseAria: 'Wättervorhersag iiklappe',
     weatherExpandAria: 'Wättervorhersag uufklappe',

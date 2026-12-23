@@ -129,6 +129,7 @@ const de = {
     weatherWhich: 'Welches „{{destination}}" meinst du?',
     weatherToday: 'Heute',
     weatherForecastDays: '{{count}}-Tage Vorhersage',
+    rainHint: 'Regen angesagt',
     weatherRainDays: '{{count}}× Regen',
     weatherCollapseAria: 'Wettervorhersage einklappen',
     weatherExpandAria: 'Wettervorhersage ausklappen',

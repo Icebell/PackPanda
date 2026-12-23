@@ -115,6 +115,7 @@ const it: Translation = {
     weatherWhich: 'Quale “{{destination}}” intendi?',
     weatherToday: 'Oggi',
     weatherForecastDays: 'Previsioni a {{count}} giorni',
+    rainHint: 'Pioggia prevista',
     weatherRainDays: '{{count}}× pioggia',
     weatherCollapseAria: 'Comprimi le previsioni meteo',
     weatherExpandAria: 'Espandi le previsioni meteo',

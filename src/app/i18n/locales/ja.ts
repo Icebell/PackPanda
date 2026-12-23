@@ -115,6 +115,7 @@ const ja: Translation = {
     weatherWhich: 'どの「{{destination}}」ですか？',
     weatherToday: '今日',
     weatherForecastDays: '{{count}}日間の予報',
+    rainHint: '雨の予報',
     weatherRainDays: '雨{{count}}日',
     weatherCollapseAria: '天気予報を折りたたむ',
     weatherExpandAria: '天気予報を展開',

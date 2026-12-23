@@ -11,8 +11,9 @@ import { LanguageSelector } from './LanguageSelector';
 import { InstallButton } from './InstallButton';
 import { FeedbackButton } from './FeedbackButton';
 import { PandaCelebration } from './PandaCelebration';
-import { generatePackingList, applyWeatherChange, DefaultListPrefs, EMPTY_PREFS } from '../utils/packingData';
+import { generatePackingList, applyWeatherChange, reorderItems, DefaultListPrefs, EMPTY_PREFS } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
+import { isRainExpected } from '../utils/openMeteo';
 import { sortCategoriesByOrder, getCategoryGroup } from '../types/categories';
 import { dateLocale } from '../i18n';
 import { getItemName, getCategoryName, getCategoryGroupLabel } from '../i18n/helpers';
@@ -27,7 +28,7 @@ interface PackingListProps {
   onSave: (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => void;
   onShowHistory: () => void;
   prefs?: DefaultListPrefs;
-  onItemsChange?: (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain') => void;
+  onItemsChange?: (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => void;
 }
 
 export function PackingList({ tripData, initialItems = [], initialWeatherCondition, initialWeatherSnapshot, onReset, onEdit, onSave, onShowHistory, prefs = EMPTY_PREFS, onItemsChange }: PackingListProps) {
@@ -44,6 +45,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     () => initialWeatherCondition ?? getWeatherMock(tripData.destination, tripData.startDate).condition,
   );
   const hasUserInteracted = useRef(false);
+  const initialItemsRef = useRef(initialItems);
+  const initialSnapshotRef = useRef(initialWeatherSnapshot);
   const lastMessageTimeRef = useRef(0);
   const shownMilestonesRef = useRef(new Set<string>());
   const wasCompleteRef = useRef(false);
@@ -136,8 +139,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   const onItemsChangeRef = useRef(onItemsChange);
   onItemsChangeRef.current = onItemsChange;
   useEffect(() => {
-    onItemsChangeRef.current?.(items, weatherCondition);
-  }, [items, weatherCondition]);
+    onItemsChangeRef.current?.(items, weatherCondition, weatherSnapshot);
+  }, [items, weatherCondition, weatherSnapshot]);
 
   const updateItemStatus = (itemId: string, status: ItemStatus) => {
     hasUserInteracted.current = true;
@@ -189,6 +192,13 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
     setItems(prev => prev.filter(item => item.id !== itemId));
   };
 
+  const reorderCategory = (category: string, orderedIds: string[]) => {
+    const reordered = reorderItems(items, category, orderedIds);
+    if (reordered === items) return;
+    hasUserInteracted.current = true;
+    setItems(reordered);
+  };
+
   const updateItemQuantity = (itemId: string, quantity: number) => {
     hasUserInteracted.current = true;
     setItems(prev => prev.map(item => item.id === itemId ? { ...item, quantity } : item));
@@ -220,6 +230,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
       ));
     }
   };
+
+  const rainExpected = isRainExpected(weatherSnapshot?.forecasts ?? []);
 
   const todoItems = useMemo(() => {
     return items.filter(item => item.category === 'To Do\'s');
@@ -350,11 +362,12 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
   }, [stats.packed, stats.total]);
 
   useEffect(() => {
-    if (!hasUserInteracted.current) return;
-    const timer = setTimeout(() => {
-      onSaveRef.current(items, weatherCondition, weatherSnapshot);
-    }, 1500);
-    return () => clearTimeout(timer);
+    // Sofort speichern: eine Verzögerung verliert die letzte Änderung beim Verlassen der Liste.
+    // Unverändert geöffnete Reisen und unberührte Listen ohne Reiseziel werden nicht gespeichert.
+    const isUnchanged = items === initialItemsRef.current && weatherSnapshot === initialSnapshotRef.current;
+    if (items.length === 0 || isUnchanged) return;
+    if (!hasUserInteracted.current && !tripData.destination) return;
+    onSaveRef.current(items, weatherCondition, weatherSnapshot);
   }, [items, weatherCondition, weatherSnapshot]);
 
   const expandAllMountedRef = useRef(false);
@@ -472,6 +485,7 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               <WeatherForecast
                 destination={tripData.destination}
                 startDate={tripData.startDate}
+                endDate={tripData.endDate}
                 duration={tripData.duration}
                 initialData={initialWeatherSnapshot}
                 onWeatherResolved={(condition) => {
@@ -758,6 +772,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
+                onReorder={reorderCategory}
+                rainExpected={rainExpected}
                 expandAll={searchQuery.trim() || showLaterOnly ? true : expandAll}
                 isSearchActive={!!searchQuery.trim() || showLaterOnly}
                 hideNotNeededItems={hideNotNeededItems}
@@ -871,6 +887,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
               onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
               onAddItem={addCustomItem}
               onDeleteItem={deleteItem}
+              onReorder={reorderCategory}
+              rainExpected={rainExpected}
               expandAll={searchQuery.trim() ? true : expandAll}
             />
           </motion.div>
@@ -895,6 +913,8 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 onToggleCategoryNotNeeded={toggleCategoryNotNeeded}
                 onAddItem={addCustomItem}
                 onDeleteItem={deleteItem}
+                onReorder={reorderCategory}
+                rainExpected={rainExpected}
                 isDisabled
                 expandAll={expandAll}
               />
