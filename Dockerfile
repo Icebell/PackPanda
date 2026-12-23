@@ -1,5 +1,5 @@
 # Build stage
-FROM node:22.13-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 # Install pnpm and install dependencies
@@ -13,6 +13,8 @@ RUN pnpm build
 
 # Production stage
 FROM nginx:1.30.9-alpine AS production
+# Pull in Alpine package fixes released after the base image was built
+RUN apk upgrade --no-cache
 COPY --from=builder /app/dist /usr/share/nginx/html
 
 EXPOSE 80
