@@ -48,6 +48,22 @@ function toDayLabel(dateStr: string, index: number, startDate: string | undefine
   return date.toLocaleDateString(dateLocale(), { weekday: 'short' });
 }
 
+function DataCredit() {
+  const { t } = useTranslation();
+  const link = (href: string, label: string) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
+      {label}
+    </a>
+  );
+  return (
+    <p className="text-[10px] text-cyan-100">
+      {t('ui.weatherCredit')}: {link('https://open-meteo.com/', 'Open-Meteo.com')}
+      {' · '}{t('ui.placesCredit')}: {link('https://www.geonames.org/', 'GeoNames')}
+      {' · '}{link('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}
+    </p>
+  );
+}
+
 export function WeatherForecast({ destination, startDate, endDate, duration, initialData, onWeatherResolved, onWeatherLoaded }: WeatherForecastProps) {
   const { t } = useTranslation();
   const [state, setState] = useState<WeatherState>(() =>
@@ -188,6 +204,9 @@ export function WeatherForecast({ destination, startDate, endDate, duration, ini
         >
           {t('ui.weatherSkip')}
         </button>
+        <div className="mt-2">
+          <DataCredit />
+        </div>
       </div>
     );
   }
@@ -252,6 +271,10 @@ export function WeatherForecast({ destination, startDate, endDate, duration, ini
           </div>
         </div>
       )}
+
+      <div className="px-4 pb-2">
+        <DataCredit />
+      </div>
     </div>
   );
 }

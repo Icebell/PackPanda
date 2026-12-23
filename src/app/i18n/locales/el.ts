@@ -43,6 +43,7 @@ const el: Translation = {
     createList: 'Δημιουργία λίστας',
     saveChanges: 'Αποθήκευση αλλαγών',
     supportApp: 'Αν σου αρέσει η εφαρμογή:',
+    licenses: 'Άδειες',
     buyMeACoffee: 'Buy me a coffee',
 
     day_one: '{{count}} ημέρα',
@@ -119,6 +120,8 @@ const el: Translation = {
     weatherRainDays: '{{count}}× βροχή',
     weatherCollapseAria: 'Σύμπτυξη πρόγνωσης καιρού',
     weatherExpandAria: 'Άνοιγμα πρόγνωσης καιρού',
+    weatherCredit: 'Δεδομένα καιρού',
+    placesCredit: 'Τοποθεσίες',
 
     themeLight: 'Ενεργοποίηση φωτεινής λειτουργίας',
     themeDark: 'Ενεργοποίηση σκοτεινής λειτουργίας',

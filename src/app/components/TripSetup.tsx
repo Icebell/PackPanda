@@ -398,6 +398,14 @@ export function TripSetup({ onComplete, initialData, onCancel, onShowHistory, on
             <Coffee className="w-4 h-4" />
             <span>Buy me a coffee</span>
           </a>
+          <a
+            href="/third-party-licenses.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-gray-500 dark:text-gray-400 underline underline-offset-2 hover:text-gray-700 dark:hover:text-gray-200"
+          >
+            {t('ui.licenses')}
+          </a>
         </div>
       )}
     </div>

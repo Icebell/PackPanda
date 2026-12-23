@@ -433,6 +433,14 @@ Jeder Merge auf `main` veröffentlicht automatisch eine neue Patch-Version nach 
 
 ---
 
+## Lizenz & Quellenangaben
+
+- Der Code steht unter der MIT-Lizenz (`LICENSE`). Quellen von Daten, Bildern und Vorlagen stehen in `ATTRIBUTIONS.md`.
+- `scripts/third-party-licenses.ts` schreibt bei jedem Build `third-party-licenses.txt` (`ATTRIBUTIONS.md` + Lizenztexte aller ausgelieferten Pakete), verlinkt auf dem Startbildschirm. Hat ein neues Paket keinen Lizenztext, schlägt der Build fehl.
+- Der Hinweis auf Open-Meteo und GeoNames in `WeatherForecast` ist Pflicht (CC BY 4.0) und muss überall stehen, wo Wetterdaten sichtbar sind.
+
+---
+
 ## Bekannte Konventionen
 
 - Kommentare nur bei nicht-offensichtlicher Logik
