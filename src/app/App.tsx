@@ -163,7 +163,7 @@ export default function App() {
         <TripSetup
           onComplete={(data) => {
             // Bestehende Auswahl/Status erhalten und mit neuen Reisedaten zusammenführen.
-            setCurrentItems(mergePackingList(currentItems, data, currentWeatherCondition, prefs));
+            setCurrentItems(mergePackingList(currentItems, data, currentWeatherCondition, prefs, tripData));
             setTripData(data);
             setViewMode('packing');
           }}

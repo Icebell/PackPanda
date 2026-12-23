@@ -362,7 +362,7 @@ type WeatherCond = 'cold' | 'warm' | 'rain' | undefined;
 export interface DefaultListPrefs {
   neverItems: string[];        // Katalog-IDs, die nie erscheinen sollen
   alwaysItems: string[];       // Katalog-IDs, die immer erscheinen sollen (z.B. Brille)
-  customItems: PackingItem[];  // permanente eigene Items in jeder neuen Liste
+  customItems: PackingItem[];  // permanente eigene Items, aktiv sobald ihre Kategorie zur Reise passt
 }
 
 export const EMPTY_PREFS: DefaultListPrefs = { neverItems: [], alwaysItems: [], customItems: [] };
@@ -390,6 +390,20 @@ export function isItemEligible(item: PackingItem, tripData: TripData, weatherCon
   return isActivityMatch && isWeatherMatch && isGenderMatch && isTransportMatch;
 }
 
+/**
+ * Ob eine Kategorie zur Reise passt, d.h. mindestens ein Katalog-Item darin geeignet ist.
+ * Voreinstellungen (nie/immer) zählen bewusst nicht mit. Kategorien ohne Katalog-Items gelten als passend.
+ */
+export function isCategoryRelevant(category: string, tripData: TripData, weatherCondition: WeatherCond): boolean {
+  const catalogItems = getPackingItems().filter(i => i.category === category);
+  return catalogItems.length === 0 || catalogItems.some(i => isItemEligible(i, tripData, weatherCondition));
+}
+
+/** Startstatus eines permanenten eigenen Items: nur aktiv, wenn seine Kategorie zur Reise passt. */
+function prefCustomStatus(item: PackingItem, tripData: TripData, weatherCondition: WeatherCond): ItemStatus {
+  return isCategoryRelevant(item.category, tripData, weatherCondition) ? 'pending' : 'not-needed';
+}
+
 /** Erstellt eine frische Packliste für eine neue Reise (inkl. permanenter eigener Items). */
 export function generatePackingList(tripData: TripData, weatherCondition: WeatherCond, prefs: DefaultListPrefs = EMPTY_PREFS): PackingItem[] {
   const base = getPackingItems().map(item => ({
@@ -397,7 +411,7 @@ export function generatePackingList(tripData: TripData, weatherCondition: Weathe
     status: (isItemEligible(item, tripData, weatherCondition, prefs) ? 'pending' : 'not-needed') as ItemStatus,
     quantity: quantityFor(item, tripData),
   }));
-  const customs = prefs.customItems.map(c => ({ ...c, status: 'pending' as ItemStatus }));
+  const customs = prefs.customItems.map(c => ({ ...c, status: prefCustomStatus(c, tripData, weatherCondition) }));
   return [...base, ...customs];
 }
 
@@ -405,8 +419,9 @@ export function generatePackingList(tripData: TripData, weatherCondition: Weathe
  * Führt eine bestehende Liste mit geänderten Reisedaten zusammen, OHNE Auswahl/Status zu verlieren.
  * Regel ("immer behalten"): gepackte & später-Items bleiben immer aktiv; deaktivierte bleiben deaktiviert
  * (ausser als "immer dabei" markiert); nur unangetastete pending-Items werden neu nach Eignung bewertet.
+ * Eigene Items richten sich dabei nach ihrer Kategorie; `previousTrip` sind die Reisedaten vor der Bearbeitung.
  */
-export function mergePackingList(existing: PackingItem[], tripData: TripData, weatherCondition: WeatherCond, prefs: DefaultListPrefs = EMPTY_PREFS): PackingItem[] {
+export function mergePackingList(existing: PackingItem[], tripData: TripData, weatherCondition: WeatherCond, prefs: DefaultListPrefs = EMPTY_PREFS, previousTrip?: TripData): PackingItem[] {
   const existingById = new Map(existing.map(i => [i.id, i]));
   const catalog = getPackingItems();
   const catalogIds = new Set(catalog.map(c => c.id));
@@ -432,12 +447,18 @@ export function mergePackingList(existing: PackingItem[], tripData: TripData, we
     return { ...item, status: (eligible ? 'pending' : 'not-needed') as ItemStatus, quantity };
   });
 
-  // Eigene Items (custom-*) und permanente Pref-Items erhalten bleiben unangetastet.
-  const keptCustoms = existing.filter(i => !catalogIds.has(i.id));
+  // Eigene Items gehen nie verloren, unangetastete werden aber mit ihrer Kategorie ausgeblendet.
+  // Von Hand in eine schon vorher unpassende Kategorie gelegte Items bleiben aktiv (bewusste Wahl).
+  const keptCustoms = existing.filter(i => !catalogIds.has(i.id)).map(item => {
+    if (item.status !== 'pending' || isCategoryRelevant(item.category, tripData, weatherCondition)) return item;
+    const isPermanent = item.id.startsWith('custom-pref-');
+    const wasRelevant = !!previousTrip && isCategoryRelevant(item.category, previousTrip, weatherCondition);
+    return isPermanent || wasRelevant ? { ...item, status: 'not-needed' as ItemStatus } : item;
+  });
   const keptIds = new Set(keptCustoms.map(i => i.id));
   const newPrefCustoms = prefs.customItems
     .filter(c => !keptIds.has(c.id) && !catalogIds.has(c.id))
-    .map(c => ({ ...c, status: 'pending' as ItemStatus }));
+    .map(c => ({ ...c, status: prefCustomStatus(c, tripData, weatherCondition) }));
 
   return [...merged, ...keptCustoms, ...newPrefCustoms];
 }
