@@ -11,7 +11,7 @@ import { LanguageSelector } from './LanguageSelector';
 import { InstallButton } from './InstallButton';
 import { FeedbackButton } from './FeedbackButton';
 import { PandaCelebration } from './PandaCelebration';
-import { generatePackingList, DefaultListPrefs, EMPTY_PREFS } from '../utils/packingData';
+import { generatePackingList, applyWeatherChange, DefaultListPrefs, EMPTY_PREFS } from '../utils/packingData';
 import { getWeatherMock } from '../utils/weatherMock';
 import { sortCategoriesByOrder, getCategoryGroup } from '../types/categories';
 import { dateLocale } from '../i18n';
@@ -475,7 +475,9 @@ export function PackingList({ tripData, initialItems = [], initialWeatherConditi
                 duration={tripData.duration}
                 initialData={initialWeatherSnapshot}
                 onWeatherResolved={(condition) => {
-                  if (condition !== null) setWeatherCondition(condition);
+                  if (condition === null || condition === weatherCondition) return;
+                  setItems(prev => applyWeatherChange(prev, tripData, weatherCondition, condition, prefs));
+                  setWeatherCondition(condition);
                 }}
                 onWeatherLoaded={(snapshot) => setWeatherSnapshot(snapshot)}
               />

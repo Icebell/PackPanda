@@ -1,3 +1,5 @@
+import { isColdSeason, isWarmAllYear } from './season';
+
 export interface GeoLocation {
   id: number;
   name: string;
@@ -90,8 +92,17 @@ export async function fetchForecast(
   });
 }
 
-export function dominantCondition(forecasts: DailyForecast[]): 'cold' | 'warm' | 'rain' {
-  const counts = { cold: 0, warm: 0, rain: 0 };
-  for (const f of forecasts) counts[f.condition]++;
-  return (Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]) as 'cold' | 'warm' | 'rain';
+/**
+ * Bestimmt Winter- oder Sommerkachel für einen bekannten Ort. Herbst/Winter ergibt immer "cold",
+ * sonst entscheidet die Vorhersage. null = keine neue Erkenntnis, bisherige Annahme behalten.
+ */
+export function conditionForLocation(
+  latitude: number,
+  startDate: string | undefined,
+  forecasts: DailyForecast[],
+): 'cold' | 'warm' | null {
+  if (isColdSeason(startDate, latitude)) return 'cold';
+  if (forecasts.length === 0) return latitude < 0 || isWarmAllYear(latitude) ? 'warm' : null;
+  const coldDays = forecasts.filter(f => f.tempMax < 12).length;
+  return coldDays > forecasts.length / 2 ? 'cold' : 'warm';
 }

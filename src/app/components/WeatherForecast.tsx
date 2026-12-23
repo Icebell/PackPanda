@@ -6,7 +6,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
-  searchLocations, fetchForecast, dominantCondition,
+  searchLocations, fetchForecast, conditionForLocation,
   type GeoLocation, type DailyForecast,
 } from '../utils/openMeteo';
 import { dateLocale } from '../i18n';
@@ -62,14 +62,6 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
   useEffect(() => { onResolvedRef.current = onWeatherResolved; });
   useEffect(() => { onLoadedRef.current = onWeatherLoaded; });
 
-  // Notify parent of restored initial data once on mount
-  const initialDataRef = useRef(initialData);
-  useEffect(() => {
-    if (initialDataRef.current) {
-      onResolvedRef.current?.(dominantCondition(initialDataRef.current.forecasts));
-    }
-  }, []);
-
   const loadForecast = async (location: GeoLocation, isCancelled: () => boolean) => {
     setState({ status: 'loading' });
     try {
@@ -81,10 +73,13 @@ export function WeatherForecast({ destination, startDate, duration, initialData,
       );
       if (isCancelled()) return;
       setState({ status: 'loaded', forecasts, location });
-      onResolvedRef.current?.(dominantCondition(forecasts));
+      onResolvedRef.current?.(conditionForLocation(location.latitude, startDate, forecasts));
       onLoadedRef.current?.({ location, forecasts });
     } catch {
-      if (!isCancelled()) setState({ status: 'error' });
+      if (isCancelled()) return;
+      setState({ status: 'error' });
+      // Ohne Vorhersage (z.B. Reise in ferner Zukunft) zählt trotzdem die Jahreszeit am Ort.
+      onResolvedRef.current?.(conditionForLocation(location.latitude, startDate, []));
     }
   };
 
