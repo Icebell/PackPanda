@@ -3,9 +3,10 @@ import { TripSetup } from './components/TripSetup';
 import { PackingList } from './components/PackingList';
 import { TripHistory } from './components/TripHistory';
 import { DefaultListEditor } from './components/DefaultListEditor';
-import { mergePackingList, DefaultListPrefs, EMPTY_PREFS } from './utils/packingData';
+import { applyWeatherChange, mergePackingList, DefaultListPrefs, EMPTY_PREFS } from './utils/packingData';
 import { loadPrefs, savePrefs } from './utils/prefs';
 import { ParsedBackup } from './utils/backup';
+import { getWeatherMock } from './utils/weatherMock';
 import type { GeoLocation, DailyForecast } from './utils/openMeteo';
 
 export type ItemStatus = 'pending' | 'packed' | 'later' | 'not-needed';
@@ -163,7 +164,18 @@ export default function App() {
         <TripSetup
           onComplete={(data) => {
             // Bestehende Auswahl/Status erhalten und mit neuen Reisedaten zusammenführen.
-            setCurrentItems(mergePackingList(currentItems, data, currentWeatherCondition, prefs, tripData));
+            let items = currentItems;
+            let weather = currentWeatherCondition;
+            const sameDestination = data.destination === tripData.destination;
+            if (!sameDestination || data.startDate !== tripData.startDate) {
+              // Anderes Ziel/Datum: Jahreszeit neu bestimmen und die Vorhersage neu laden lassen.
+              const latitude = sameDestination ? currentWeatherSnapshot?.location.latitude : undefined;
+              weather = getWeatherMock(data.destination, data.startDate, latitude).condition;
+              items = applyWeatherChange(items, tripData, currentWeatherCondition, weather, prefs);
+              setCurrentWeatherCondition(weather);
+              setCurrentWeatherSnapshot(undefined);
+            }
+            setCurrentItems(mergePackingList(items, data, weather, prefs, tripData));
             setTripData(data);
             setViewMode('packing');
           }}
