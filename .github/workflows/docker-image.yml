@@ -5,17 +5,56 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      bump:
+        description: Which part of the version to increase
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
 
-permissions:
-  contents: read
-  packages: write
+# Two runs at once would compute the same version
+concurrency:
+  group: docker-image
+  cancel-in-progress: false
 
 jobs:
-  build-and-push:
+  # Own job, so that "Re-run failed jobs" builds the version that is already tagged
+  version:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Tag next version
+        id: version
+        env:
+          BUMP: ${{ inputs.bump || 'patch' }}
+        run: |
+          version="$(scripts/next-version.sh "$BUMP")"
+          git tag "v$version"
+          git push origin "refs/tags/v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build-and-push:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       IMAGE_NAME: icebell/packpanda
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -40,5 +79,15 @@ jobs:
           file: ./Dockerfile
           push: true
           tags: |
+            ghcr.io/${{ env.IMAGE_NAME }}:${{ env.VERSION }}
             ghcr.io/${{ env.IMAGE_NAME }}:latest
             ghcr.io/${{ env.IMAGE_NAME }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "v$VERSION" --verify-tag --generate-notes --title "v$VERSION"

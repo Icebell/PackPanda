@@ -174,6 +174,22 @@ Pack-Panda ist über **react-i18next** vollständig mehrsprachig: UI, Item-Namen
 
 ---
 
+## Versionen & Releases
+
+Jeder Merge auf `main` veröffentlicht automatisch eine neue Patch-Version nach [SemVer](https://semver.org/lang/de/) (`.github/workflows/docker-image.yml`): Git-Tag `vX.Y.Z`, Docker-Image und GitHub-Release mit Änderungsliste. Die erste Version ist `1.0.0`.
+
+| Image-Tag | Bedeutung |
+|---|---|
+| `ghcr.io/icebell/packpanda:X.Y.Z` | Feste Version, wird nie überschrieben – für Deployments und Renovate |
+| `ghcr.io/icebell/packpanda:latest` | Immer der neueste Stand |
+| `ghcr.io/icebell/packpanda:<commit-sha>` | Image zu einem bestimmten Commit |
+
+**Minor oder Major:** *Actions → Build and publish Docker image → Run workflow* auf `main` und `minor` bzw. `major` wählen. Das baut den aktuellen Stand unter der neuen Version.
+
+**Massgebend ist der höchste Git-Tag** (`scripts/next-version.sh`), nicht `version` in `package.json`. Schlägt nur der Build fehl, reicht *Re-run failed jobs*, die Version bleibt dann gleich.
+
+---
+
 ## Entwickler-Dokumentation
 
 Ausführliche technische Dokumentation: **[CLAUDE.md](./CLAUDE.md)**
