@@ -1,9 +1,12 @@
+import { isColdSeason, isWarmAllYear, seasonMonth } from './season';
+
 type WeatherCondition = 'cold' | 'warm' | 'rain';
 
 interface WeatherData {
   temp: number;
   condition: WeatherCondition;
   description: string;
+  latitude?: number; // nur nötig, wo die Jahreszeiten vom Norden abweichen
 }
 
 const WEATHER_DATABASE: Record<string, WeatherData> = {
@@ -15,40 +18,29 @@ const WEATHER_DATABASE: Record<string, WeatherData> = {
   'berlin': { temp: 14, condition: 'rain', description: 'Wechselhaft' },
   'zurich': { temp: 3, condition: 'cold', description: 'Schnee' },
   'alps': { temp: -5, condition: 'cold', description: 'Schnee' },
-  'dubai': { temp: 35, condition: 'warm', description: 'Sehr heiss' },
-  'miami': { temp: 28, condition: 'warm', description: 'Sonnig' },
+  'dubai': { temp: 35, condition: 'warm', description: 'Sehr heiss', latitude: 25 },
+  'miami': { temp: 28, condition: 'warm', description: 'Sonnig', latitude: 26 },
   'iceland': { temp: 2, condition: 'cold', description: 'Kalt' },
   'norway': { temp: -2, condition: 'cold', description: 'Schnee' },
-  'thailand': { temp: 32, condition: 'warm', description: 'Heiss' },
-  'bali': { temp: 30, condition: 'warm', description: 'Tropisch' },
-  'sydney': { temp: 24, condition: 'warm', description: 'Sonnig' },
+  'thailand': { temp: 32, condition: 'warm', description: 'Heiss', latitude: 15 },
+  'bali': { temp: 30, condition: 'warm', description: 'Tropisch', latitude: -8 },
+  'sydney': { temp: 24, condition: 'warm', description: 'Sonnig', latitude: -34 },
 };
 
-export function getWeatherMock(destination: string, startDate?: string): WeatherData {
+/** Annahme, bis die echte Vorhersage da ist. Im Herbst/Winter gilt immer "cold" (siehe season.ts). */
+export function getWeatherMock(destination: string, startDate?: string, latitude?: number): WeatherData {
   const normalizedDestination = destination.toLowerCase().trim();
+  const lat = latitude ??
+    Object.entries(WEATHER_DATABASE).find(([city]) => normalizedDestination.includes(city))?.[1].latitude;
 
-  // Saisonales Wetter basierend auf Datum
+  if (isColdSeason(startDate, lat)) {
+    return { temp: 5, condition: 'cold', description: 'Kalt' };
+  }
+
+  // Frühling (Mär-Mai): mild, Sommer (Jun-Aug): wärmer
   let seasonalAdjustment = 0;
-  if (startDate) {
-    const date = new Date(startDate);
-    const month = date.getMonth(); // 0-11
-
-    // Winter (Dez-Feb): kälter
-    if (month === 11 || month === 0 || month === 1) {
-      seasonalAdjustment = -8;
-    }
-    // Frühling (Mär-Mai): mild
-    else if (month >= 2 && month <= 4) {
-      seasonalAdjustment = -3;
-    }
-    // Sommer (Jun-Aug): wärmer
-    else if (month >= 5 && month <= 7) {
-      seasonalAdjustment = 5;
-    }
-    // Herbst (Sep-Nov): mild
-    else {
-      seasonalAdjustment = 0;
-    }
+  if (!isWarmAllYear(lat)) {
+    seasonalAdjustment = seasonMonth(startDate, lat) <= 4 ? -3 : 5;
   }
 
   for (const [city, weather] of Object.entries(WEATHER_DATABASE)) {

@@ -54,6 +54,7 @@ src/
       packingData.ts            # Item-Datenbank + Mengen-Logik + generatePackingList/mergePackingList/isItemEligible
       prefs.ts                  # Laden/Speichern der Standardlisten-Voreinstellungen (localStorage)
       backup.ts                 # Export/Import einer Backup-Datei (Voreinstellungen + Reisen als JSON)
+      season.ts                 # Jahreszeit am Reiseziel (Herbst/Winter → Winterkachel)
       weatherMock.ts            # Wetter-Mock nach Destination
       openMeteo.ts              # Open-Meteo API-Integration
   styles/
@@ -256,6 +257,12 @@ Standard: 5500ms. "Nicht benötigt"-Aktionen haben Rückgängig-Button (5000ms).
 - `isItemEligible(item, tripData, weather, prefs)` – zentrale Eignungslogik (Aktivität/Wetter/Geschlecht/Transport + Voreinstellungen). `never` blendet immer aus, `always` blendet immer ein.
 - `generatePackingList(tripData, weather, prefs)` – frische Liste für eine neue Reise (inkl. permanenter eigener Items aus den Voreinstellungen). PackingList ruft dies bei leerer Initialliste.
 - `mergePackingList(existing, tripData, weather, prefs)` – Merge beim **Bearbeiten**.
+
+### Winter- oder Sommerkachel
+- **Herbst/Winter (Sep–Feb) ⇒ immer `cold`**, unabhängig von Vorhersage und Regen. Massgebend ist das Startdatum, ohne Datum der aktuelle Monat (`utils/season.ts`).
+- Auf der Südhalbkugel sind die Monate gespiegelt; Orte unter 30° Breite gelten als ganzjährig warm. Solange der Ort nicht bekannt ist, gilt die Nordhalbkugel (`getWeatherMock`).
+- Im Frühling/Sommer entscheidet die Vorhersage (`conditionForLocation`).
+- `applyWeatherChange` passt die Liste an, wenn die Vorhersage eintrifft oder Ziel/Datum bearbeitet werden. Nur Items im bisherigen Standardzustand wechseln.
 
 ### Bearbeiten ohne Datenverlust
 Beim Speichern der bearbeiteten Reisedaten (`App`, ViewMode `editing`) wird `mergePackingList` auf den Live-Stand (`currentItems`, via `onItemsChange` immer aktuell) angewendet. Regel **„immer behalten"** (kein Konflikt-Dialog):

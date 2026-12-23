@@ -402,6 +402,23 @@ export function generatePackingList(tripData: TripData, weatherCondition: Weathe
 }
 
 /**
+ * Passt die Liste an ein geändertes Wetter an. Nur Items, deren Eignung sich dadurch ändert und die noch
+ * im bisherigen Standardzustand sind, wechseln; Gepacktes, "später" und eigene Items bleiben unberührt.
+ */
+export function applyWeatherChange(items: PackingItem[], tripData: TripData, from: WeatherCond, to: WeatherCond, prefs: DefaultListPrefs = EMPTY_PREFS): PackingItem[] {
+  if (from === to) return items;
+  const catalogById = new Map(getPackingItems().map(i => [i.id, i]));
+  return items.map(item => {
+    const catalogItem = catalogById.get(item.id);
+    if (!catalogItem) return item;
+    const before = isItemEligible(catalogItem, tripData, from, prefs);
+    const after = isItemEligible(catalogItem, tripData, to, prefs);
+    if (before === after || item.status !== (before ? 'pending' : 'not-needed')) return item;
+    return { ...item, status: (after ? 'pending' : 'not-needed') as ItemStatus };
+  });
+}
+
+/**
  * Führt eine bestehende Liste mit geänderten Reisedaten zusammen, OHNE Auswahl/Status zu verlieren.
  * Regel ("immer behalten"): gepackte & später-Items bleiben immer aktiv; deaktivierte bleiben deaktiviert
  * (ausser als "immer dabei" markiert); nur unangetastete pending-Items werden neu nach Eignung bewertet.
