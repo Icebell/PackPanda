@@ -54,6 +54,7 @@ src/
       packingData.ts            # Item-Datenbank + Mengen-Logik + generatePackingList/mergePackingList/isItemEligible
       prefs.ts                  # Laden/Speichern der Standardlisten-Voreinstellungen (localStorage)
       backup.ts                 # Export/Import einer Backup-Datei (Voreinstellungen + Reisen als JSON)
+      trips.ts                  # Laden/Speichern der gespeicherten Reisen (localStorage), upsertTrip
       season.ts                 # Jahreszeit am Reiseziel (Herbst/Winter → Winterkachel)
       weatherMock.ts            # Wetter-Mock nach Destination
       openMeteo.ts              # Open-Meteo API-Integration
@@ -120,9 +121,9 @@ currentTripId: string | null   // Für upsert statt neuen Eintrag
 prefs: DefaultListPrefs        // persönliche Standardlisten-Voreinstellungen (siehe unten)
 ```
 
-**Auto-Save:** PackingList speichert 1.5s nach jeder User-Interaktion automatisch. `currentTripId` stellt sicher, dass immer derselbe History-Eintrag aktualisiert wird (kein Duplikat).
+**Auto-Save:** PackingList speichert jede Änderung **sofort** (keine Verzögerung, sonst geht beim Verlassen die letzte Änderung verloren). Neue Reisen mit Ziel werden schon beim Erstellen gespeichert, die Basisliste ohne Angaben erst nach der ersten Änderung. Bearbeitete Reisedaten speichert `App` direkt. `currentTripId` wird beim Erstellen vergeben, `upsertTrip` verhindert Duplikate. Wird die offene Reise in der Historie gelöscht, wird sie geschlossen.
 
-**Live-Sync (`onItemsChange`):** PackingList spiegelt bei **jeder** Änderung den aktuellen Stand (Items + Wetter) sofort an `App.currentItems` zurück. Dadurch hat „Bearbeiten" immer den Live-Stand und verliert keine Auswahl/Status mehr (siehe **Bearbeiten ohne Datenverlust**).
+**Live-Sync (`onItemsChange`):** PackingList spiegelt bei **jeder** Änderung den aktuellen Stand (Items + Wetter + Vorhersage) sofort an `App.currentItems` zurück. Dadurch hat „Bearbeiten" immer den Live-Stand und verliert keine Auswahl/Status mehr (siehe **Bearbeiten ohne Datenverlust**).
 
 **Persistenz:** `localStorage["packingListTrips"]` (Trips) und `localStorage["packpanda-default-prefs"]` (Voreinstellungen, via `utils/prefs.ts`) als JSON.
 
@@ -272,6 +273,12 @@ Beim Speichern der bearbeiteten Reisedaten (`App`, ViewMode `editing`) wird `mer
 - Eigene Items (`custom-*`) gehen nie verloren. Unangetastete (`pending`) werden aber `not-needed`, wenn ihre Kategorie nicht mehr zur Reise passt (`isCategoryRelevant`). Von Hand in eine schon vorher unpassende Kategorie gelegte Items bleiben aktiv.
 - Mengen skalierender Items werden auf die neue Dauer aktualisiert.
 
+### Vorhersage gespeicherter Reisen
+Beim Öffnen zeigt `WeatherForecast` die gespeicherte Vorhersage und erneuert sie im Hintergrund am gespeicherten Ort (ohne neue Ortssuche). Offline bleibt die alte stehen, vergangene Reisen (`endDate` vor heute) werden nicht erneuert. Ist Regen angesagt (`isRainExpected`), markiert `ItemCard` die offenen `RAIN_ITEMS` (Regenjacke, Schirm, …).
+
+### Eigene Reihenfolge
+Massgebend ist die Reihenfolge im `items`-Array. `CategorySection` sortiert während des Ziehens lokal (`orderedIds`) und meldet das Ergebnis beim Loslassen via `onReorder` → `reorderItems`. `mergePackingList` behält die Reihenfolge beim Bearbeiten.
+
 ### Verknüpfte Duplikate (`linkKey`)
 Items, die an mehreren Orten vorkommen (z.B. Powerbank in *Technik* und *Zug*), teilen sich einen `linkKey`. `updateItemStatus` propagiert den Status auf alle Items mit gleichem `linkKey` (deaktivierte werden nicht wiederbelebt). Aktuelle Keys: `powerbank`, `ebook`, `luggage-lock`, `blister-plaster`, `water-bottle`.
 
@@ -403,9 +410,10 @@ pnpm add -D sharp && node scripts/gen-icons.mjs && pnpm remove sharp
 npm run dev      # Entwicklungsserver
 npm run build    # Production Build
 npm run preview  # Build-Vorschau
+npm test         # Tests (Vitest)
 ```
 
-Keine Tests vorhanden. **`vite build` nutzt esbuild und prüft KEINE Typen.** Für einen echten Type-Check (und damit die i18n-Vollständigkeitsgarantie) `tsc` separat ausführen – TypeScript ist nicht als Dependency installiert, daher z.B. `npx -p typescript tsc --noEmit`. (Vorbestehende Typfehler ohne i18n-Bezug: `canvas-confetti`-Typen, `sw.ts`, `WeatherSnapshot`-Prop in `PackingList`.)
+Tests liegen als `*.test.ts(x)` neben dem Code (Vitest + Testing Library) und laufen in `.github/workflows/test.yml` bei jedem Pull Request. **`vite build` nutzt esbuild und prüft KEINE Typen.** Für einen echten Type-Check (und damit die i18n-Vollständigkeitsgarantie) `tsc` separat ausführen – TypeScript ist nicht als Dependency installiert, daher z.B. `npx -p typescript tsc --noEmit`. (Vorbestehende Typfehler ohne i18n-Bezug: `canvas-confetti`-Typen, `sw.ts`, `WeatherSnapshot`-Prop in `PackingList`.)
 
 ---
 
@@ -415,5 +423,5 @@ Keine Tests vorhanden. **`vite build` nutzt esbuild und prüft KEINE Typen.** F�
 - Kein externes State-Management (nur React hooks); i18next hält den Sprachzustand
 - Animationen via `motion.div` mit `layout` prop für Reordering; `layoutId` für cross-position Animationen (To Do's Sektion)
 - **Keine hartcodierten UI-Texte** – alles über `t()` aus den Locale-Dateien (siehe **Internationalisierung (i18n)**). Schweizerdeutsch ist der Original-Ton, lebt aber im `gsw`-Locale
-- `hasUserInteracted` Ref verhindert Auto-Save beim initialen Laden
+- `hasUserInteracted` Ref unterscheidet echte Änderungen vom initialen Laden (Feier-Animation, Speichern der Basisliste)
 - `onSaveRef` Pattern für stabile Callback-Referenz in Effects

@@ -3,6 +3,7 @@ import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
 import { PackingItem, ItemStatus } from '../App';
 import { getItemName } from '../i18n/helpers';
+import { RAIN_ITEMS } from '../utils/packingData';
 
 interface ItemCardProps {
   item: PackingItem;
@@ -12,13 +13,15 @@ interface ItemCardProps {
   isDisabled?: boolean;
   dragHandleRef?: React.RefObject<HTMLDivElement>;
   isDragging?: boolean;
+  rainExpected?: boolean;
 }
 
-export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem, isDisabled = false, dragHandleRef, isDragging = false }: ItemCardProps) {
+export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem, isDisabled = false, dragHandleRef, isDragging = false, rainExpected = false }: ItemCardProps) {
   const { t } = useTranslation();
   const name = getItemName(t, item);
   const isCustomItem = item.id.startsWith('custom-');
   const qty = item.quantity ?? 1;
+  const showRainHint = rainExpected && RAIN_ITEMS.has(item.id) && (item.status === 'pending' || item.status === 'later');
   const showQty = !isDisabled && item.status !== 'not-needed';
 
   const handleIncrement = (e: React.MouseEvent) => {
@@ -97,7 +100,7 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
               rotate: item.status === 'packed' ? [0, 10, -10, 0] : 0,
             }}
             transition={{ duration: 0.3 }}
-            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+            className={`w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition-all ${
               item.status === 'packed'
                 ? 'border-emerald-500 bg-gradient-to-br from-emerald-500 to-teal-500'
                 : 'border-cyan-400 bg-white dark:bg-gray-700'
@@ -113,12 +116,17 @@ export function ItemCard({ item, onUpdateStatus, onUpdateQuantity, onDeleteItem,
               </motion.div>
             )}
           </motion.div>
-          <span className={`text-sm font-medium text-left ${
+          <span className={`flex flex-col items-start text-sm font-medium text-left ${
             item.status === 'packed' ? 'line-through text-teal-700 dark:text-teal-400' :
             item.status === 'not-needed' ? 'text-gray-400 dark:text-gray-300' :
             'text-gray-800 dark:text-gray-100'
           }`}>
             {name}
+            {showRainHint && (
+              <span className="text-xs text-blue-700 dark:text-blue-300">
+                <span aria-hidden="true">🌧️</span> {t('ui.rainHint')}
+              </span>
+            )}
           </span>
           {qty > 1 && (
             <span className="text-xs font-bold text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/40 border border-teal-200 dark:border-teal-700 rounded-full px-1.5 py-0.5 ml-1">

@@ -5,6 +5,7 @@ import { TripHistory } from './components/TripHistory';
 import { DefaultListEditor } from './components/DefaultListEditor';
 import { applyWeatherChange, mergePackingList, DefaultListPrefs, EMPTY_PREFS } from './utils/packingData';
 import { loadPrefs, savePrefs } from './utils/prefs';
+import { loadTrips, storeTrips, upsertTrip } from './utils/trips';
 import { ParsedBackup } from './utils/backup';
 import { getWeatherMock } from './utils/weatherMock';
 import type { GeoLocation, DailyForecast } from './utils/openMeteo';
@@ -83,50 +84,47 @@ export default function App() {
         const byId = new Map(prev.map(trip => [trip.id, trip]));
         for (const trip of data.trips!) byId.set(trip.id, trip);
         const merged = [...byId.values()].sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
-        localStorage.setItem('packingListTrips', JSON.stringify(merged));
+        storeTrips(merged);
         return merged;
       });
     }
   };
 
   // Live-Stand aus der PackingList spiegeln, damit "Bearbeiten" nie etwas verliert.
-  const handleItemsChange = (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain') => {
+  const handleItemsChange = (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => {
     setCurrentItems(items);
     if (weatherCondition) setCurrentWeatherCondition(weatherCondition);
+    if (weatherSnapshot) setCurrentWeatherSnapshot(weatherSnapshot);
   };
 
   // Lade gespeicherte Trips beim Start
   useEffect(() => {
-    const stored = localStorage.getItem('packingListTrips');
-    if (stored) {
-      try {
-        setSavedTrips(JSON.parse(stored));
-      } catch (e) {
-        console.error('Fehler beim Laden der Trips', e);
-      }
-    }
+    setSavedTrips(loadTrips());
   }, []);
 
-  const saveCurrentTrip = (items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => {
-    if (!tripData) return;
+  const updateTrips = (trips: SavedTrip[]) => {
+    setSavedTrips(trips);
+    storeTrips(trips);
+  };
 
-    const tripId = currentTripId ?? Date.now().toString();
-    const trip: SavedTrip = {
-      id: tripId,
-      tripData,
+  const saveTrip = (data: TripData, items: PackingItem[], weatherCondition?: 'cold' | 'warm' | 'rain', weatherSnapshot?: WeatherSnapshot) => {
+    if (!currentTripId) return;
+    updateTrips(upsertTrip(savedTrips, {
+      id: currentTripId,
+      tripData: data,
       items,
       savedAt: new Date().toISOString(),
       weatherCondition,
       weatherSnapshot,
-    };
+    }));
+  };
 
-    const updatedTrips = currentTripId
-      ? savedTrips.map(t => t.id === currentTripId ? trip : t)
-      : [trip, ...savedTrips];
-
-    setSavedTrips(updatedTrips);
-    setCurrentTripId(tripId);
-    localStorage.setItem('packingListTrips', JSON.stringify(updatedTrips));
+  const closeTrip = () => {
+    setTripData(null);
+    setCurrentItems([]);
+    setCurrentWeatherCondition(undefined);
+    setCurrentWeatherSnapshot(undefined);
+    setCurrentTripId(null);
   };
 
   const loadTrip = (trip: SavedTrip) => {
@@ -139,9 +137,9 @@ export default function App() {
   };
 
   const deleteTrip = (tripId: string) => {
-    const updatedTrips = savedTrips.filter(t => t.id !== tripId);
-    setSavedTrips(updatedTrips);
-    localStorage.setItem('packingListTrips', JSON.stringify(updatedTrips));
+    updateTrips(savedTrips.filter(t => t.id !== tripId));
+    // Die gerade offene Reise ist damit auch weg, "Zurück" führt dann zum Startbildschirm.
+    if (tripId === currentTripId) closeTrip();
   };
 
   return (
@@ -150,9 +148,9 @@ export default function App() {
       {viewMode === 'setup' && (
         <TripSetup
           onComplete={(data) => {
+            closeTrip();
             setTripData(data);
-            setCurrentItems([]);
-            setCurrentTripId(null);
+            setCurrentTripId(Date.now().toString());
             setViewMode('packing');
           }}
           onShowHistory={() => setViewMode('history')}
@@ -166,16 +164,21 @@ export default function App() {
             // Bestehende Auswahl/Status erhalten und mit neuen Reisedaten zusammenführen.
             let items = currentItems;
             let weather = currentWeatherCondition;
+            let snapshot = currentWeatherSnapshot;
             const sameDestination = data.destination === tripData.destination;
             if (!sameDestination || data.startDate !== tripData.startDate) {
               // Anderes Ziel/Datum: Jahreszeit neu bestimmen und die Vorhersage neu laden lassen.
-              const latitude = sameDestination ? currentWeatherSnapshot?.location.latitude : undefined;
+              const latitude = sameDestination ? snapshot?.location.latitude : undefined;
               weather = getWeatherMock(data.destination, data.startDate, latitude).condition;
               items = applyWeatherChange(items, tripData, currentWeatherCondition, weather, prefs);
               setCurrentWeatherCondition(weather);
-              setCurrentWeatherSnapshot(undefined);
+              // Bei gleichem Ziel den gewählten Ort behalten, nur die Vorhersage ist veraltet.
+              snapshot = sameDestination && snapshot ? { location: snapshot.location, forecasts: [] } : undefined;
+              setCurrentWeatherSnapshot(snapshot);
             }
-            setCurrentItems(mergePackingList(items, data, weather, prefs, tripData));
+            items = mergePackingList(items, data, weather, prefs, tripData);
+            setCurrentItems(items);
+            saveTrip(data, items, weather, snapshot);
             setTripData(data);
             setViewMode('packing');
           }}
@@ -201,15 +204,11 @@ export default function App() {
           initialWeatherCondition={currentWeatherCondition}
           initialWeatherSnapshot={currentWeatherSnapshot}
           onReset={() => {
-            setTripData(null);
-            setCurrentItems([]);
-            setCurrentWeatherCondition(undefined);
-            setCurrentWeatherSnapshot(undefined);
-            setCurrentTripId(null);
+            closeTrip();
             setViewMode('setup');
           }}
           onEdit={() => setViewMode('editing')}
-          onSave={saveCurrentTrip}
+          onSave={(items, weather, snapshot) => saveTrip(tripData, items, weather, snapshot)}
           onShowHistory={() => setViewMode('history')}
           prefs={prefs}
           onItemsChange={handleItemsChange}

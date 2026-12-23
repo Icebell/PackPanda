@@ -16,15 +16,18 @@ interface DraggableItemProps {
   onUpdateStatus: (itemId: string, status: ItemStatus) => void;
   onUpdateQuantity: (itemId: string, quantity: number) => void;
   onDeleteItem: (itemId: string) => void;
+  onDragEnd: () => void;
+  rainExpected: boolean;
 }
 
-function DraggableItem({ item, onMove, onUpdateStatus, onUpdateQuantity, onDeleteItem }: DraggableItemProps) {
+function DraggableItem({ item, onMove, onDragEnd, rainExpected, onUpdateStatus, onUpdateQuantity, onDeleteItem }: DraggableItemProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLDivElement>(null);
 
   const [{ isDragging }, drag, preview] = useDrag({
     type: DND_TYPE,
     item: { id: item.id },
+    end: onDragEnd,
     collect: m => ({ isDragging: m.isDragging() }),
   });
 
@@ -45,6 +48,7 @@ function DraggableItem({ item, onMove, onUpdateStatus, onUpdateQuantity, onDelet
         onUpdateStatus={onUpdateStatus}
         onUpdateQuantity={onUpdateQuantity}
         onDeleteItem={onDeleteItem}
+        rainExpected={rainExpected}
         dragHandleRef={handleRef}
         isDragging={isDragging}
       />
@@ -60,6 +64,8 @@ interface CategorySectionProps {
   onToggleCategoryNotNeeded: (category: string) => void;
   onAddItem: (category: string, itemName: string) => void;
   onDeleteItem: (itemId: string) => void;
+  onReorder: (category: string, orderedIds: string[]) => void;
+  rainExpected?: boolean;
   isDisabled?: boolean;
   expandAll?: boolean;
   isSearchActive?: boolean;
@@ -67,7 +73,7 @@ interface CategorySectionProps {
   hidePackedItems?: boolean;
 }
 
-export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, isDisabled = false, expandAll = true, isSearchActive = false, hideNotNeededItems = false, hidePackedItems = false }: CategorySectionProps) {
+export function CategorySection({ category, items, onUpdateStatus, onUpdateQuantity, onToggleCategoryNotNeeded, onAddItem, onDeleteItem, onReorder, rainExpected = false, isDisabled = false, expandAll = true, isSearchActive = false, hideNotNeededItems = false, hidePackedItems = false }: CategorySectionProps) {
   const { t } = useTranslation();
   const categoryLabel = getCategoryName(t, category);
   const [isAdding, setIsAdding] = useState(false);
@@ -79,14 +85,9 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
     setIsLocalExpanded(expandAll);
   }, [expandAll]);
 
-  // Sync orderedIds when items are added or removed externally
+  // items ist massgebend; orderedIds weicht nur während des Ziehens davon ab.
   useEffect(() => {
-    setOrderedIds(prev => {
-      const validIds = new Set(items.map(i => i.id));
-      const valid = prev.filter(id => validIds.has(id));
-      const newIds = items.map(i => i.id).filter(id => !valid.includes(id));
-      return [...valid, ...newIds];
-    });
+    setOrderedIds(items.map(i => i.id));
   }, [items]);
 
   const moveItem = (dragId: string, hoverId: string) => {
@@ -208,6 +209,8 @@ export function CategorySection({ category, items, onUpdateStatus, onUpdateQuant
                     key={item.id}
                     item={item}
                     onMove={moveItem}
+                    onDragEnd={() => onReorder(category, orderedIds)}
+                    rainExpected={rainExpected}
                     onUpdateStatus={onUpdateStatus}
                     onUpdateQuantity={onUpdateQuantity}
                     onDeleteItem={onDeleteItem}

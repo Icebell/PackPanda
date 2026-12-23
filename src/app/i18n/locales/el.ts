@@ -115,6 +115,7 @@ const el: Translation = {
     weatherWhich: 'Ποιο «{{destination}}» εννοείς;',
     weatherToday: 'Σήμερα',
     weatherForecastDays: 'Πρόγνωση {{count}} ημερών',
+    rainHint: 'Αναμένεται βροχή',
     weatherRainDays: '{{count}}× βροχή',
     weatherCollapseAria: 'Σύμπτυξη πρόγνωσης καιρού',
     weatherExpandAria: 'Άνοιγμα πρόγνωσης καιρού',
