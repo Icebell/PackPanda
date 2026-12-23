@@ -112,6 +112,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'med-blister-plaster', name: 'Blasenpflaster', category: 'Medikamente', status: 'pending', activities: [], weather: 'all', linkKey: 'blister-plaster' },
     { id: 'med-personal', name: 'Persönliche Medikamente', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
     { id: 'med-mask', name: 'Masken', category: 'Medikamente', status: 'pending', activities: [], weather: 'all' },
+    { id: 'med-nasal-spray', name: 'Nasenspray / Meersalzspray', category: 'Medikamente', status: 'pending', activities: [], weather: 'all', transport: 'plane' },
 
     // ===== WETTER =====
 
@@ -326,6 +327,7 @@ export function getPackingItems(): PackingItem[] {
     { id: 'todo-trash', name: 'Müll rausbringen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-plants', name: 'Pflanzen giessen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-lights', name: 'Lampen automatisieren', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
+    { id: 'todo-alarm', name: 'Alarm konfigurieren / Automatisierungen prüfen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-cash', name: 'Bargeld holen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-windows', name: 'Fenster schliessen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
     { id: 'todo-fridge', name: 'Kühlschrank aufräumen', category: 'To Do\'s', status: 'pending', activities: [], weather: 'all' },
