@@ -334,6 +334,7 @@ const de = {
     'med-blister-plaster': 'Blasenpflaster',
     'med-personal': 'Persönliche Medikamente',
     'med-mask': 'Masken',
+    'med-nasal-spray': 'Nasenspray / Meersalzspray',
     // Winter
     'winter-jacket': 'Winterjacke',
     'sweater': 'Pullover',
@@ -515,6 +516,7 @@ const de = {
     'todo-trash': 'Müll rausbringen',
     'todo-plants': 'Pflanzen giessen',
     'todo-lights': 'Lampen automatisieren',
+    'todo-alarm': 'Alarm konfigurieren / Automatisierungen prüfen',
     'todo-cash': 'Bargeld holen',
     'todo-windows': 'Fenster schliessen',
     'todo-fridge': 'Kühlschrank aufräumen',
