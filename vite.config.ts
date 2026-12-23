@@ -3,6 +3,7 @@ import path from 'path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { thirdPartyLicenses } from './scripts/third-party-licenses'
 
 
 function figmaAssetResolver() {
@@ -22,6 +23,7 @@ export default defineConfig({
     figmaAssetResolver(),
     react(),
     tailwindcss(),
+    thirdPartyLicenses(),
     VitePWA({
       registerType: 'autoUpdate',
       strategies: 'injectManifest',
@@ -59,7 +61,7 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,ico,txt}'],
       },
     }),
   ],

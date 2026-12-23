@@ -190,6 +190,12 @@ Jeder Merge auf `main` veröffentlicht automatisch eine neue Patch-Version nach 
 
 ---
 
+## Lizenz
+
+Pack-Panda steht unter der [MIT-Lizenz](./LICENSE): Du darfst den Code frei verwenden, musst aber den Copyright-Vermerk und den Lizenztext beibehalten. Verwendete Daten, Bilder und Vorlagen stehen in [ATTRIBUTIONS.md](./ATTRIBUTIONS.md).
+
+---
+
 ## Entwickler-Dokumentation
 
 Ausführliche technische Dokumentation: **[CLAUDE.md](./CLAUDE.md)**

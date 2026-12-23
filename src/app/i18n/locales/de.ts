@@ -47,6 +47,7 @@ const de = {
     createList: 'Packliste erstellen',
     saveChanges: 'Änderungen speichern',
     supportApp: 'Wenn dir die App gefällt:',
+    licenses: 'Lizenzen',
     buyMeACoffee: 'Buy me a coffee',
 
     // Plurals
@@ -133,6 +134,8 @@ const de = {
     weatherRainDays: '{{count}}× Regen',
     weatherCollapseAria: 'Wettervorhersage einklappen',
     weatherExpandAria: 'Wettervorhersage ausklappen',
+    weatherCredit: 'Wetterdaten',
+    placesCredit: 'Orte',
 
     // Theme + language
     themeLight: 'Hellmodus aktivieren',

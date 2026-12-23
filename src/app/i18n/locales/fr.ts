@@ -43,6 +43,7 @@ const fr: Translation = {
     createList: 'Créer la liste',
     saveChanges: 'Enregistrer les modifications',
     supportApp: 'Si tu aimes l’appli :',
+    licenses: 'Licences',
     buyMeACoffee: 'Buy me a coffee',
 
     day_one: '{{count}} jour',
@@ -119,6 +120,8 @@ const fr: Translation = {
     weatherRainDays: '{{count}}× pluie',
     weatherCollapseAria: 'Replier les prévisions météo',
     weatherExpandAria: 'Déplier les prévisions météo',
+    weatherCredit: 'Données météo',
+    placesCredit: 'Lieux',
 
     themeLight: 'Activer le mode clair',
     themeDark: 'Activer le mode sombre',

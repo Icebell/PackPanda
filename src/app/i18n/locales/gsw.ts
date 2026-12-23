@@ -44,6 +44,7 @@ const gsw: Translation = {
     createList: 'Packlischte mache',
     saveChanges: 'Änderige speichere',
     supportApp: 'Wänn dir d App gfallt:',
+    licenses: 'Lizänze',
     buyMeACoffee: 'Buy me a coffee',
 
     day_one: '{{count}} Tag',
@@ -120,6 +121,8 @@ const gsw: Translation = {
     weatherRainDays: '{{count}}× Räge',
     weatherCollapseAria: 'Wättervorhersag iiklappe',
     weatherExpandAria: 'Wättervorhersag uufklappe',
+    weatherCredit: 'Wätterdate',
+    placesCredit: 'Ort',
 
     themeLight: 'Hellmodus aktiviere',
     themeDark: 'Tunkelmodus aktiviere',

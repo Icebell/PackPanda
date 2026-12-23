@@ -43,6 +43,7 @@ const ja: Translation = {
     createList: 'リストを作成',
     saveChanges: '変更を保存',
     supportApp: 'アプリが気に入ったら：',
+    licenses: 'ライセンス',
     buyMeACoffee: 'Buy me a coffee',
 
     day_one: '{{count}}日',
@@ -119,6 +120,8 @@ const ja: Translation = {
     weatherRainDays: '雨{{count}}日',
     weatherCollapseAria: '天気予報を折りたたむ',
     weatherExpandAria: '天気予報を展開',
+    weatherCredit: '気象データ',
+    placesCredit: '地名',
 
     themeLight: 'ライトモードに切り替え',
     themeDark: 'ダークモードに切り替え',
